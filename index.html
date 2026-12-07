@@ -178,6 +178,8 @@ input[type=range]{flex:1;accent-color:#fff}
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = localStorage;
+  const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814';
+  if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
 const DEMO = new URLSearchParams(location.search).has('demo');
