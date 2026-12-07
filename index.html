@@ -20,23 +20,24 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;overscroll-beha
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- Fond animé ---------- */
-#bg{position:fixed;top:0;left:0;right:0;height:100lvh;min-height:100%;z-index:0;background:#1c1c1e;overflow:hidden}
+html{background:#141414}
+#bg{position:fixed;top:50%;left:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;z-index:0;background:#1c1c1e;overflow:hidden}
 .bglayer{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
 .bglayer.show{opacity:1}
 .bglayer canvas{display:block;width:100%;height:100%}
 .bgbase{position:absolute;inset:-15%;filter:blur(40px) saturate(1.5)}
 .blob{position:absolute;width:115vmax;height:115vmax;will-change:transform}
 .blob canvas{filter:blur(30px) saturate(1.7)}
-.b0{left:-55vmax;top:-45vmax;animation:spin 46s linear infinite}
-.b1{right:-60vmax;top:-5vmax;animation:spin 60s linear infinite reverse}
-.b2{left:-50vmax;bottom:-60vmax;animation:spin 72s linear infinite}
-.b3{right:-55vmax;bottom:-50vmax;animation:spin 54s linear infinite reverse}
-#bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.3) 60%,rgba(0,0,0,.42))}
+.b0{left:12%;top:14%;animation:spin 46s linear infinite}
+.b1{right:10%;top:30%;animation:spin 60s linear infinite reverse}
+.b2{left:12%;bottom:8%;animation:spin 72s linear infinite}
+.b3{right:12%;bottom:14%;animation:spin 54s linear infinite reverse}
+#bg::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.3)}
 body.still .blob{animation-play-state:paused}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- Mise en page ---------- */
-#stage{position:fixed;inset:0;z-index:1;display:grid;
+#stage{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);z-index:1;display:grid;
   grid-template-rows:auto 1fr auto;grid-template-columns:100%;
   grid-template-areas:"head" "lyrics" "foot";
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -545,7 +546,17 @@ async function seek(t) {
   setTimeout(poll, 400);
 }
 
-addEventListener('resize', () => { if (items.length) { measure(); place(true); } });
+// Après une rotation, iOS met un moment à donner la bonne taille d'écran : on recalcule plusieurs fois
+function relayout() {
+  document.documentElement.style.setProperty('--app-h', innerHeight + 'px');
+  if (items.length) { measure(); place(true); }
+}
+function relayoutSoon() { relayout(); [80, 250, 600, 1200].forEach(t => setTimeout(relayout, t)); }
+addEventListener('resize', relayoutSoon);
+addEventListener('orientationchange', relayoutSoon);
+window.visualViewport?.addEventListener('resize', relayoutSoon);
+if ('ResizeObserver' in window) new ResizeObserver(() => { if (items.length) { measure(); place(true); } }).observe(vp);
+relayout();
 
 /* ================= Écran allumé ================= */
 let lock = null;
