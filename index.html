@@ -20,7 +20,8 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;overscroll-beha
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- Fond animé ---------- */
-html{background:#141414}
+html{background:#141414;transition:background-color 1.4s ease}
+body{background:transparent}
 #bg{position:fixed;top:50%;left:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;z-index:0;background:#1c1c1e;overflow:hidden}
 .bglayer{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
 .bglayer.show{opacity:1}
@@ -307,6 +308,19 @@ function blobCanvas(img, sx, sy, sw, sh, round) {
   return c;
 }
 
+// iOS laisse parfois une bande hors du cadre de l'app (bug iOS 26 après rotation) :
+// on peint le fond de la page de la couleur du bas de la pochette pour qu'elle se fonde dans le décor
+function paintRoot(img) {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 1;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, img.naturalHeight * .55, img.naturalWidth, img.naturalHeight * .45, 0, 0, 1, 1);
+    const [r, gg, b] = g.getImageData(0, 0, 1, 1).data;
+    const k = 0.62;
+    document.documentElement.style.backgroundColor = `rgb(${r * k | 0},${gg * k | 0},${b * k | 0})`;
+  } catch (e) {}
+}
+
 function setBg(url) {
   const bg = $('#bg');
   if (bg.lastChild && bg.lastChild.dataset && bg.lastChild.dataset.url === url) return;
@@ -323,10 +337,11 @@ function setBg(url) {
       b.append(blobCanvas(img, x, y, hw, hh, true)); layer.append(b);
     });
     bg.append(layer);
+    paintRoot(img);
     requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('show')));
     setTimeout(() => { while (bg.firstChild && bg.firstChild !== layer) bg.firstChild.remove(); }, 1600);
   };
-  curCover = url; img.src = url;
+  curCover = url; img.crossOrigin = 'anonymous'; img.src = url;
 }
 
 /* ================= Paroles : recherche ================= */
