@@ -540,6 +540,7 @@ function showSetup(err) {
   $('#redir').textContent = REDIRECT;
   $('#cid').value = LS.getItem('cid') || '';
   $('#err').textContent = err || '';
+  $('#step-cid').style.display = /^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '') ? 'none' : '';
   $('#setup').classList.add('open');
 }
 $('#copy').onclick = () => navigator.clipboard?.writeText(REDIRECT).then(() => $('#copy').textContent = 'Copié ✓');
@@ -593,6 +594,7 @@ function startDemo() {
   requestAnimationFrame(frame);
   if (DEMO) { startDemo(); wake(); return; }
   const q = new URLSearchParams(location.search);
+  if (/^[0-9a-f]{32}$/i.test(q.get('cid') || '')) { LS.setItem('cid', q.get('cid')); history.replaceState(null, '', REDIRECT); }
   if (q.get('error')) { history.replaceState(null, '', REDIRECT); showSetup('Connexion annulée (' + q.get('error') + ').'); return; }
   if (q.get('code')) {
     history.replaceState(null, '', REDIRECT);
