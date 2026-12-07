@@ -20,20 +20,18 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;overscroll-beha
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- Fond animé ---------- */
-#bg{position:fixed;inset:0;z-index:0;background:#1c1c1e;overflow:hidden}
+#bg{position:fixed;top:0;left:0;right:0;height:100lvh;min-height:100%;z-index:0;background:#1c1c1e;overflow:hidden}
 .bglayer{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
 .bglayer.show{opacity:1}
-.blob{position:absolute;width:30vmax;height:30vmax;will-change:transform}
-.blob img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:50%;
-  filter:blur(14px) saturate(1.8);transform:scale(4);transform-origin:center}
-.blob.base img{border-radius:0;filter:blur(18px) saturate(1.6) brightness(.85)}
-.blob.base{left:50%;top:50%;margin:-15vmax 0 0 -15vmax}
-.b0{left:-2vmax;top:-2vmax;animation:spin 38s linear infinite}
-.b1{right:-4vmax;bottom:-4vmax;animation:spin 52s linear infinite reverse}
-.b2{left:6vmax;bottom:-12vmax;animation:spin 66s linear infinite;opacity:.85}
-.b1 img{transform:scale(3.4) rotate(140deg)}
-.b2 img{transform:scale(3) rotate(250deg)}
-#bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.34))}
+.bglayer canvas{display:block;width:100%;height:100%}
+.bgbase{position:absolute;inset:-15%;filter:blur(40px) saturate(1.5)}
+.blob{position:absolute;width:115vmax;height:115vmax;will-change:transform}
+.blob canvas{filter:blur(30px) saturate(1.7)}
+.b0{left:-55vmax;top:-45vmax;animation:spin 46s linear infinite}
+.b1{right:-60vmax;top:-5vmax;animation:spin 60s linear infinite reverse}
+.b2{left:-50vmax;bottom:-60vmax;animation:spin 72s linear infinite}
+.b3{right:-55vmax;bottom:-50vmax;animation:spin 54s linear infinite reverse}
+#bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.3) 60%,rgba(0,0,0,.42))}
 body.still .blob{animation-play-state:paused}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -53,8 +51,8 @@ header{grid-area:head;display:flex;align-items:center;gap:12px;padding:14px 20px
 #gear svg{width:18px;height:18px;opacity:.9}
 
 #viewport{grid-area:lyrics;position:relative;overflow:hidden;touch-action:none;
-  -webkit-mask-image:linear-gradient(transparent 0,#000 7%,#000 78%,transparent 100%);
-          mask-image:linear-gradient(transparent 0,#000 7%,#000 78%,transparent 100%)}
+  -webkit-mask-image:linear-gradient(transparent 0,#000 7%,#000 55%,rgba(0,0,0,.35) 80%,transparent 97%);
+          mask-image:linear-gradient(transparent 0,#000 7%,#000 55%,rgba(0,0,0,.35) 80%,transparent 97%)}
 #lines{position:absolute;inset:0}
 .line{position:absolute;left:24px;right:24px;top:0;padding:12px 0;
   font-size:clamp(27px,7.6vw,42px);font-weight:700;line-height:1.17;letter-spacing:-.012em;
@@ -178,8 +176,8 @@ input[type=range]{flex:1;accent-color:#fff}
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = localStorage;
-  const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814';
-  if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
+const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
+if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -236,7 +234,7 @@ function logout() {
 
 /* ================= État de lecture ================= */
 const st = { playing: false, progress: 0, at: 0, duration: 0 };
-let curId = null, curItem = null;
+let curId = null, curItem = null, curCover = null;
 const pos = () => (st.progress + (st.playing ? performance.now() - st.at : 0)) / 1000 + offset;
 let offset = parseFloat(LS.getItem('offset') || '0');
 
@@ -292,22 +290,42 @@ function setHeader(title, artist, cover) {
 }
 
 /* ================= Fond ================= */
+// Réduit une zone de la pochette à quelques pixels puis l'agrandit : couleurs fondues sans aucun bord net
+function blobCanvas(img, sx, sy, sw, sh, round) {
+  const t = document.createElement('canvas'); t.width = t.height = 6;
+  t.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, 6, 6);
+  const N = 96, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(t, 0, 0, N, N);
+  if (round) {
+    g.globalCompositeOperation = 'destination-in';
+    const r = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+    r.addColorStop(0, '#000'); r.addColorStop(.45, 'rgba(0,0,0,.85)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.fillRect(0, 0, N, N);
+  }
+  return c;
+}
+
 function setBg(url) {
   const bg = $('#bg');
-  if (bg.lastChild && bg.lastChild.dataset.url === url) return;
-  const layer = document.createElement('div');
-  layer.className = 'bglayer'; layer.dataset.url = url;
-  ['base', 'b0', 'b1', 'b2'].forEach(c => {
-    const b = document.createElement('div'); b.className = 'blob ' + c;
-    const img = new Image(); img.src = url; b.append(img); layer.append(b);
-  });
-  bg.append(layer);
-  const img = layer.querySelector('img');
-  const show = () => {
-    layer.classList.add('show');
-    setTimeout(() => { while (bg.firstChild !== layer) bg.firstChild.remove(); }, 1600);
+  if (bg.lastChild && bg.lastChild.dataset && bg.lastChild.dataset.url === url) return;
+  const img = new Image();
+  img.onload = () => {
+    if (curCover !== url) return;
+    const w = img.naturalWidth, h = img.naturalHeight, hw = w * .6, hh = h * .6;
+    const layer = document.createElement('div');
+    layer.className = 'bglayer'; layer.dataset.url = url;
+    const base = document.createElement('div'); base.className = 'bgbase';
+    base.append(blobCanvas(img, 0, 0, w, h, false)); layer.append(base);
+    [[0, 0], [w - hw, 0], [0, h - hh], [w - hw, h - hh]].forEach(([x, y], i) => {
+      const b = document.createElement('div'); b.className = 'blob b' + i;
+      b.append(blobCanvas(img, x, y, hw, hh, true)); layer.append(b);
+    });
+    bg.append(layer);
+    requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('show')));
+    setTimeout(() => { while (bg.firstChild && bg.firstChild !== layer) bg.firstChild.remove(); }, 1600);
   };
-  img.complete ? requestAnimationFrame(show) : (img.onload = img.onerror = show);
+  curCover = url; img.src = url;
 }
 
 /* ================= Paroles : recherche ================= */
@@ -450,8 +468,10 @@ function place(instant) {
     el.style.transitionDelay = (instant || dragging || d < 0) ? '0ms' : Math.min(d + 1, 8) * 38 + 'ms';
     el.style.transform = `translate3d(0,${ys[k] - scroll}px,0)`;
     if (mode === 'synced') {
-      const blur = (manual || dragging || k === active) ? 0 : Math.min(Math.abs(d) * 0.75, 3);
+      const far = Math.abs(d);
+      const blur = (manual || dragging || k === active) ? 0 : Math.min(far * 0.5, 1.6);
       el.style.filter = blur ? `blur(${blur}px)` : 'none';
+      el.style.opacity = (manual || dragging || far <= 2) ? 1 : Math.max(0.35, 1 - (far - 2) * 0.18);
     }
   });
   if (instant) requestAnimationFrame(() => items.forEach(it => it.el.classList.remove('nodelay')));
