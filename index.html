@@ -116,12 +116,12 @@ body.still .cbl i{animation-play-state:paused}
 body.cardmode #bg{display:none}
 body.cardmode #cbg{display:block}
 body.cardmode #cardview{display:flex}
-body.cardmode #stage{z-index:2;pointer-events:none}
-body.cardmode header button{pointer-events:auto}
-body.cardmode #art,body.cardmode #thumb,body.cardmode #meta,body.cardmode #viewport,body.cardmode footer{visibility:hidden}
-body.cardmode header{transition:opacity .6s ease}
-body.cardmode.idle header{opacity:0}
-body.cardmode.idle header button{pointer-events:none}
+body.alt #stage{z-index:2;pointer-events:none}
+body.alt header button{pointer-events:auto}
+body.alt #art,body.alt #thumb,body.alt #meta,body.alt #viewport,body.alt footer{visibility:hidden}
+body.alt header{transition:opacity .6s ease}
+body.alt.idle header{opacity:0}
+body.alt.idle header button{pointer-events:none}
 #pwrap{will-change:transform}
 #pcard{position:relative;width:min(84vw,520px,74vh);aspect-ratio:1/.97;border-radius:min(6.5vw,34px);
   background:var(--card,#3a3a3a);container-type:inline-size;transition:background-color 1.4s ease;will-change:transform;
@@ -315,6 +315,132 @@ body.fastbg #pcard{transition-duration:.45s}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   .glass{background:rgba(60,60,66,.75)} .card{background:rgba(32,32,36,.94)} body.pglass #pcard{background:rgba(30,30,34,.6)}
 }
+
+/* ================= Système d'écrans ================= */
+#menu{position:fixed;z-index:8;left:0;top:0;width:248px;border-radius:26px;padding:6px;
+  background:rgba(30,30,34,.5);opacity:0;pointer-events:none;transform:scale(.3);filter:blur(8px);
+  transition:transform .55s cubic-bezier(.3,1.25,.45,1),opacity .22s ease,filter .35s ease}
+#menu.open{opacity:1;pointer-events:auto;transform:none;filter:none}
+.mi{display:flex;align-items:center;gap:8px;width:100%;height:46px;padding:0 14px 0 8px;border-radius:18px;font-size:16.5px;font-weight:500;
+  letter-spacing:-.01em;text-align:left;transition:background-color .25s ease}
+.mi:active{background:rgba(255,255,255,.16);transition-duration:.05s}
+.mi span{flex:1}
+.mi svg{width:21px;height:21px;flex:none}
+.mchk{width:18px;height:18px;flex:none;position:relative}
+.mi.on .mchk::before{content:'';position:absolute;left:3px;top:3px;width:11px;height:6px;border:solid #fff;border-width:0 0 2.2px 2.2px;transform:rotate(-45deg)}
+.mi.on{font-weight:650}
+.msep{height:.5px;margin:5px 14px;background:rgba(255,255,255,.2)}
+#hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);z-index:6;max-width:calc(100% - 40px);width:max-content;
+  padding:12px 20px;border-radius:22px;font-size:15px;font-weight:600;line-height:1.3;text-align:center;
+  opacity:0;pointer-events:none;transform:translate(-50%,24px) scale(.96);transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .45s ease}
+#hint.show{opacity:1;transform:translate(-50%,0)}
+
+/* Pochette qu'on fait tourner du doigt ; au dos, du verre mouillé */
+#pwrap{position:relative;touch-action:none;cursor:grab}
+#pwrap.grab{cursor:grabbing}
+#pshade{position:absolute;inset:0;border-radius:inherit;background:#000;opacity:0;pointer-events:none}
+#pback{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:min(6.5vw,34px);visibility:hidden;will-change:transform;
+  box-shadow:0 30px 70px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.18)}
+#wet{position:absolute;left:-2px;top:-2px;width:calc(100% + 4px);height:calc(100% + 4px);display:block}
+#pbsheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 85% at var(--sx,35%) var(--sy,15%),rgba(255,255,255,.16),rgba(255,255,255,0) 55%)}
+#pbrim{position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;
+  background:linear-gradient(var(--la,135deg),rgba(255,255,255,.7),rgba(255,255,255,.12) 30%,rgba(255,255,255,.04) 60%,rgba(255,255,255,.38));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#pback.nogl{overflow:hidden;background:#333}
+#pback.nogl::before{content:'';position:absolute;inset:-30px;background:var(--art,none) center/cover;filter:blur(22px) saturate(1.4) brightness(1.15)}
+
+/* ---------- Écran Vinyle ---------- */
+#vinyl{position:fixed;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:min(5.5vh,44px);
+  padding:calc(env(safe-area-inset-top) + 74px) 26px calc(env(safe-area-inset-bottom) + 26px)}
+body.vinylmode #vinyl{display:flex}
+body.vinylmode #bg{display:none}
+body.vinylmode #cbg{display:block}
+#deck{position:relative;left:-4%;width:min(74vw,46vh,500px);aspect-ratio:1;flex:none}
+#platter{position:absolute;inset:-2.6%;border-radius:50%;
+  background:conic-gradient(from 10deg,#d1d1d6,#8e8e93 11%,#ececf0 24%,#8a8a8f 37%,#d6d6db 50%,#7c7c81 63%,#ececf0 76%,#8e8e93 89%,#d1d1d6);
+  box-shadow:0 34px 80px rgba(0,0,0,.42),0 8px 20px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.35),inset 0 0 0 3px rgba(0,0,0,.12)}
+#discwrap{position:absolute;inset:0}
+#disc{position:absolute;inset:0;border-radius:50%;will-change:transform;touch-action:none;cursor:grab}
+#disccv{display:block;width:100%;height:100%;border-radius:50%}
+#discsheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 18deg,rgba(255,255,255,0),rgba(255,255,255,.16) 6%,rgba(255,255,255,0) 14%,rgba(255,255,255,0) 50%,rgba(255,255,255,.12) 56%,rgba(255,255,255,0) 64%,rgba(255,255,255,0));
+  -webkit-mask:radial-gradient(circle,transparent 0 34.6%,#000 35.4% 97.2%,transparent 98%);mask:radial-gradient(circle,transparent 0 34.6%,#000 35.4% 97.2%,transparent 98%)}
+#armbase,#arm,#armsh{position:absolute;left:100%;top:7.5%;width:50%;height:50%;transform-origin:0 0;pointer-events:none}
+#armbase svg,#arm svg,#armsh svg{display:block;width:100%;height:100%;overflow:visible}
+#arm,#armsh{will-change:transform}
+#armsh{opacity:.4;filter:blur(2.2px)}
+#armbase{filter:drop-shadow(1px 4px 5px rgba(0,0,0,.45))}
+#vtext{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(100%,560px);min-width:0}
+#vtitle,#vartist{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vtitle{font-size:19px;font-weight:700;letter-spacing:-.01em}
+#vartist{font-size:16px;font-weight:500;opacity:.7;margin-top:2px}
+#vlyr{position:relative;width:100%;height:calc(3.48em + 6px);margin-top:20px;font-size:clamp(22px,6.2vw,34px);font-weight:800;line-height:1.16;letter-spacing:-.028em}
+.vl{position:absolute;left:0;right:0;top:0;text-wrap:balance;opacity:0}
+.vw{display:inline-block;--p:0;background-image:linear-gradient(90deg,#fff calc(var(--p)*135% - 35%),rgba(255,255,255,.34) calc(var(--p)*135%));
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.vmsg{font-size:.66em;font-weight:700;opacity:.62;letter-spacing:-.01em}
+.vdots{display:inline-flex;gap:.3em;padding-top:.35em}
+.vdots i{width:.3em;height:.3em;border-radius:50%;background:#fff;opacity:.3}
+#vnext{min-height:2.7em;margin-top:4px;font-size:17px;font-weight:700;line-height:1.3;opacity:.42;letter-spacing:-.01em;text-wrap:balance}
+@media (orientation:landscape){
+  #vinyl{flex-direction:row;gap:7vw;padding:calc(env(safe-area-inset-top) + 64px) calc(env(safe-area-inset-right) + 6vw) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 5vw)}
+  #deck{left:0;width:min(40vw,64vh,560px)}
+  #vtext{align-items:flex-start;text-align:left;flex:1;max-width:46vw}
+}
+
+/* ---------- Écran Veille (réveil de chevet) ---------- */
+#standby{position:fixed;inset:0;z-index:1;display:none;background:#000;overflow:hidden}
+body.standbymode #standby{display:block}
+body.standbymode #bg,body.standbymode #cbg{display:none}
+#sbwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7vh;
+  padding:calc(env(safe-area-inset-top) + 60px) 24px calc(env(safe-area-inset-bottom) + 34px);transition:transform 3s ease}
+#sbclock{text-align:center}
+#sbdate{font-size:clamp(16px,4.6vw,24px);font-weight:600;color:rgba(255,255,255,.58)}
+#sbtime{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:700;font-size:min(32vw,26vh);line-height:1.02;
+  letter-spacing:-.025em;font-variant-numeric:tabular-nums;cursor:pointer;
+  background:linear-gradient(165deg,var(--c1,#fff) 12%,var(--c2,#ccc) 55%,var(--c3,#999));
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 3.2vh var(--glow,rgba(255,255,255,.22)))}
+#sbnow{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-areas:"art meta" "bar bar" "lyr lyr";column-gap:14px;width:min(100%,440px);
+  padding:14px 16px 16px;border-radius:28px;background:rgba(255,255,255,.075);box-shadow:inset 0 .5px 0 rgba(255,255,255,.14)}
+#sbart{grid-area:art;width:64px;height:64px;border-radius:12px;object-fit:cover;background:rgba(255,255,255,.1);outline:.5px solid rgba(255,255,255,.14);outline-offset:-.5px}
+.sbmeta{grid-area:meta;min-width:0;align-self:center}
+#sbtitle,#sbartist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbtitle{font-size:17px;font-weight:700}
+#sbartist{font-size:15px;opacity:.6;margin-top:2px}
+#sbbar{grid-area:bar;height:4px;border-radius:2px;background:rgba(255,255,255,.16);margin-top:14px;overflow:hidden}
+#sbfill{display:block;height:100%;background:rgba(255,255,255,.78);transform-origin:left center;transform:scaleX(0)}
+#sblyr{grid-area:lyr;margin-top:12px;font-size:17px;font-weight:650;line-height:1.3;color:rgba(255,255,255,.84);min-height:2.6em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+body.standbymode.night #ctrls{opacity:.55}
+body.standbymode.night #ctrls svg{filter:sepia(1) saturate(7) hue-rotate(-48deg) brightness(.62)}
+#sbnight{position:absolute;inset:0;background:rgb(150,16,8);mix-blend-mode:multiply;opacity:0;pointer-events:none;transition:opacity 2.5s ease}
+body.night #sbnight{opacity:1}
+@media (orientation:landscape){
+  #sbwrap{flex-direction:row;gap:6vw;padding:calc(env(safe-area-inset-top) + 24px) calc(env(safe-area-inset-right) + 5vw) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 5vw)}
+  #sbclock{text-align:left}
+  #sbtime{font-size:min(16vw,44vh)}
+  #sbnow{width:min(31vw,380px)}
+}
+
+/* ---------- Partager en image ---------- */
+.shcard{display:flex;flex-direction:column;align-items:center;gap:14px}
+.shcard h1{align-self:flex-start}
+#shimg{display:block;height:min(56vh,620px);aspect-ratio:9/16;border-radius:22px;object-fit:cover;background:rgba(255,255,255,.06);
+  box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 .5px rgba(255,255,255,.18)}
+.shcard p{text-align:center;font-size:14px}
+.shcard .btn{margin-top:4px}
+.btn:disabled{opacity:.5}
+
+/* ---------- Nouveautés ---------- */
+.news h1{font-size:32px;line-height:1.08;text-align:center;margin:12px 0 28px;letter-spacing:-.025em}
+.nrow{display:flex;gap:16px;align-items:flex-start;margin:0 2px 22px;cursor:pointer}
+.nrow i{flex:none;width:42px;display:grid;place-items:center;color:var(--c)}
+.nrow i svg{width:34px;height:34px}
+.nrow b{display:block;font-size:16px;font-weight:650;margin-bottom:2px}
+.nrow p{font-size:14.5px;line-height:1.36;color:rgba(255,255,255,.68)}
+#hint{z-index:12}
 @media (prefers-reduced-transparency:reduce){
   .glass,.card,#knob{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .glass{background:rgba(58,58,64,.96)} .card{background:rgba(30,30,34,.97)}
@@ -336,7 +462,34 @@ body.fastbg #pcard{transition-duration:.45s}
   <div class="phead"><img id="pthumb" alt=""><div class="pmeta"><div id="ptitle">Paroles</div><div id="partist">&nbsp;</div></div></div>
   <div id="ptext"><div id="pmsg"></div></div>
   <div class="plogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.6 9.3Q12 6.9 18.4 10.1" stroke-width="2"/><path d="M6.3 12.7Q11.6 10.8 16.9 13.4" stroke-width="1.7"/><path d="M7 15.9Q11.3 14.4 15.6 16.4" stroke-width="1.4"/></g></svg>Spotify</div>
-</div></div></div></div>
+</div><div id="pshade"></div></div><div id="pback"><canvas id="wet"></canvas><div id="pbsheen"></div><div id="pbrim"></div></div></div></div>
+
+<div id="vinyl" aria-label="Vinyle">
+  <div id="deck">
+    <div id="platter"></div>
+    <div id="discwrap"><div id="disc"><canvas id="disccv"></canvas></div></div>
+    <div id="discsheen"></div>
+    <div id="armsh"></div><div id="armbase"></div><div id="arm"></div>
+  </div>
+  <div id="vtext">
+    <div id="vtitle">Paroles</div><div id="vartist">&nbsp;</div>
+    <div id="vlyr"><div class="vl"></div><div class="vl"></div></div>
+    <div id="vnext"></div>
+  </div>
+</div>
+
+<div id="standby" aria-label="Veille">
+  <div id="sbwrap">
+    <div id="sbclock"><div id="sbdate"></div><div id="sbtime" role="timer">00:00</div></div>
+    <div id="sbnow">
+      <img id="sbart" alt="">
+      <div class="sbmeta"><div id="sbtitle">Paroles</div><div id="sbartist">&nbsp;</div></div>
+      <div id="sbbar"><i id="sbfill"></i></div>
+      <div id="sblyr"></div>
+    </div>
+  </div>
+  <div id="sbnight"></div>
+</div>
 
 <div id="stage">
   <div id="art"><img id="artimg" alt=""></div>
@@ -356,6 +509,30 @@ body.fastbg #pcard{transition-duration:.45s}
   <div class="swlab">Couleurs</div><div class="swrow" id="swpreset"></div>
   <div id="spec"><div><div id="specpad" aria-label="Spectre de couleurs"><i id="specknob"></i></div></div></div>
   <div class="seg" id="bgscope"><i></i><button data-v="song">Ce morceau</button><button data-v="all">Tous les morceaux</button></div>
+</div>
+
+<!-- Menu des écrans -->
+<div id="menu" class="glass" role="menu" aria-label="Écrans"></div>
+<div id="hint" class="glass" role="status"></div>
+
+<!-- Partager en image -->
+<div id="share" class="overlay">
+  <div class="card shcard">
+    <h1>Partager</h1>
+    <img id="shimg" alt="Aperçu de l’image à partager">
+    <p>Format story, prêt pour Instagram ou TikTok.</p>
+    <button class="btn" id="shgo">Partager…</button>
+    <button class="btn ghost" id="shclose">Fermer</button>
+  </div>
+</div>
+
+<!-- Nouveautés -->
+<div id="news" class="overlay">
+  <div class="card news">
+    <h1>Nouveautés<br>dans Paroles</h1>
+    <div id="nrows"></div>
+    <button class="btn" id="newsok">Continuer</button>
+  </div>
 </div>
 
 <!-- Configuration initiale -->
@@ -395,6 +572,7 @@ body.fastbg #pcard{transition-duration:.45s}
     <div class="row"><label for="plogo">Logo Spotify sur la pochette</label><input type="checkbox" id="plogo"></div>
     <div class="row"><label>Écran toujours allumé</label><input type="checkbox" id="wake"></div>
     <button class="btn ghost" id="bgbtn">Couleur du fond…</button>
+    <button class="btn ghost" id="newsbtn">Nouveautés</button>
     <button class="btn ghost" id="relyr">Recharger les paroles</button>
     <button class="btn ghost" id="logout">Se déconnecter</button>
     <button class="btn" id="close">Fermer</button>
@@ -407,7 +585,7 @@ body.fastbg #pcard{transition-duration:.45s}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '7'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '8'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -537,7 +715,9 @@ function setHeader(title, artist, cover) {
   if ($('#ptitle').textContent !== title && view === 'card' && !RM.matches)
     $('.phead').animate([{ opacity: 0, filter: 'blur(8px)', transform: 'translateY(6px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
   $('#ptitle').textContent = title; $('#partist').textContent = artist || ' ';
-  if (cover) { $('#thumb').src = cover; $('#artimg').src = cover; $('#pthumb').src = cover; setBg(cover); }
+  $('#vtitle').textContent = title; $('#vartist').textContent = artist || ' ';
+  $('#sbtitle').textContent = title; $('#sbartist').textContent = artist || ' ';
+  if (cover) { $('#thumb').src = cover; $('#artimg').src = cover; $('#pthumb').src = cover; $('#sbart').src = cover; setBg(cover); }
 }
 
 /* ================= Fond ================= */
@@ -695,7 +875,16 @@ function parseLRC(txt) {
 /* ================= Mode pochette (carte de paroles façon TikTok) ================= */
 // Inspiré des règles d'animation d'Apple : mouvements doux et continus (ressorts, sans à-coups),
 // toujours interruptibles, et plus sobres si « Réduire les animations » est activé sur l'iPhone.
-let view = LS.getItem('view') === 'card' ? 'card' : 'lyrics';
+const VIEWS = ['lyrics', 'card', 'vinyl', 'standby'];
+const VIEW_NAMES = { lyrics: 'Paroles', card: 'Pochette', vinyl: 'Vinyle', standby: 'Veille' };
+const VIEW_ICON = {
+  lyrics: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M4 11.5h12.5M4 16.5h8.5"/></svg>',
+  card: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="M7.5 11h9M7.5 14.5h6"/><rect x="7" y="7" width="2.5" height=".1" stroke-width="2.4"/></svg>',
+  vinyl: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3"/><path d="M12 6.1a5.9 5.9 0 0 1 5.9 5.9" stroke-linecap="round" opacity=".55"/><circle cx="12" cy="12" r=".9" fill="#fff" stroke="none"/></svg>',
+  standby: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2.1"/></svg>',
+};
+const SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.5V3.8M8.3 7.3 12 3.6l3.7 3.7"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5"/></svg>';
+let view = VIEWS.includes(LS.getItem('view')) ? LS.getItem('view') : 'lyrics';
 let rootLyr = null, rootCard = null;
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const ptext = $('#ptext'), pcard = $('#pcard'), pwrap = $('#pwrap'), pinEl = $('#pin');
@@ -703,15 +892,26 @@ const pc = { track: null, lines: [], sec: [], top: [], h: [], box: 0, dirty: fal
   first: -1, cur: -2, y: 0, vy: 0, snap: true, full: true, sc: 1, vs: 0, clock: 0, msg: null, tf: '', sf: '' };
 
 function applyRoot() {
-  const c = view === 'card' && !document.body.classList.contains('pglass') ? rootCard : rootLyr;
+  const glass = document.body.classList.contains('pglass');
+  const c = view === 'standby' ? '#000' : (view === 'vinyl' || (view === 'card' && !glass)) ? rootCard : rootLyr;
   if (c) document.documentElement.style.backgroundColor = c;
 }
 
+function applyViewClasses() {
+  const b = document.body.classList;
+  b.toggle('cardmode', view === 'card'); b.toggle('vinylmode', view === 'vinyl');
+  b.toggle('standbymode', view === 'standby'); b.toggle('alt', view !== 'lyrics');
+  $('#modebtn').innerHTML = VIEW_ICON[view];
+  $('#modebtn').setAttribute('aria-label', 'Écran : ' + VIEW_NAMES[view]);
+}
 function setView(v) {
+  if (!VIEWS.includes(v)) v = 'lyrics';
+  const prev = view;
   view = v; LS.setItem('view', v);
-  document.body.classList.toggle('cardmode', v === 'card');
+  applyViewClasses();
   applyRoot(); relayoutSoon(); pokeUI();
   pc.dirty = true;
+  if (prev !== v) viewEntered(v);
 }
 
 // Couleur dominante de la pochette : la teinte la plus présente, pondérée par sa saturation
@@ -925,7 +1125,9 @@ function closeTray() {
 }
 let swallowClick = false;
 addEventListener('pointerdown', e => {
-  if ($('#tray').classList.contains('open') && !e.target.closest('#tray, #palbtn')) { closeTray(); swallowClick = true; }
+  const onCtrl = !!e.target.closest('#ctrls');
+  if ($('#tray').classList.contains('open') && !e.target.closest('#tray, #palbtn')) { closeTray(); swallowClick = !onCtrl; }
+  if ($('#menu').classList.contains('open') && !e.target.closest('#menu, #modebtn')) { closeMenu(); swallowClick = !onCtrl; }
 });
 addEventListener('click', e => { if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
 $('#palbtn').onclick = () => $('#tray').classList.contains('open') ? closeTray() : openTray();
@@ -1050,28 +1252,57 @@ function wordState(w, t) {
   } else if (w.cs !== 2) { el.className = 'cw'; w.cs = 2; w.cg = 0; }
 }
 
-// La carte flotte lentement (mouvements lents et de faible amplitude, jamais répétitifs)
+// La carte flotte lentement (mouvements lents et de faible amplitude, jamais répétitifs),
+// et on peut la faire tourner du doigt : au-delà de 90°, on voit son dos en verre mouillé
 function animateCard(dt) {
   const calm = RM.matches || document.body.classList.contains('still');
   pc.clock += dt;
-  const T = pc.clock, a = calm ? 0 : 1;
-  const rx = a * (2.6 * Math.sin(T * 0.47) + 1.1 * Math.sin(T * 0.83 + 1.3));
-  const ry = a * (3.4 * Math.sin(T * 0.37 + 0.6) + 1.2 * Math.sin(T * 0.71 + 2.1));
-  const rz = a * 0.5 * Math.sin(T * 0.29 + 0.4);
+  const T = pc.clock, amp = calm ? 0 : 1;
+  const rx = amp * (2.6 * Math.sin(T * 0.47) + 1.1 * Math.sin(T * 0.83 + 1.3));
+  const ry = amp * (3.4 * Math.sin(T * 0.37 + 0.6) + 1.2 * Math.sin(T * 0.71 + 2.1));
+  const rz = amp * 0.5 * Math.sin(T * 0.29 + 0.4);
   spring(pc, 'sc', 'vs', 1, dt, 150, 0.55);
-  const tf = `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+  if (!flip.drag) {
+    spring(flip, 'a', 'v', flip.target, dt, RM.matches ? 260 : 95, RM.matches ? 1 : 0.74);
+    spring(flip, 'tx', 'tv', 0, dt, 140, 0.8);
+    if (Math.abs(flip.a - flip.target) < 0.02 && Math.abs(flip.v) < 0.6) {
+      flip.a = flip.target; flip.v = 0;
+      if (Math.abs(flip.target) >= 360) { const k = Math.trunc(flip.target / 360) * 360; flip.a -= k; flip.target -= k; }
+    }
+  }
+  const an = ((flip.a % 360) + 540) % 360 - 180;            // angle ramené entre -180° et 180°
+  const back = Math.abs(an) > 90;
+  const fa = back ? an - Math.sign(an) * 180 : an;          // angle de la face visible
+  if (back !== flip.back) {
+    flip.back = back;
+    pback.style.visibility = back ? 'visible' : 'hidden';
+    pcard.style.visibility = back ? 'hidden' : 'visible';
+    pc.tf = ''; tick();
+    if (back) hint('wet', 'Garde le doigt appuyé sur la vitre pour dessiner dans la buée', 900);
+  }
+  const RX = rx + flip.tx, RY = ry + fa;
   const glass = document.body.classList.contains('pglass');
-  if ((glass ? 'g' : 'c') + tf !== pc.tf) {
-    pc.tf = (glass ? 'g' : 'c') + tf;
-    if (glass) {
-      // Carte « Verre » : la plaque de verre reste droite (le flou de l'iPhone se pixelise dès qu'on l'incline en 3D),
-      // ce sont les paroles qui s'inclinent à l'intérieur, et la lumière glisse sur le bord.
-      pcard.style.transform = `translate(${(ry * 0.45).toFixed(2)}px, ${(-rx * 0.45).toFixed(2)}px)`;
-      pinEl.style.transform = tf;
-    } else { pcard.style.transform = tf; pinEl.style.transform = ''; }
-    pcard.style.setProperty('--sx', (38 - ry * 7).toFixed(1) + '%');
-    pcard.style.setProperty('--sy', (14 + rx * 7).toFixed(1) + '%');
-    pcard.style.setProperty('--la', (135 + ry * 5 - rx * 4).toFixed(1) + 'deg');
+  const rest = !back && !flip.drag && Math.abs(fa) < 0.05 && Math.abs(flip.tx) < 0.05;
+  const f2 = v => v.toFixed(2);
+  const full = `perspective(1000px) rotateX(${f2(RX)}deg) rotateY(${f2(RY)}deg) rotateZ(${f2(rz)}deg)`;
+  const key = (back ? 'b' : glass ? (rest ? 'g' : 'G') : 'c') + full + f2(flip.tx) + f2(fa);
+  if (key !== pc.tf) {
+    pc.tf = key;
+    if (back) pback.style.transform = full;
+    else if (glass) {
+      // Carte « Verre » : la plaque reste droite au repos (le flou de l'iPhone se pixelise en 3D),
+      // seules les paroles s'inclinent à l'intérieur ; elle ne pivote vraiment que quand on la fait tourner
+      const slab = `translate(${f2(ry * 0.45)}px, ${f2(-rx * 0.45)}px)`;
+      pcard.style.transform = rest ? slab : `${slab} perspective(1000px) rotateX(${f2(flip.tx)}deg) rotateY(${f2(fa)}deg)`;
+      pinEl.style.transform = `perspective(1200px) rotateX(${f2(rx)}deg) rotateY(${f2(ry)}deg) rotateZ(${f2(rz)}deg)`;
+    } else { pcard.style.transform = full; pinEl.style.transform = ''; }
+    const face = back ? pback : pcard;
+    face.style.setProperty('--sx', (38 - RY * 7).toFixed(1) + '%');
+    face.style.setProperty('--sy', (14 + RX * 7).toFixed(1) + '%');
+    face.style.setProperty('--la', (135 + RY * 5 - RX * 4).toFixed(1) + 'deg');
+    flip.shade = (1 - Math.cos(fa * Math.PI / 180)) * 0.85;
+    if (!back) pshade.style.opacity = flip.shade.toFixed(3);
+    flip.RX = RX; flip.RY = RY;
   }
   const sf = `scale(${pc.sc.toFixed(4)})`;
   if (sf !== pc.sf) { pc.sf = sf; pwrap.style.transform = sf; }
@@ -1086,6 +1317,7 @@ function rawIndex(t) {
 
 function cardFrame(t, dt) {
   animateCard(dt);
+  wetFrame(t, dt);
   if (mode !== 'synced' || !items.length) return;
   if (pc.dirty || !pc.track) buildTrack();
   if (!pc.track) return;
@@ -1142,10 +1374,11 @@ function cardFrame(t, dt) {
 let idleTimer = null;
 function pokeUI() {
   document.body.classList.remove('idle'); clearTimeout(idleTimer);
-  if (view === 'card' && !$('#tray').classList.contains('open')) idleTimer = setTimeout(() => document.body.classList.add('idle'), 3000);
+  if (view !== 'lyrics' && !$('#tray').classList.contains('open') && !$('#menu').classList.contains('open'))
+    idleTimer = setTimeout(() => document.body.classList.add('idle'), 3000);
 }
 addEventListener('pointerdown', pokeUI, true);
-document.body.classList.toggle('cardmode', view === 'card');
+applyViewClasses();
 pokeUI();
 
 /* ================= Paroles : affichage ================= */
@@ -1237,7 +1470,7 @@ function frame() {
     $('#fill').style.width = pct; $('#bar').style.setProperty('--kx', pct);
     $('#tcur').textContent = fmt(real); $('#tdur').textContent = fmt(st.duration / 1000);
   }
-  if (mode === 'synced' && items.length) {
+  if (view === 'lyrics' && mode === 'synced' && items.length) {
     const i = findIndex(t);
     if (i !== active) setActive(i);
     const it = items[active];
@@ -1254,6 +1487,8 @@ function frame() {
     }
   }
   if (view === 'card') cardFrame(t, dt);
+  else if (view === 'vinyl') vinylFrame(t, dt);
+  else if (view === 'standby') standbyFrame(t, dt);
   requestAnimationFrame(frame);
 }
 
@@ -1261,7 +1496,7 @@ function frame() {
 let scrub = null;
 const scrubAt = e => { const r = $('#bar').getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width); };
 $('footer').addEventListener('pointerdown', e => {
-  if (!st.duration || view === 'card') return;
+  if (!st.duration || view !== 'lyrics') return;
   scrub = scrubAt(e); $('footer').classList.add('scrub');
 });
 addEventListener('pointermove', e => { if (scrub != null) scrub = scrubAt(e); });
@@ -1397,7 +1632,7 @@ $('#gear').onclick = () => {
   $('#vpinfo').textContent = `Version ${APP_VERSION} · Écran ${screen.width}×${screen.height} · fenêtre ${innerWidth}×${innerHeight} · page ${document.documentElement.clientHeight} · lvh ${Math.round(probe.getBoundingClientRect().height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom))} · marges ${parseFloat(cs.paddingTop)}/${parseFloat(cs.paddingBottom)} · ${document.documentElement.classList.contains('standalone') ? 'app' : 'Safari'}`;
   probe.remove();
 };
-$('#modebtn').onclick = () => setView(view === 'card' ? 'lyrics' : 'card');
+$('#modebtn').onclick = () => $('#menu').classList.contains('open') ? closeMenu() : openMenu();
 $('#plogo').onchange = e => { LS.setItem('plogo', e.target.checked ? '1' : '0'); document.body.classList.toggle('nologo', !e.target.checked); };
 $('#close').onclick = () => closeSheet($('#sheet'));
 $('#bgbtn').onclick = () => { closeSheet($('#sheet')); setTimeout(openTray, 320); };
@@ -1409,6 +1644,884 @@ $('#logout').onclick = () => DEMO ? (location.href = REDIRECT) : logout();
 document.body.classList.toggle('still', LS.getItem('anim') === '0');
 document.body.classList.toggle('nologo', LS.getItem('plogo') === '0');
 setPStyle(LS.getItem('pstyle') === 'glass' ? 'glass' : 'color');
+
+
+/* ================= Petit « tic » haptique (iPhone : moteur Taptic, via un interrupteur caché) ================= */
+let hapLabel = null;
+function tick() {
+  try {
+    if (navigator.vibrate) { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(8); return; }
+    if (!hapLabel) {
+      hapLabel = document.createElement('label'); hapLabel.setAttribute('aria-hidden', 'true');
+      hapLabel.style.cssText = 'position:fixed;left:-200px;top:0;opacity:0;pointer-events:none';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+      hapLabel.append(i); document.body.append(hapLabel);
+    }
+    const sw = swallowClick; swallowClick = false; hapLabel.click(); swallowClick = sw;
+  } catch (e) {}
+}
+
+/* ================= Conseils discrets (une seule fois chacun) ================= */
+function toast(text, ms = 3800) {
+  const h = $('#hint'); h.textContent = text; h.classList.add('show');
+  clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove('show'), ms);
+}
+function hint(key, text, delay = 900) {
+  if (LS.getItem('hint_' + key)) return;
+  LS.setItem('hint_' + key, '1');
+  setTimeout(() => toast(text, 4600), delay);
+}
+
+/* ================= Menu des écrans : une bulle de verre qui sort du bouton ================= */
+const menuEl = $('#menu');
+menuEl.innerHTML = VIEWS.map(v => `<button class="mi" data-v="${v}" role="menuitemradio"><i class="mchk"></i><span>${VIEW_NAMES[v]}</span>${VIEW_ICON[v]}</button>`).join('')
+  + `<div class="msep"></div><button class="mi" id="sharebtn" role="menuitem"><i class="mchk"></i><span>Partager en image</span>${SHARE_ICON}</button>`;
+menuEl.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+  const v = b.dataset.v; closeMenu(); tick();
+  if (v !== view) setTimeout(() => setView(v), 110);
+});
+$('#sharebtn').onclick = () => { closeMenu(); openShare(); };
+function openMenu() {
+  const c = $('#ctrls').getBoundingClientRect(), m = $('#modebtn').getBoundingClientRect(), W = 248;
+  const left = Math.max(10, Math.min(innerWidth - W - 10, c.right - W));
+  const below = c.bottom + 300 < innerHeight;
+  menuEl.style.left = left + 'px';
+  menuEl.style.top = below ? (c.bottom + 10) + 'px' : 'auto';
+  menuEl.style.bottom = below ? 'auto' : (innerHeight - c.top + 10) + 'px';
+  menuEl.style.transformOrigin = `${Math.round(m.left + m.width / 2 - left)}px ${below ? '-14px' : 'calc(100% + 14px)'}`;
+  menuEl.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  menuEl.classList.add('open'); tick(); pokeUI();
+}
+function closeMenu() { menuEl.classList.remove('open'); pokeUI(); }
+
+// Changement d'écran : le nouvel écran sort doucement du flou
+function viewEntered(v) {
+  const el = { lyrics: $('#viewport'), card: pwrap, vinyl: $('#vinyl'), standby: $('#sbwrap') }[v];
+  if (el && !RM.matches) el.animate([{ opacity: 0, transform: 'scale(.94)', filter: 'blur(14px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
+    { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
+  if (v === 'card') { hint('flip', 'Fais tourner la pochette du doigt'); peekCard(); }
+  if (v === 'vinyl') { vinylEnter(); hint('vinyl', 'Fais tourner le disque pour avancer · le bras lance ou met en pause'); }
+  if (v === 'standby') { standbyEnter(); hint('standby', 'Pose ton iPhone à l’horizontale, comme un réveil'); }
+}
+
+/* ================= Pochette : on la fait tourner du doigt ================= */
+const pback = $('#pback'), pshade = $('#pshade');
+const flip = { a: 0, v: 0, target: 0, tx: 0, tv: 0, drag: null, back: false, lastTap: 0, shade: 0, RX: 0, RY: 0 };
+pwrap.addEventListener('pointerdown', e => {
+  if (view !== 'card' || e.button > 0) return;
+  const d = flip.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, a0: flip.a, moved: false, lx: e.clientX, lt: performance.now(), v: 0, wipe: null };
+  try { pwrap.setPointerCapture(e.pointerId); } catch (_) {}
+  // Au dos, un appui long transforme le doigt en chiffon : on dessine dans la buée
+  if (flip.back && !WET.failed) d.hold = setTimeout(() => {
+    if (flip.drag !== d || d.moved) return;
+    d.wipe = wipeUV({ clientX: d.x0, clientY: d.y0 }); wipeLine(...d.wipe, ...d.wipe); tick();
+  }, 260);
+});
+pwrap.addEventListener('pointermove', e => {
+  const d = flip.drag;
+  if (!d || e.pointerId !== d.id) return;
+  if (d.wipe) { const q = wipeUV(e); wipeLine(...d.wipe, ...q); d.wipe = q; return; }
+  if (!d.moved) {
+    if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 7) return;
+    clearTimeout(d.hold);
+    d.moved = true; d.x0 = e.clientX; d.y0 = e.clientY; d.a0 = flip.a; d.lx = e.clientX; d.lt = performance.now();
+    pwrap.classList.add('grab');
+  }
+  const k = 190 / Math.max(160, pcard.offsetWidth);
+  flip.a = d.a0 + (e.clientX - d.x0) * k;
+  flip.tx = 22 * Math.tanh(-(e.clientY - d.y0) / 260);        // inclinaison verticale, retenue comme un élastique
+  const now = performance.now(), ms = Math.max(8, now - d.lt);
+  d.v = d.v * 0.5 + ((e.clientX - d.lx) * k / ms * 1000) * 0.5;
+  d.lx = e.clientX; d.lt = now;
+  flip.v = 0; flip.tv = 0;
+});
+function flipRelease(e) {
+  const d = flip.drag;
+  if (!d || e.pointerId !== d.id) return;
+  flip.drag = null; pwrap.classList.remove('grab'); clearTimeout(d.hold);
+  if (d.wipe) return;
+  if (!d.moved) {                                               // deux touches rapides : la carte se retourne
+    const now = performance.now();
+    if (now - flip.lastTap < 330) { flip.target += 180; flip.lastTap = 0; tick(); } else flip.lastTap = now;
+    return;
+  }
+  const v = performance.now() - d.lt > 90 ? 0 : clamp(d.v, -1500, 1500);
+  const base = Math.round(flip.a / 180) * 180;
+  flip.v = v;
+  flip.target = clamp(Math.round((flip.a + v * 0.17) / 180) * 180, base - 180, base + 180);
+}
+pwrap.addEventListener('pointerup', flipRelease);
+pwrap.addEventListener('pointercancel', flipRelease);
+// La première fois, la carte pivote un peu toute seule pour montrer qu'elle bouge
+function peekCard() {
+  if (LS.getItem('peek') || RM.matches) return;
+  LS.setItem('peek', '1');
+  setTimeout(() => { if (view === 'card' && !flip.drag) flip.v += 430; }, 1200);
+}
+
+/* ================= Dos de la pochette : verre mouillé (WebGL) =================
+   La pochette est vue à travers une vitre embuée : des gouttes glissent par à-coups en laissant un sillage net,
+   une buée perlée apparaît et s'évapore, et chaque mot chanté s'écrit dans la buée comme avec le doigt. */
+const WET_VS = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }';
+const WET_FS = `
+precision highp float;
+varying vec2 v;
+uniform sampler2D uArt, uTxt, uWipe;
+uniform vec2 uRes, uLight;
+uniform float uPad, uRad, uTime, uRev, uOld1, uOld2, uScroll, uShade;
+float hash(float n){ return fract(sin(n) * 43758.5453123); }
+vec3 hash3(vec2 p){
+  vec3 q = vec3(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)), dot(p, vec2(419.2, 371.9)));
+  return fract(sin(q) * 43758.5453);
+}
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  float n = i.x + i.y * 57.;
+  return mix(mix(hash(n), hash(n + 1.), f.x), mix(hash(n + 57.), hash(n + 58.), f.x), f.y);
+}
+// Buée perlée : de petites gouttes qui apparaissent puis s'évaporent lentement
+vec3 beads(vec2 uv, float s, float t, float seed){
+  vec2 g = uv * s, id = floor(g), f = fract(g) - .5;
+  vec3 n = hash3(id + seed);
+  vec2 c = (n.xy - .5) * .46;
+  float life = fract(t * (.025 + .035 * n.z) + n.x * 3.7);
+  float a = smoothstep(0., .15, life) * (1. - smoothstep(.7, 1., life)) * step(.3, n.z);
+  float r = (.1 + .17 * n.y * n.y) * (.55 + .45 * a);
+  vec2 d = f - c; d.y *= 1.08;
+  float m = smoothstep(r, r * .62, length(d)) * a;
+  return vec3(d / r, m);
+}
+// Gouttes qui glissent par à-coups, en laissant derrière elles un sillage sans buée
+vec4 runs(vec2 uv, float t, float cols, float seed){
+  float x = uv.x * cols, id = floor(x), fx = fract(x);
+  float n1 = hash(id * 1.731 + seed), n2 = hash(id * 4.127 + seed * 2.3), n3 = hash(id * 7.91 + seed * .7);
+  float k = fract(t * (.045 + .07 * n1) + n2) * 4.;
+  float prog = (floor(k) + pow(smoothstep(0., 1., fract(k)), 2.6)) / 4.;
+  float y = prog * 1.5 - .25;
+  float cx = .5 + (n3 - .5) * .35 + (sin(y * 17. + n3 * 30.) * .1 + sin(y * 6.3 + n1 * 12.) * .14) * .5;
+  float r = .018 + .014 * n2;
+  vec2 d = vec2((fx - cx) / cols, uv.y - y);
+  d.y *= d.y > 0. ? 1. : .78;
+  float drop = smoothstep(r, r * .7, length(d));
+  float ty = y - uv.y;
+  float cxT = .5 + (n3 - .5) * .35 + (sin(uv.y * 17. + n3 * 30.) * .1 + sin(uv.y * 6.3 + n1 * 12.) * .14) * .5;
+  float len = .5 + .4 * n1;
+  float w = r * .62 * (1. - .45 * clamp(ty / len, 0., 1.));
+  float gone = 1. - smoothstep(1.02, 1.2, y);
+  float trail = smoothstep(w, w * .35, abs(fx - cxT) / cols) * smoothstep(0., .015, ty) * (1. - smoothstep(len * .35, len, ty)) * gone;
+  float sy = uv.y * 46., sn = hash(floor(sy) * 3.1 + id * 17.7 + seed);
+  vec2 sd = vec2((fx - cxT - (sn - .5) * .25) / cols, (fract(sy) - .5) / 46.);
+  float sr = .004 + .005 * sn;
+  float bits = smoothstep(sr, sr * .5, length(sd)) * step(.45, sn) * smoothstep(0., .02, ty) * (1. - smoothstep(len * .6, len * 1.1, ty)) * gone;
+  return vec4(drop > bits ? d / r : sd / sr, max(drop, bits), trail);
+}
+void main(){
+  vec2 px = v * uRes, inner = uRes - 2. * uPad;
+  vec2 q = abs(px - uRes * .5) - (inner * .5 - uRad);
+  float sdf = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uRad;
+  float alpha = clamp(.5 - sdf, 0., 1.);
+  if (alpha <= 0.) { gl_FragColor = vec4(0.); return; }
+  vec2 c = (px - uPad) / inner;
+  float asp = inner.x / inner.y, t = uTime;
+  vec2 uv = vec2(c.x * asp, c.y);
+  vec2 au = vec2(c.x, (c.y - .5) / asp + .5);
+  au = (au - .5) * .94 + .5 + uLight * .012;
+
+  vec4 r1 = runs(uv, t, 3.2, 1.);
+  vec4 r2 = runs(uv + vec2(.37, 0.), t * .8, 5.5, 7.);
+  float wv = texture2D(uWipe, v).r;
+  float wipe = smoothstep(.16, .6, wv);
+  float trail = max(max(r1.w, r2.w), wipe);
+  vec3 b1 = beads(uv, 11., t, 3.);
+  vec3 b2 = beads(uv + .5, 21., t * 1.3, 9.);
+  float dm = r1.z; vec2 dn = r1.xy;
+  if (r2.z > dm) { dm = r2.z; dn = r2.xy; }
+  float m1 = b1.z * (1. - trail), m2 = b2.z * (1. - trail) * .9;
+  if (m1 > dm) { dm = m1; dn = b1.xy; }
+  if (m2 > dm) { dm = m2; dn = b2.xy; }
+
+  vec3 fog = texture2D(uArt, au, 5.2).rgb * .4
+           + texture2D(uArt, au + vec2(.05, .03), 5.6).rgb * .2
+           + texture2D(uArt, au + vec2(-.04, .05), 5.6).rgb * .2
+           + texture2D(uArt, au + vec2(.03, -.05), 5.6).rgb * .2;
+  float dens = .82 + .18 * noise(uv * 3.5 + t * .03);
+  fog = mix(fog, vec3(1.), .3 * dens) * (.97 + .05 * noise(px * .45));
+  vec3 sharp = texture2D(uArt, au, .2).rgb;
+
+  vec2 tp = vec2(v.x, v.y - uScroll), e = 1.4 / uRes;
+  vec4 T = (texture2D(uTxt, tp) * 2. + texture2D(uTxt, tp + vec2(e.x, 0.)) + texture2D(uTxt, tp - vec2(e.x, 0.))
+          + texture2D(uTxt, tp + vec2(0., e.y)) + texture2D(uTxt, tp - vec2(0., e.y))) / 6.;
+  float tim = T.g / max(T.r, .004), cls = T.b / max(T.r, .004);
+  float rev = cls < .25 ? smoothstep(tim - .01, tim + .035, uRev) : (cls < .75 ? uOld1 : uOld2);
+  float tm = smoothstep(.1, .55, T.r) * rev;
+  float edge = (smoothstep(.04, .22, T.r) - smoothstep(.22, .55, T.r)) * rev;
+
+  vec3 col = mix(fog, sharp * .9, max(trail * .9, tm));
+  col = mix(col, sharp * .55, tm * .55);
+  col += edge * .16;
+  col += (smoothstep(.08, .3, wv) - smoothstep(.3, .62, wv)) * .1;
+  if (dm > .001) {
+    vec3 N = normalize(vec3(dn * 1.6, 1.));
+    vec3 L = normalize(vec3(-.45 + uLight.x * .25, -.65 + uLight.y * .25, .7));
+    vec3 refr = texture2D(uArt, au - dn * .045, .4).rgb * 1.06 + .03;
+    float spec = pow(max(dot(N, L), 0.), 40.) * .9;
+    float rim = smoothstep(.5, 1., length(dn)) * .28;
+    col = mix(col, refr * (1. - rim) + spec, dm);
+  }
+  vec2 vc = c - .5;
+  col *= (1. - .36 * dot(vc, vc)) * (1. - uShade);
+  gl_FragColor = vec4(col * alpha, alpha);
+}`;
+const WET = { cvs: $('#wet'), gl: null, prog: null, u: {}, art: null, txt: null, artKey: '', W: 0, H: 0, pad: 0, rad: 0, failed: false,
+  tc: document.createElement('canvas'), tdirty: true, line: -9, cur: null, old1: null, old2: null, t1: -99, t2: -99,
+  scroll: 0, vscroll: 0, t0: performance.now(), wc: document.createElement('canvas'), wdirty: true, wuntil: 0, wacc: 0 };
+WET.wc.width = WET.wc.height = 256;
+{ const g = WET.wc.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); }
+// Dessin au doigt sur la vitre : un trait net dans la buée, qui s'embue de nouveau en une dizaine de secondes
+function wipeLine(x0, y0, x1, y1) {
+  const g = WET.wc.getContext('2d'), S = 256;
+  g.save(); g.strokeStyle = '#fff'; g.lineWidth = S * 0.072; g.lineCap = g.lineJoin = 'round';
+  g.shadowColor = '#fff'; g.shadowBlur = S * 0.035;
+  g.beginPath(); g.moveTo(x0 * S, y0 * S); g.lineTo(x1 * S + 0.01, y1 * S); g.stroke(); g.restore();
+  WET.wdirty = true; WET.wuntil = performance.now() + 16000;
+}
+function wipeUV(e) { const r = pback.getBoundingClientRect(); return [(e.clientX - r.left + 2) / (r.width + 4), (e.clientY - r.top + 2) / (r.height + 4)]; }
+const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+function wetInit() {
+  if (WET.gl) return true;
+  if (WET.failed) return false;
+  try {
+    const gl = WET.cvs.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+    if (!gl) throw new Error('WebGL absent');
+    const sh = (type, src) => {
+      const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x);
+      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(x));
+      return x;
+    };
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, WET_VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, WET_FS));
+    gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
+    gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    WET.u = {};
+    ['uArt', 'uTxt', 'uWipe', 'uRes', 'uPad', 'uRad', 'uTime', 'uRev', 'uOld1', 'uOld2', 'uScroll', 'uShade', 'uLight'].forEach(n => WET.u[n] = gl.getUniformLocation(p, n));
+    gl.uniform1i(WET.u.uArt, 0); gl.uniform1i(WET.u.uTxt, 1); gl.uniform1i(WET.u.uWipe, 2);
+    WET.art = gl.createTexture(); WET.txt = gl.createTexture(); WET.wtex = gl.createTexture();
+    WET.wdirty = true;
+    WET.gl = gl; WET.prog = p; WET.artKey = ''; WET.tdirty = true; WET.W = 0;
+    return true;
+  } catch (e) {
+    console.warn('Verre mouillé indisponible :', e);
+    WET.failed = true; pback.classList.add('nogl'); return false;
+  }
+}
+WET.cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); WET.gl = null; });
+WET.cvs.addEventListener('webglcontextrestored', () => { WET.failed = false; wetInit(); });
+function wetSize() {
+  const w = pback.offsetWidth, h = pback.offsetHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round((w + 4) * dpr), H = Math.round((h + 4) * dpr);
+  if (W === WET.W && H === WET.H) return;
+  WET.W = W; WET.H = H; WET.pad = 2 * dpr; WET.cvs.width = W; WET.cvs.height = H;
+  WET.rad = (parseFloat(getComputedStyle(pback).borderTopLeftRadius) || 24) * dpr;
+  WET.tdirty = true;
+}
+function wetArt() {
+  const key = BG.url || BG.auto;
+  if (key === WET.artKey) return;
+  WET.artKey = key;
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const fallback = () => { const gr = g.createLinearGradient(0, 0, 512, 512); gr.addColorStop(0, BG.auto); gr.addColorStop(1, '#151517'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512); };
+  if (BG.img) g.drawImage(BG.img, 0, 0, 512, 512); else fallback();
+  const gl = WET.gl;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, WET.art);
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); }
+  catch (e) { fallback(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); }
+  gl.generateMipmap(gl.TEXTURE_2D);
+  c.width = c.height = 0;                       // l'iPhone libère tout de suite la mémoire de l'image
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+}
+// Les paroles sont dessinées dans une image invisible : rouge = l'encre, vert = le moment où le mot est chanté,
+// bleu = les lignes précédentes, que la buée recouvre peu à peu
+function wetLines(t) {
+  const c = mode === 'synced' && items.length ? rawIndex(t) : -1;
+  if (c === WET.line && !WET.tdirty) return;
+  let stepped = false;
+  if (c !== WET.line) {
+    const it = c >= 0 ? items[c] : null, next = it && !it.dots ? it : null;
+    stepped = c > WET.line && WET.line >= -1 && items.slice(Math.max(0, WET.line + 1), c).every(x => x.dots);
+    if (stepped) {
+      if (WET.cur) { WET.old2 = WET.old1; WET.t2 = WET.t1; WET.old1 = WET.cur; WET.t1 = t; } else stepped = false;
+      WET.cur = next;
+    } else { WET.cur = next; WET.old1 = WET.old2 = null; WET.t1 = WET.t2 = -99; }
+    WET.line = c;
+  }
+  const g = WET.tc.getContext('2d');
+  if (WET.tc.width !== WET.W || WET.tc.height !== WET.H) { WET.tc.width = WET.W; WET.tc.height = WET.H; }
+  g.fillStyle = '#000'; g.fillRect(0, 0, WET.W, WET.H);
+  const inner = WET.W - 2 * WET.pad, ih = WET.H - 2 * WET.pad, fs = Math.round(inner * 0.083), lh = fs * 1.13;
+  const maxW = inner * 0.82, left = WET.pad + inner * 0.09, curTop = WET.pad + ih * 0.42, gap = lh * 0.5;
+  g.font = `800 ${fs}px ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif`;
+  const sp = g.measureText(' ').width;
+  const layout = it => {
+    const rows = [[]]; let x = 0;
+    it.words.forEach(w => {
+      const ww = g.measureText(w.text).width;
+      if (x > 0 && x + ww > maxW) { rows.push([]); x = 0; }
+      rows[rows.length - 1].push({ w, x, ww }); x += ww + sp;
+    });
+    return { rows, h: rows.length * lh };
+  };
+  const draw = (b, top, kind, it) => b.rows.forEach((row, ri) => row.forEach(o => {
+    const y = top + ri * lh + fs * 0.92;
+    if (kind === 'cur') {
+      const span = Math.max(0.3, it.end - it.t);
+      const gs = Math.round(clamp((o.w.t - it.t) / span) * 255), ge = Math.round(clamp((o.w.end - it.t) / span) * 255);
+      const gr = g.createLinearGradient(left + o.x, 0, left + o.x + o.ww, 0);
+      gr.addColorStop(0, `rgb(255,${gs},0)`); gr.addColorStop(1, `rgb(255,${ge},0)`);
+      g.fillStyle = gr;
+    } else g.fillStyle = kind === 'o1' ? 'rgb(255,0,128)' : 'rgb(255,0,255)';
+    g.fillText(o.w.text, left + o.x, y);
+  }));
+  let shift = 0;
+  if (WET.cur) draw(layout(WET.cur), curTop, 'cur', WET.cur);
+  if (WET.old1) {
+    const b1 = layout(WET.old1), top1 = curTop - gap - b1.h;
+    draw(b1, top1, 'o1'); shift = gap + b1.h;
+    if (WET.old2) { const b2 = layout(WET.old2); draw(b2, top1 - gap - b2.h, 'o2'); }
+  }
+  if (stepped) { WET.scroll = shift / WET.H; WET.vscroll = 0; }
+  const gl = WET.gl;
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, WET.txt);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, WET.tc);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  WET.tdirty = false;
+}
+function wetFrame(t, dt) {
+  if (!flip.back) return;
+  if (!wetInit()) {
+    const u = BG.url ? `url("${BG.url}")` : 'none';
+    if (pback.style.getPropertyValue('--art') !== u) pback.style.setProperty('--art', u);
+    return;
+  }
+  const gl = WET.gl;
+  if (gl.isContextLost()) return;
+  wetSize(); if (!WET.W) return;
+  wetArt(); wetLines(t);
+  if (performance.now() < WET.wuntil) {               // la buée revient peu à peu
+    WET.wacc += dt;
+    if (WET.wacc > 0.1) { WET.wacc = 0; const g = WET.wc.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.015)'; g.fillRect(0, 0, 256, 256); WET.wdirty = true; }
+  }
+  if (WET.wdirty) {
+    WET.wdirty = false;
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, WET.wtex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, WET.wc);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  spring(WET, 'scroll', 'vscroll', 0, dt, 55, 1);
+  const u = WET.u, cur = WET.cur;
+  gl.viewport(0, 0, WET.W, WET.H);
+  gl.uniform2f(u.uRes, WET.W, WET.H);
+  gl.uniform1f(u.uPad, WET.pad); gl.uniform1f(u.uRad, WET.rad);
+  gl.uniform1f(u.uTime, ((performance.now() - WET.t0) / 1000) % 1000);
+  gl.uniform1f(u.uRev, cur ? (t - cur.t) / Math.max(0.3, cur.end - cur.t) : 0);
+  gl.uniform1f(u.uOld1, 1 - smooth(1.2, 7, t - WET.t1));
+  gl.uniform1f(u.uOld2, 1 - smooth(1.2, 7, t - WET.t2));
+  gl.uniform1f(u.uScroll, WET.scroll);
+  gl.uniform1f(u.uShade, flip.shade || 0);
+  gl.uniform2f(u.uLight, clamp((flip.RY || 0) / 30, -1.5, 1.5), clamp((flip.RX || 0) / 30, -1.5, 1.5));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+
+/* ================= Lecture / pause (le bras du tourne-disque, une touche sur le disque) ================= */
+async function setPlaying(play) {
+  if (!st.duration || play === st.playing) return;
+  const now = performance.now();
+  st.progress += st.playing ? now - st.at : 0; st.at = now; st.playing = play;   // tout de suite à l'écran
+  if (DEMO) return;
+  try {
+    const r = await api('/me/player/' + (play ? 'play' : 'pause'), { method: 'PUT' });
+    if (r.status === 403) toast('Piloter la lecture d’ici demande Spotify Premium');
+    else if (r.status === 404) toast('Ouvre Spotify sur un appareil pour lancer la lecture');
+  } catch (e) {}
+  setTimeout(poll, 600);
+}
+
+/* ================= Écran Vinyle =================
+   Un vrai tourne-disque : le disque tourne à 33 tours, la pochette sert d'étiquette, les pauses de la chanson
+   sont gravées comme les plages lisses d'un vinyle, et le bras avance au fil du morceau.
+   On fait tourner le disque du doigt pour avancer ou reculer ; on pose ou on ramène le bras pour lancer ou mettre en pause. */
+const R_OUT = 0.95, R_IN = 0.40, ARM_L = 1.48, PIV = [1.0, -0.85], PHI_REST = -10, SEC_PER_REV = 6;
+function phiAt(r) {                // angle du bras pour que la pointe touche le disque au rayon r
+  const [px, py] = PIV, A = px * px + py * py + ARM_L * ARM_L, M = Math.hypot(px, py);
+  return Math.acos(clamp((r * r - A) / (2 * ARM_L * M), -1, 1)) * 180 / Math.PI - Math.atan2(px, py) * 180 / Math.PI;
+}
+function rAtPhi(phi) {
+  const a = phi * Math.PI / 180, [px, py] = PIV;
+  return Math.hypot(px - ARM_L * Math.sin(a), py + ARM_L * Math.cos(a));
+}
+const PHI_OUT = phiAt(R_OUT), PHI_IN = phiAt(R_IN);
+const armSvg = shadow => {
+  const f = id => shadow ? '#000' : `url(#${id})`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${shadow ? '' : `<defs>
+<linearGradient id="gtube" x1="0" x2="1"><stop offset="0" stop-color="#5c5c61"/><stop offset=".32" stop-color="#f5f5f7"/><stop offset=".58" stop-color="#c2c2c7"/><stop offset="1" stop-color="#4a4a4f"/></linearGradient>
+<linearGradient id="gcw" x1="0" x2="1"><stop offset="0" stop-color="#46464b"/><stop offset=".3" stop-color="#dcdce1"/><stop offset=".55" stop-color="#9c9ca1"/><stop offset="1" stop-color="#38383c"/></linearGradient>
+<linearGradient id="ghead" x1="0" x2="1"><stop offset="0" stop-color="#4a4a4e"/><stop offset=".4" stop-color="#242426"/><stop offset="1" stop-color="#111112"/></linearGradient>
+<radialGradient id="gjoint" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b4b4b9"/><stop offset="1" stop-color="#5e5e63"/></radialGradient></defs>`}
+<rect x="-8" y="-38" width="16" height="21" rx="3.2" fill="${f('gcw')}"/>
+${shadow ? '' : '<path d="M-8-33.5h16M-8-29.5h16M-8-25.5h16M-8-21.5h16" stroke="rgba(0,0,0,.2)" stroke-width=".45"/>'}
+<rect x="-1.9" y="-19" width="3.8" height="14" fill="${f('gtube')}"/>
+<rect x="-2.3" y="0" width="4.6" height="124" rx="2.3" fill="${f('gtube')}"/>
+<rect x="-6.2" y="120" width="12.4" height="29" rx="2.4" fill="${f('ghead')}"/>
+${shadow ? '' : '<rect x="-6.2" y="120" width="12.4" height="29" rx="2.4" fill="none" stroke="rgba(255,255,255,.3)" stroke-width=".5"/>'}
+<path d="M6.2 125.5h7.2a1.5 1.5 0 0 1 0 3H6.2z" fill="${shadow ? '#000' : '#d1d1d6'}"/>
+${shadow ? '' : '<rect x="-3.4" y="141.5" width="6.8" height="5.5" rx="1" fill="#e5e5ea" opacity=".9"/>'}
+<circle r="7.5" fill="${f('gjoint')}"/>
+${shadow ? '' : '<circle r="2.4" fill="#1c1c1e"/><rect id="armhit" x="-16" y="36" width="32" height="124" fill="transparent" pointer-events="all"/>'}
+</svg>`;
+};
+$('#arm').innerHTML = armSvg(false);
+$('#armsh').innerHTML = armSvg(true);
+$('#armbase').innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="gbase" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#f2f2f7"/><stop offset=".55" stop-color="#a1a1a6"/><stop offset="1" stop-color="#55555a"/></radialGradient></defs>
+<circle r="15.5" fill="url(#gbase)"/><circle r="15.5" fill="none" stroke="rgba(0,0,0,.3)" stroke-width=".6"/>
+<circle r="11" fill="#1f1f21"/><circle r="11" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".5"/></svg>`;
+
+const deck = $('#deck'), disc = $('#disc'), discwrap = $('#discwrap'), armEl = $('#arm'), armSh = $('#armsh'), armHit = $('#armhit');
+const vin = { ang: 0, w: 0, grab: null, arm: null, phi: PHI_REST, vphi: 0, lift: 1, vlift: 0, parked: false, landed: false,
+  key: '', url: '', chk: 0, busy: false, lkey: '', slot: 0, words: null, dots: null, item: null, next: null };
+
+function paintDisc(D) {
+  const cv = $('#disccv'); cv.width = cv.height = D;
+  const g = cv.getContext('2d'), R = D / 2, u = D / 600, TAU = Math.PI * 2;
+  g.translate(R, R);
+  let gr = g.createRadialGradient(0, 0, 0, 0, 0, R);
+  gr.addColorStop(0, '#1b1b1d'); gr.addColorStop(.72, '#121214'); gr.addColorStop(1, '#09090a');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+  let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  g.lineWidth = 0.7 * u;
+  for (let r = R * 0.375; r < R * 0.975; r += 1.25 * u) {        // les sillons
+    g.strokeStyle = `rgba(255,255,255,${(0.018 + rnd() * 0.055).toFixed(3)})`;
+    g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke();
+  }
+  // Les pauses de la chanson deviennent des plages lisses, comme entre deux morceaux d'un vrai disque
+  if (mode === 'synced' && st.duration) {
+    const dur = st.duration / 1000, rr = x => R * (R_OUT - (R_OUT - R_IN) * clamp(x / dur));
+    items.forEach(it => {
+      if (!it.dots) return;
+      const r1 = rr(it.t), r2 = rr(it.end);
+      if (r1 - r2 < 1.5 * u) return;
+      g.fillStyle = '#0c0c0d'; g.beginPath(); g.arc(0, 0, r1, 0, TAU); g.arc(0, 0, r2, 0, TAU, true); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = u;
+      [r1, r2].forEach(r => { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); });
+    });
+  }
+  g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = 1.4 * u; g.beginPath(); g.arc(0, 0, R * 0.986, 0, TAU); g.stroke();
+  // L'étiquette : la pochette de l'album
+  const LR = R * 0.34;
+  g.save(); g.beginPath(); g.arc(0, 0, LR, 0, TAU); g.clip();
+  g.fillStyle = BG.auto; g.fillRect(-LR, -LR, 2 * LR, 2 * LR);
+  if (BG.img) try { g.drawImage(BG.img, -LR, -LR, 2 * LR, 2 * LR); } catch (e) {}
+  gr = g.createRadialGradient(0, 0, LR * 0.5, 0, 0, LR);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.3)');
+  g.fillStyle = gr; g.fillRect(-LR, -LR, 2 * LR, 2 * LR);
+  g.restore();
+  g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2 * u; g.beginPath(); g.arc(0, 0, LR, 0, TAU); g.stroke();
+  gr = g.createRadialGradient(-R * 0.01, -R * 0.01, 0, 0, 0, R * 0.032);        // l'axe en métal
+  gr.addColorStop(0, '#fff'); gr.addColorStop(.6, '#b0b0b5'); gr.addColorStop(1, '#5d5d62');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 0.032, 0, TAU); g.fill();
+}
+function drawDisc() {
+  const size = deck.offsetWidth;
+  if (!size || vin.busy) return;
+  const D = Math.round(size * Math.min(2, devicePixelRatio || 1));
+  const key = [D, (BG.url || '').length, (BG.url || '').slice(-60), BG.auto, mode, items.length, st.duration].join('|');
+  if (key === vin.key) return;
+  const swap = vin.url && BG.url && vin.url !== BG.url && view === 'vinyl' && !RM.matches;
+  vin.key = key; vin.url = BG.url;
+  if (!swap) { paintDisc(D); return; }
+  // Nouveau morceau : le bras se lève, le disque s'efface et le suivant se pose
+  vin.busy = true;
+  const out = discwrap.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'scale(.9) rotate(-25deg)', filter: 'blur(6px)' }],
+    { duration: 420, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+  out.onfinish = () => {
+    paintDisc(D); vin.ang = 0;
+    out.cancel();
+    discwrap.animate([{ opacity: 0, transform: 'scale(1.06)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+      { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => { vin.busy = false; };
+  };
+}
+function vinylEnter() { vin.lkey = ''; vin.chk = 0; drawDisc(); }
+
+// Toucher le disque : met en pause ou relance. Le faire tourner : avance ou recule dans la chanson.
+const angleAt = e => { const r = disc.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
+disc.addEventListener('pointerdown', e => {
+  if (view !== 'vinyl' || e.button > 0 || vin.arm) return;
+  const a = angleAt(e);
+  vin.grab = { id: e.pointerId, last: a, acc: 0, t0: pos(), preview: pos(), moved: false, lt: performance.now(), line: -9 };
+  vin.w = 0;
+  try { disc.setPointerCapture(e.pointerId); } catch (_) {}
+});
+disc.addEventListener('pointermove', e => {
+  const g = vin.grab;
+  if (!g || e.pointerId !== g.id) return;
+  const a = angleAt(e), d = ((a - g.last) % 360 + 540) % 360 - 180;
+  g.last = a; g.acc += d; vin.ang += d;
+  const now = performance.now(), ms = Math.max(8, now - g.lt); g.lt = now;
+  vin.w = vin.w * 0.5 + (d / ms * 1000) * 0.5;
+  if (!g.moved && Math.abs(g.acc) > 6) { g.moved = true; disc.style.cursor = 'grabbing'; }
+  if (g.moved && st.duration) {
+    g.preview = clamp(g.t0 + g.acc / 360 * SEC_PER_REV, offset, st.duration / 1000 + offset - 0.5);
+    const c = mode === 'synced' ? findIndex(g.preview) : -1;
+    if (c !== g.line) { if (g.line !== -9) tick(); g.line = c; }
+  }
+});
+function discRelease(e) {
+  const g = vin.grab;
+  if (!g || e.pointerId !== g.id) return;
+  vin.grab = null; disc.style.cursor = '';
+  if (!g.moved) { if (st.duration) { tick(); setPlaying(!st.playing); } return; }
+  vin.w = performance.now() - g.lt > 90 ? 0 : clamp(vin.w, -1400, 1400);
+  if (st.duration) seek(g.preview);
+}
+disc.addEventListener('pointerup', discRelease);
+disc.addEventListener('pointercancel', discRelease);
+
+// Le bras : on le pose sur le disque pour lancer (à l'endroit choisi), on le ramène sur son support pour mettre en pause
+armHit.addEventListener('pointerdown', e => {
+  if (view !== 'vinyl' || e.button > 0) return;
+  vin.arm = { id: e.pointerId };
+  try { armHit.setPointerCapture(e.pointerId); } catch (_) {}
+  tick();
+});
+armHit.addEventListener('pointermove', e => {
+  if (!vin.arm || e.pointerId !== vin.arm.id) return;
+  const r = deck.getBoundingClientRect(), R = r.width / 2;
+  const px = r.left + R + PIV[0] * R, py = r.top + R + PIV[1] * R;
+  vin.phi = clamp(Math.atan2(-(e.clientX - px), e.clientY - py) * 180 / Math.PI, PHI_REST - 3, PHI_IN + 1);
+  vin.vphi = 0;
+});
+function armRelease(e) {
+  if (!vin.arm || e.pointerId !== vin.arm.id) return;
+  vin.arm = null;
+  if (vin.phi < PHI_OUT - 3) { vin.parked = true; setPlaying(false); return; }
+  if (!st.duration) return;
+  const p = clamp((R_OUT - rAtPhi(Math.min(vin.phi, PHI_IN))) / (R_OUT - R_IN));
+  vin.parked = false;
+  seek(p * st.duration / 1000 + offset);
+  setPlaying(true);
+}
+armHit.addEventListener('pointerup', armRelease);
+armHit.addEventListener('pointercancel', armRelease);
+
+function vinylFrame(t, dt) {
+  const now = performance.now();
+  if (now - vin.chk > 400) { vin.chk = now; drawDisc(); }
+  const g = vin.grab, tv = g && g.moved ? g.preview : t;
+  if (vin.parked && st.playing && !vin.arm) vin.parked = false;     // relancé depuis Spotify : le bras revient
+  const onRec = st.duration && !vin.parked && !vin.busy;
+  // Le disque : 33 tours ⅓ par minute (200°/s), il démarre vite et s'arrête plus doucement
+  if (!g) {
+    const target = st.playing && onRec && !vin.arm && !RM.matches ? 200 : 0;
+    vin.w += (target - vin.w) * (1 - Math.exp(-dt / (Math.abs(target) > Math.abs(vin.w) ? 0.45 : 0.9)));
+    vin.ang = (vin.ang + vin.w * dt) % 360;
+  }
+  disc.style.transform = `rotate(${vin.ang.toFixed(2)}deg)`;
+  // Le bras suit la chanson ; il se lève quand la musique s'arrête
+  const p = st.duration ? clamp((tv - offset) * 1000 / st.duration) : 0;
+  if (!vin.arm) spring(vin, 'phi', 'vphi', onRec ? phiAt(R_OUT - (R_OUT - R_IN) * p) : PHI_REST, dt, 55, 0.95);
+  spring(vin, 'lift', 'vlift', st.playing && onRec && !vin.arm ? 0 : 1, dt, 80, 0.9);
+  if (vin.lift < 0.06 && !vin.landed) { vin.landed = true; tick(); }       // la pointe se pose
+  else if (vin.lift > 0.5) vin.landed = false;
+  const L = clamp(vin.lift, -0.2, 1.2), ph = vin.phi.toFixed(3);
+  armEl.style.transform = `rotate(${ph}deg) scale(${(1 + 0.018 * L).toFixed(4)})`;
+  armSh.style.transform = `translate(${(3 + 8 * L).toFixed(1)}px,${(5 + 12 * L).toFixed(1)}px) rotate(${ph}deg)`;
+  armSh.style.opacity = (0.42 - 0.14 * L).toFixed(3);
+  vinLyrics(tv);
+}
+
+// Paroles sous le disque : la ligne en cours se remplit mot à mot, la suivante attend en dessous
+function vinLyrics(t) {
+  const c = mode === 'synced' && items.length ? findIndex(t) : -1;
+  const key = curId + '|' + mode + '|' + c + '|' + (pc.msg ? pc.msg[0] : '');
+  if (key !== vin.lkey) { vin.lkey = key; vinSetLine(c); }
+  if (vin.words) for (const o of vin.words) {
+    const p = clamp((t - o.w.t) / Math.max(0.05, o.w.end - o.w.t));
+    if (Math.abs(p - o.p) > 0.004 || (p !== o.p && (p === 0 || p === 1))) { o.p = p; o.el.style.setProperty('--p', p.toFixed(3)); }
+  } else if (vin.dots && vin.item) {
+    const p = clamp((t - vin.item.t) / (vin.item.end - vin.item.t));
+    vin.dots.forEach((d, j) => d.style.opacity = (0.3 + 0.7 * clamp(p * 3 - j)).toFixed(3));
+  }
+}
+function vinSetLine(c) {
+  const slots = document.querySelectorAll('#vlyr .vl');
+  const old = slots[vin.slot], nu = slots[1 - vin.slot];
+  vin.slot = 1 - vin.slot;
+  nu.textContent = ''; vin.words = null; vin.dots = null; vin.item = null;
+  const it = items[c];
+  if (mode === 'synced' && it) {
+    vin.item = it;
+    if (it.dots) {
+      const d = document.createElement('span'); d.className = 'vdots'; d.innerHTML = '<i></i><i></i><i></i>';
+      nu.append(d); vin.dots = [...d.children];
+    } else vin.words = it.words.map((w, j) => {
+      if (j) nu.append(' ');
+      const el = document.createElement('span'); el.className = 'vw'; el.textContent = w.text; nu.append(el);
+      return { w, el, p: -1 };
+    });
+  } else if (mode !== 'synced') {
+    const m = pc.msg ? pc.msg[0] : mode === 'plain' ? 'Paroles non synchronisées' : '';
+    if (m) { const el = msgTitle(m); el.classList.add('vmsg'); nu.append(el); }
+  }
+  old.style.opacity = '0'; nu.style.opacity = '1';
+  if (!RM.matches) {
+    old.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'translateY(-34%) scale(.96)', filter: 'blur(8px)' }],
+      { duration: 480, easing: 'cubic-bezier(.4,0,.7,1)' });
+    nu.animate([{ opacity: 0, transform: 'translateY(30%) scale(.97)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+      { duration: 720, easing: 'cubic-bezier(.22,1,.36,1)' });
+  }
+  let nx = '';
+  if (mode === 'synced') for (let k = c + 1; k < items.length; k++) if (!items[k].dots) { nx = items[k].words.map(w => w.text).join(' '); break; }
+  if (nx !== vin.next) {
+    vin.next = nx; const ne = $('#vnext'); ne.textContent = nx;
+    if (!RM.matches) ne.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: .42, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' });
+  }
+}
+
+/* ================= Écran Veille : un réveil de chevet aux couleurs de la musique =================
+   Grande horloge, morceau en cours, et la nuit (22 h – 6 h) tout passe au rouge pour ne pas éblouir.
+   L'écran se décale de quelques pixels chaque minute pour ne pas marquer l'écran. */
+const sb = { min: -1, at: 0, line: null, key: '', manual: null };
+function standbyEnter() { sb.min = -1; sb.line = null; sb.key = ''; }
+function sbColors() {
+  const c = chosenColor(), key = (BG.url || '') + '|' + (c || '') + '|' + BG.palette.join();
+  if (key === sb.key) return;
+  sb.key = key;
+  let pal = c ? [c] : BG.palette.filter(x => x !== '#808080');
+  if (!pal.length) pal = [BG.auto];
+  const hs = pal.slice(0, 3).map(hexHsl);
+  while (hs.length < 3) { const [h, sa, l] = hs[0]; hs.push([(h + (hs.length === 1 ? 32 : -26) + 360) % 360, sa, l]); }
+  const col = (o, l) => hslHex(o[0], clamp(o[1] * 1.1 + 0.15, 0, 0.95), l);
+  const el = $('#standby').style;
+  el.setProperty('--c1', col(hs[0], 0.84)); el.setProperty('--c2', col(hs[1], 0.68)); el.setProperty('--c3', col(hs[2], 0.6));
+  el.setProperty('--glow', col(hs[1], 0.55) + '55');
+}
+function sbClock(now) {
+  $('#sbtime').textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  const d = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#sbdate').textContent = d.charAt(0).toUpperCase() + d.slice(1);
+  const h = now.getHours();
+  document.body.classList.toggle('night', sb.manual ?? (h >= 22 || h < 6));
+  $('#sbwrap').style.transform = `translate(${(Math.random() * 12 - 6).toFixed(1)}px,${(Math.random() * 12 - 6).toFixed(1)}px)`;
+}
+$('#sbtime').onclick = () => { sb.manual = !document.body.classList.contains('night'); document.body.classList.toggle('night', sb.manual); tick(); };
+function standbyFrame(t) {
+  const now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+  if (m !== sb.min) { sb.min = m; sbClock(now); }
+  const pn = performance.now();
+  if (pn - sb.at < 250) return;                 // 4 fois par seconde suffit
+  sb.at = pn;
+  sbColors();
+  $('#sbfill').style.transform = `scaleX(${(st.duration ? clamp((t - offset) * 1000 / st.duration) : 0).toFixed(4)})`;
+  let txt = '';
+  if (mode === 'synced' && items.length) {
+    const it = items[findIndex(t)];
+    txt = it ? (it.dots ? '• • •' : it.words.map(w => w.text).join(' ')) : '';
+  } else txt = pc.msg ? pc.msg[0] : '';
+  if (txt !== sb.line) {
+    sb.line = txt; const el = $('#sblyr'); el.textContent = txt;
+    if (!RM.matches) el.animate([{ opacity: 0, filter: 'blur(6px)', transform: 'translateY(6px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+      { duration: 800, easing: 'cubic-bezier(.22,1,.36,1)' });
+  }
+}
+
+/* ================= Partager en image (format story 1080 × 1920) ================= */
+function rrect(g, x, y, w, h, r) {
+  g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function ellipsize(g, text, max) {
+  if (g.measureText(text).width <= max) return text;
+  while (text.length > 1 && g.measureText(text + '…').width > max) text = text.slice(0, -1);
+  return text.trimEnd() + '…';
+}
+// Les lignes à mettre sur l'image : la strophe en cours, jusqu'à la ligne chantée
+function shareLines() {
+  if (mode === 'plain') return items.slice(0, 5).map(it => it.words.map(w => w.text).join(' '));
+  if (mode !== 'synced' || !items.length) return [];
+  let c = rawIndex(pos());
+  if (c >= 0 && items[c].dots) c = c > 0 ? c - 1 : c + 1;
+  if (c < 0) c = items.findIndex(it => !it.dots);
+  if (c < 0 || !items[c] || items[c].dots) return [];
+  let a = c, b = c;
+  while (a > 0 && !items[a - 1].dots && items[a].t - items[a - 1].end <= 3.5) a--;
+  while (b < items.length - 1 && !items[b + 1].dots && items[b + 1].t - items[b].end <= 3.5 && b - c < 1) b++;
+  return items.slice(Math.max(a, c - 5), b + 1).map(it => it.words.map(w => w.text).join(' '));
+}
+function renderShare() {
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const hex = chosenColor() || BG.auto, [h, sa, l] = hexHsl(hex), S = cardStyle(hex);
+  const hsl = (x, y, a = 1) => `hsl(${h.toFixed(0)} ${(clamp(x) * 100).toFixed(0)}% ${(clamp(y) * 100).toFixed(0)}% / ${a})`;
+  const FONT = '-apple-system, "SF Pro Display", system-ui, "Helvetica Neue", sans-serif';
+  // Le fond du mode pochette
+  let gr = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, H * 1.2);
+  gr.addColorStop(0, hsl(sa, l)); gr.addColorStop(.22, hsl(sa, l * .88)); gr.addColorStop(.44, hsl(sa, l * .64)); gr.addColorStop(.62, S.root); gr.addColorStop(1, S.root);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const glow = (x, y, r, sat, li, a) => {
+    const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, hsl(sat, li, a)); q.addColorStop(1, hsl(sat, li, 0));
+    g.fillStyle = q; g.fillRect(0, 0, W, H);
+  };
+  glow(W * .22, H * .24, W * .95, Math.min(.7, sa * 1.1), Math.min(.95, l * 1.24), .45);
+  glow(W * .82, H * .8, W * .95, sa, l * .4, .55);
+  // La carte et son ombre
+  const cw = 880, ch = Math.round(cw * .97), cx = (W - cw) / 2, cy = Math.round((H - ch) / 2 - 40), rad = cw * .077;
+  const glass = document.body.classList.contains('pglass');
+  g.save();
+  g.beginPath(); g.rect(0, 0, W, H); rrect(g, cx, cy, cw, ch, rad); g.clip('evenodd');
+  g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 100; g.shadowOffsetY = 44;
+  g.beginPath(); rrect(g, cx, cy, cw, ch, rad); g.fillStyle = '#000'; g.fill();
+  g.restore();
+  g.beginPath(); rrect(g, cx, cy, cw, ch, rad);
+  if (glass) {
+    gr = g.createLinearGradient(cx, cy, cx + cw * .5, cy + ch);
+    gr.addColorStop(0, 'rgba(255,255,255,.2)'); gr.addColorStop(.5, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(0,0,0,.06)');
+    g.fillStyle = gr; g.fill();
+    gr = g.createLinearGradient(cx, cy, cx + cw, cy + ch);
+    gr.addColorStop(0, 'rgba(255,255,255,.75)'); gr.addColorStop(.3, 'rgba(255,255,255,.14)'); gr.addColorStop(.6, 'rgba(255,255,255,.04)'); gr.addColorStop(1, 'rgba(255,255,255,.42)');
+    g.strokeStyle = gr; g.lineWidth = 2.5; g.stroke();
+  } else {
+    g.fillStyle = S.card; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 2; g.stroke();
+    gr = g.createRadialGradient(cx + cw * .35, cy + ch * .15, 0, cx + cw * .35, cy + ch * .15, cw * 1.1);
+    gr.addColorStop(0, 'rgba(255,255,255,.11)'); gr.addColorStop(.58, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fill();
+  }
+  // En-tête : pochette, titre, artiste
+  const u = cw / 100, pad = 8.5 * u, ix = cx + pad, iw = cw - 2 * pad, th = 11.5 * u;
+  let y = cy + pad;
+  g.save(); g.beginPath(); rrect(g, ix, y, th, th, 1.4 * u); g.clip();
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(ix, y, th, th);
+  if (BG.img) try { g.drawImage(BG.img, ix, y, th, th); } catch (e) {}
+  g.restore();
+  g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+  const tx = ix + th + 4.2 * u, tw = iw - th - 4.2 * u;
+  g.font = `700 ${4.5 * u}px ${FONT}`; g.fillText(ellipsize(g, $('#ptitle').textContent, tw), tx, y + 4.85 * u);
+  g.globalAlpha = .92; g.font = `500 ${3.9 * u}px ${FONT}`; g.fillText(ellipsize(g, ($('#partist').textContent || '').trim(), tw), tx, y + 9.95 * u);
+  g.globalAlpha = 1;
+  // Les paroles
+  const showLogo = !document.body.classList.contains('nologo');
+  const logoTop = cy + ch - 7.5 * u - 8.6 * u, top = y + th + 7.5 * u, bottom = showLogo ? logoTop - 3 * u : cy + ch - pad;
+  const fs = 7.3 * u, lh = fs * 1.15;
+  g.font = `800 ${fs}px ${FONT}`;
+  if ('letterSpacing' in g) g.letterSpacing = (-0.035 * fs).toFixed(1) + 'px';
+  const wrap = txt => {
+    const rows = []; let row = '';
+    txt.split(/\s+/).forEach(w => {
+      const tryRow = row ? row + ' ' + w : w;
+      if (row && g.measureText(tryRow).width > iw) { rows.push(row); row = w; } else row = tryRow;
+    });
+    if (row) rows.push(row);
+    return rows;
+  };
+  let lines = shareLines(), rows = [];
+  if (!lines.length) lines = [pc.msg ? pc.msg[0] : $('#ptitle').textContent];
+  for (;;) {
+    rows = lines.flatMap(wrap);
+    if (rows.length * lh <= bottom - top || lines.length === 1) break;
+    lines = lines.slice(1);
+  }
+  rows = rows.slice(0, Math.max(1, Math.floor((bottom - top) / lh)));
+  g.save(); g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = 8; g.shadowOffsetY = 3;
+  rows.forEach((r, i) => g.fillText(r, ix, top + i * lh + fs * .93));
+  g.restore();
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  // Logo Spotify
+  if (showLogo) {
+    const ls = 8.6 * u;
+    g.save(); g.translate(ix, logoTop); g.scale(ls / 24, ls / 24);
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(12, 12, 12, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#000'; g.lineCap = 'round';
+    [['M5.6 9.3Q12 6.9 18.4 10.1', 2], ['M6.3 12.7Q11.6 10.8 16.9 13.4', 1.7], ['M7 15.9Q11.3 14.4 15.6 16.4', 1.4]].forEach(([d, w]) => { g.lineWidth = w; g.stroke(new Path2D(d)); });
+    g.restore();
+    g.font = `800 ${6.6 * u}px ${FONT}`;
+    if ('letterSpacing' in g) g.letterSpacing = (-0.035 * 6.6 * u).toFixed(1) + 'px';
+    g.fillText('Spotify', ix + ls + 2 * u, logoTop + ls * .5 + 6.6 * u * .36);
+  }
+  return cv;
+}
+let shareFile = null;
+async function openShare() {
+  const go = $('#shgo'), img = $('#shimg');
+  shareFile = null; go.disabled = true; go.textContent = 'Préparation…';
+  openSheet($('#share'));
+  await new Promise(r => setTimeout(r, 60));
+  try {
+    const cv = renderShare();
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    cv.width = cv.height = 0;
+    if (!blob) throw new Error('image vide');
+    if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+    img.src = URL.createObjectURL(blob);
+    const name = ($('#ptitle').textContent || 'Paroles').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) + ' – Paroles.png';
+    shareFile = new File([blob], name, { type: 'image/png' });
+    go.textContent = navigator.canShare?.({ files: [shareFile] }) ? 'Partager…' : 'Enregistrer l’image';
+    go.disabled = false;
+  } catch (e) {
+    console.warn(e); closeSheet($('#share')); toast('Impossible de créer l’image');
+  }
+}
+$('#shgo').onclick = () => {
+  if (!shareFile) return;
+  if (navigator.canShare?.({ files: [shareFile] })) navigator.share({ files: [shareFile] }).catch(() => {});
+  else { const a = document.createElement('a'); a.href = $('#shimg').src; a.download = shareFile.name; a.click(); }
+};
+$('#shclose').onclick = () => closeSheet($('#share'));
+$('#share').addEventListener('click', e => { if (e.target === $('#share')) closeSheet($('#share')); });
+
+/* ================= Nouveautés (une fois, après la mise à jour) ================= */
+const NEWS_V = '8';
+const ic = (svg, c) => `<i style="--c:${c}">${svg.replace(/#fff/g, 'currentColor')}</i>`;
+const NEWS = [
+  ['card', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="11.5" height="15" rx="2.6"/><path d="M18.2 8.2a6.6 6.6 0 0 1 0 7.6"/><path d="M15.9 14.7l2.3 1.3 1.2-2.3"/></svg>', '#ff375f'),
+    'La pochette se retourne', 'Fais-la tourner du doigt. Au dos, une vitre mouillée : les paroles s’écrivent dans la buée, et tu peux y dessiner.'],
+  ['vinyl', ic(VIEW_ICON.vinyl, '#ff9f0a'), 'Vinyle', 'Fais tourner le disque pour avancer ou reculer. Pose le bras pour lancer, ramène-le pour la pause.'],
+  ['standby', ic(VIEW_ICON.standby, '#bf5af2'), 'Veille', 'Un réveil de chevet aux couleurs de ta musique, qui passe au rouge la nuit.'],
+  ['share', ic(SHARE_ICON, '#30d158'), 'Partager en image', 'Tes paroles du moment en image, prêtes pour ta story.'],
+  ['menu', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>', '#0a84ff'),
+    'Un menu pour tout', 'Le bouton du milieu, en haut, ouvre tous les écrans.'],
+];
+$('#nrows').innerHTML = NEWS.map(([k, i, b, p]) => `<div class="nrow" data-k="${k}">${i}<div><b>${b}</b><p>${p}</p></div></div>`).join('');
+function openNews() {
+  openSheet($('#news'));
+  if (!RM.matches) $('#news').querySelectorAll('.nrow, #newsok').forEach((el, i) =>
+    el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 650, delay: 160 + i * 75, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+}
+function closeNews(then) { LS.setItem('news', NEWS_V); closeSheet($('#news')); if (then) setTimeout(then, 340); }
+function maybeNews() { if (LS.getItem('news') !== NEWS_V) setTimeout(() => { if (!document.querySelector('.overlay.open')) openNews(); }, 1300); }
+$('#newsok').onclick = () => closeNews(() => viewEntered(view));
+$('#news').addEventListener('click', e => { if (e.target === $('#news')) closeNews(); });
+$('#nrows').querySelectorAll('.nrow').forEach(r => r.onclick = () => {
+  const k = r.dataset.k;
+  if (VIEWS.includes(k)) closeNews(() => k === view ? viewEntered(k) : setView(k));
+  else if (k === 'share') closeNews(openShare);
+  else closeNews(openMenu);
+});
+$('#newsbtn').onclick = () => { closeSheet($('#sheet')); setTimeout(openNews, 320); };
 
 /* ================= Démo (texte original, aucune vraie chanson) ================= */
 const DEMO_LRC = `[00:07.00]Bienvenue dans la démo des paroles
@@ -1445,7 +2558,7 @@ function startDemo() {
   if (!new URLSearchParams(location.search).has('code')) setTimeout(checkUpdate, 1500);
   setTimeout(freshenCache, 5000);
   requestAnimationFrame(frame);
-  if (DEMO) { startDemo(); wake(); return; }
+  if (DEMO) { startDemo(); wake(); maybeNews(); return; }
   const q = new URLSearchParams(location.search);
   if (/^[0-9a-f]{32}$/i.test(q.get('cid') || '')) { LS.setItem('cid', q.get('cid')); history.replaceState(null, '', REDIRECT); }
   if (q.get('error')) { history.replaceState(null, '', REDIRECT); showSetup('Connexion annulée (' + q.get('error') + ').'); return; }
@@ -1457,7 +2570,7 @@ function startDemo() {
   }
   if (!LS.getItem('rt') || !LS.getItem('cid')) { showSetup(); return; }
   showMessage('Connexion à Spotify…');
-  wake(); poll();
+  wake(); poll(); maybeNews();
 })();
 </script>
 </body>
