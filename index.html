@@ -393,6 +393,7 @@ body.fastbg #pcard{transition-duration:.45s}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
+const APP_VERSION = '6'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -1218,8 +1219,28 @@ async function wake() {
   if (LS.getItem('wake') === '0' || !('wakeLock' in navigator) || document.hidden) return;
   try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
 }
+/* ================= Mise à jour automatique =================
+   GitHub demande à l'iPhone de garder sa copie de l'app 10 minutes. À chaque ouverture, on regarde
+   discrètement si une version plus récente existe ; si oui, on rafraîchit la copie et on recharge. */
+let lastUpdCheck = 0;
+async function checkUpdate() {
+  if (Date.now() - lastUpdCheck < 60000 || !navigator.onLine) return;
+  lastUpdCheck = Date.now();
+  try {
+    const t = await (await fetch(REDIRECT + '?v=' + Date.now(), { cache: 'no-store' })).text();
+    const remote = (t.match(/const APP_VERSION = '([^']+)'/) || [])[1];
+    if (!remote || remote === APP_VERSION) return;
+    const tried = JSON.parse(LS.getItem('updTry') || '{}');
+    if (tried.v === remote && Date.now() - tried.at < 15 * 60000) return;   // jamais de boucle de rechargement
+    LS.setItem('updTry', JSON.stringify({ v: remote, at: Date.now() }));
+    await Promise.all([REDIRECT, REDIRECT + 'index.html', REDIRECT + '?cid=' + DEFAULT_CID]
+      .map(u => fetch(u, { cache: 'reload' }).catch(() => {})));
+    location.reload();
+  } catch (e) {}
+}
+
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { wake(); if (!DEMO && LS.getItem('rt')) poll(); }
+  if (!document.hidden) { wake(); checkUpdate(); if (!DEMO && LS.getItem('rt')) poll(); }
 });
 
 /* ================= Réglages ================= */
@@ -1265,7 +1286,7 @@ $('#gear').onclick = () => {
   probe.style.cssText = 'position:fixed;top:0;height:100lvh;width:1px;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
   document.body.append(probe);
   const cs = getComputedStyle(probe);
-  $('#vpinfo').textContent = `Écran ${screen.width}×${screen.height} · fenêtre ${innerWidth}×${innerHeight} · page ${document.documentElement.clientHeight} · lvh ${Math.round(probe.getBoundingClientRect().height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom))} · marges ${parseFloat(cs.paddingTop)}/${parseFloat(cs.paddingBottom)} · ${document.documentElement.classList.contains('standalone') ? 'app' : 'Safari'}`;
+  $('#vpinfo').textContent = `Version ${APP_VERSION} · Écran ${screen.width}×${screen.height} · fenêtre ${innerWidth}×${innerHeight} · page ${document.documentElement.clientHeight} · lvh ${Math.round(probe.getBoundingClientRect().height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom))} · marges ${parseFloat(cs.paddingTop)}/${parseFloat(cs.paddingBottom)} · ${document.documentElement.classList.contains('standalone') ? 'app' : 'Safari'}`;
   probe.remove();
 };
 $('#modebtn').onclick = () => setView(view === 'card' ? 'lyrics' : 'card');
@@ -1313,6 +1334,7 @@ function startDemo() {
 
 /* ================= Démarrage ================= */
 (async function init() {
+  if (!new URLSearchParams(location.search).has('code')) setTimeout(checkUpdate, 1500);
   requestAnimationFrame(frame);
   if (DEMO) { startDemo(); wake(); return; }
   const q = new URLSearchParams(location.search);
