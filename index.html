@@ -57,9 +57,11 @@ header{grid-area:head;display:flex;align-items:center;gap:12px;padding:14px 20px
 #title{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #artist{font-size:15px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 
-#viewport{grid-area:lyrics;position:relative;overflow:hidden;touch-action:none;
-  -webkit-mask-image:linear-gradient(transparent 0,#000 7%,#000 55%,rgba(0,0,0,.35) 80%,transparent 97%);
-          mask-image:linear-gradient(transparent 0,#000 7%,#000 55%,rgba(0,0,0,.35) 80%,transparent 97%)}
+#viewport{grid-area:lyrics;position:relative;overflow:hidden;touch-action:none;--vm0:7%;--vm1:55%;--vm2:80%;--vm3:97%;
+  transition:--vm0 .6s cubic-bezier(.32,.72,0,1),--vm1 .6s cubic-bezier(.32,.72,0,1),--vm2 .6s cubic-bezier(.32,.72,0,1),--vm3 .6s cubic-bezier(.32,.72,0,1);
+  -webkit-mask-image:linear-gradient(transparent 0,#000 var(--vm0),#000 var(--vm1),rgba(0,0,0,.35) var(--vm2),transparent var(--vm3));
+          mask-image:linear-gradient(transparent 0,#000 var(--vm0),#000 var(--vm1),rgba(0,0,0,.35) var(--vm2),transparent var(--vm3))}
+#viewport.selecting{--vm0:4%;--vm1:90%;--vm2:96%;--vm3:100%}
 #lines{position:absolute;inset:0}
 .line{position:absolute;left:24px;right:24px;top:0;padding:12px 0;
   font-size:clamp(27px,7.6vw,42px);font-weight:700;line-height:1.17;letter-spacing:-.012em;
@@ -97,8 +99,7 @@ footer{grid-area:foot;padding:4px 22px 14px}
   header{padding:22px 7% 4px} #thumb{display:none}
   footer{padding:6px 7% 30px}
   .line{font-size:clamp(28px,3.3vw,54px);left:20px;right:7%}
-  #viewport{-webkit-mask-image:linear-gradient(transparent 0,#000 10%,#000 80%,transparent 100%);
-            mask-image:linear-gradient(transparent 0,#000 10%,#000 80%,transparent 100%)}
+  #viewport{--vm0:10%;--vm1:80%;--vm2:93%;--vm3:100%}
 }
 
 /* ---------- Mode pochette (carte de paroles) ---------- */
@@ -594,6 +595,39 @@ a.pbtn{color:#fff;text-decoration:none}
 .line{-webkit-touch-callout:none}
 .line.kept{animation:kept 1.3s cubic-bezier(.22,1,.36,1)}
 @keyframes kept{25%{filter:drop-shadow(0 0 16px rgba(255,255,255,.75)) brightness(1.25)}}
+.qcard q,.qcard .qtl{white-space:pre-line}
+
+/* ---------- Choisir un passage : un verre enveloppe les lignes, deux poignées, et une barre d'actions ---------- */
+@property --vm0{syntax:'<percentage>';inherits:false;initial-value:7%}
+@property --vm1{syntax:'<percentage>';inherits:false;initial-value:55%}
+@property --vm2{syntax:'<percentage>';inherits:false;initial-value:80%}
+@property --vm3{syntax:'<percentage>';inherits:false;initial-value:97%}
+#selp{position:absolute;left:0;top:0;z-index:0;width:0;height:0;border-radius:22px;opacity:0;pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity;
+  background:radial-gradient(240px 130px at var(--gx,50%) var(--gy,0px),rgba(255,255,255,.17),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.07));
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.5),inset 0 -.5px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.14)}
+.w{transition:transform .7s cubic-bezier(.22,.9,.25,1),-webkit-text-fill-color .3s ease,color .3s ease}
+.line.sel .w{color:#fff;-webkit-text-fill-color:#fff}
+.line.sel .tl{color:rgba(255,255,255,.85);-webkit-text-fill-color:rgba(255,255,255,.85)}
+#viewport.selecting .dots .din{opacity:0}
+.selh{position:absolute;left:0;top:0;z-index:2;width:2.5px;height:0;margin-left:-1.25px;border-radius:2px;background:#fff;opacity:0;pointer-events:none;touch-action:none;
+  will-change:transform,opacity;box-shadow:0 0 10px rgba(0,0,0,.22)}
+.selh::before{content:'';position:absolute;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.3);
+  transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+#selh0::before{top:-9px} #selh1::before{bottom:-9px}
+.selh::after{content:'';position:absolute;left:50%;top:-26px;bottom:-26px;width:48px;margin-left:-24px}
+.selh.held::before{transform:scale(1.5)}
+#viewport.selecting .selh{pointer-events:auto;cursor:grab}
+#selbar{position:fixed;left:0;top:0;z-index:7;display:flex;align-items:center;height:48px;padding:0 5px;border-radius:999px;visibility:hidden;pointer-events:none;
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:rgba(30,30,34,.5);
+  -webkit-backdrop-filter:blur(26px) saturate(1.7) brightness(1.05);backdrop-filter:blur(26px) saturate(1.7) brightness(1.05);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.5),inset 0 -.5px 0 rgba(255,255,255,.14),inset 0 0 16px rgba(255,255,255,.06),0 16px 44px rgba(0,0,0,.3),0 2px 10px rgba(0,0,0,.14)}
+#selbar.show{visibility:visible;pointer-events:auto}
+#selbar button{position:relative;z-index:1;height:38px;padding:0 16px;border-radius:999px;font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;-webkit-touch-callout:none}
+#selbar button:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:-2px}
+#selbar .sep{flex:none;width:.5px;height:20px;background:rgba(255,255,255,.24)}
+#selbar .sbhl{position:absolute;left:0;top:5px;z-index:0;width:0;height:38px;border-radius:999px;opacity:0;pointer-events:none;will-change:transform,opacity;
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.12));box-shadow:inset 0 .5px 0 rgba(255,255,255,.5),inset 0 0 0 .5px rgba(255,255,255,.1)}
+@media (prefers-reduced-transparency:reduce){ #selbar{background:rgba(44,44,50,.97);-webkit-backdrop-filter:none;backdrop-filter:none} }
 
 /* ---------- À suivre ---------- */
 .nowp{display:flex;gap:16px;align-items:center;margin-top:20px}
@@ -894,7 +928,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '12'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '13'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -1217,6 +1251,7 @@ function applyViewClasses() {
   $('#modebtn').setAttribute('aria-label', 'Écran : ' + VIEW_NAMES[view]);
 }
 function setView(v, dir = 0) {
+  if (SEL.on) selEnd(true);
   if (!VIEWS.includes(v)) v = 'lyrics';
   const prev = view;
   view = v; LS.setItem('view', v);
@@ -1697,8 +1732,10 @@ pokeUI();
 const linesEl = $('#lines'), vp = $('#viewport');
 let items = [], heights = [], active = -2, mode = 'none';
 let manual = 0, dragging = false, moved = false, manualTimer = null;
+const SEL = { on: false, a: -1, b: -1, anchor: -1, act: -1, drag: null, bar: false, raf: 0, last: 0, T: null };   // le passage choisi
+const LAY = { ys: [], scroll: 0, hold: -1 };                                                                                  // la dernière mise en page
 
-function clearLyrics() { items = []; linesEl.innerHTML = ''; active = -2; mode = 'none'; manual = 0; vp.classList.remove('plain'); resetCard(); }
+function clearLyrics() { if (SEL.on) selEnd(true); items = []; linesEl.innerHTML = ''; active = -2; mode = 'none'; manual = 0; vp.classList.remove('plain'); resetCard(); }
 function msgTitle(a) { const s = document.createElement('span'); s.textContent = a; if (a.endsWith('…')) s.className = 'shim'; return s; }
 function showMessage(a, b) { $('#msg').innerHTML = ''; $('#msg').append(msgTitle(a)); if (b) { const s = document.createElement('small'); s.textContent = b; $('#msg').append(s); } vp.classList.add('showmsg'); cardMsg(a, b); }
 function hideMessage() { vp.classList.remove('showmsg'); cardMsg(null); }
@@ -1737,24 +1774,28 @@ function measure() { heights = items.map(it => it.el.offsetHeight); }
 const anchor = () => vp.clientHeight * (innerWidth > innerHeight && innerWidth >= 700 ? 0.34 : 0.24);
 
 function place(instant) {
+  // pendant qu'on choisit un passage, la page ne suit plus la chanson : elle reste là où on l'a prise
+  const A = SEL.on ? SEL.act : dragging ? LAY.hold : active, fast = !!instant || dragging || !!SEL.drag, calm = manual || dragging || SEL.on;
   let y = 0, ys = [];
-  items.forEach((it, k) => { ys[k] = y; y += (it.dots && k !== active) ? 0 : heights[k]; });
-  const ref = mode === 'plain' ? 0 : ys[Math.max(active, 0)] || 0;
+  items.forEach((it, k) => { ys[k] = y; y += (it.dots && k !== A) ? 0 : heights[k]; });
+  const ref = mode === 'plain' ? 0 : ys[Math.max(A, 0)] || 0;
   const scroll = ref - (mode === 'plain' ? 24 : anchor()) - manual;
+  LAY.ys = ys; LAY.scroll = scroll;
   items.forEach((it, k) => {
     const el = it.el;
-    el.classList.toggle('nodelay', !!instant || dragging);
+    el.classList.toggle('nodelay', fast);
     const d = k - Math.max(active, 0);
-    el.style.transitionDelay = (instant || dragging || d < 0) ? '0ms' : Math.min(d + 1, 8) * 38 + 'ms';
+    el.style.transitionDelay = (fast || d < 0) ? '0ms' : Math.min(d + 1, 8) * 38 + 'ms';
     el.style.transform = `translate3d(0,${ys[k] - scroll}px,0)`;
     if (mode === 'synced') {
       const far = Math.abs(d);
-      const blur = (manual || dragging || k === active) ? 0 : Math.min(far * 0.5, 1.6);
+      const blur = (calm || k === active) ? 0 : Math.min(far * 0.5, 1.6);
       el.style.filter = blur ? `blur(${blur}px)` : 'none';
-      el.style.opacity = (manual || dragging || far <= 2) ? 1 : Math.max(0.35, 1 - (far - 2) * 0.18);
+      el.style.opacity = (calm || far <= 2) ? 1 : Math.max(0.35, 1 - (far - 2) * 0.18);
     }
   });
-  if (instant) requestAnimationFrame(() => items.forEach(it => it.el.classList.remove('nodelay')));
+  if (instant) requestAnimationFrame(() => { if (!dragging && !SEL.drag) items.forEach(it => it.el.classList.remove('nodelay')); });
+  if (SEL.on) { SEL.T = selTargets() || SEL.T; selRun(); }
 }
 
 function setActive(i, instant) {
@@ -1821,19 +1862,37 @@ addEventListener('pointercancel', () => { scrub = null; $('footer').classList.re
 
 /* Glisser pour parcourir, revient tout seul */
 let startY = 0, startManual = 0;
-vp.addEventListener('pointerdown', e => { dragging = true; moved = false; startY = e.clientY; startManual = manual; clearTimeout(manualTimer); });
+// Un doigt posé sur les paroles les arrête : rien ne glisse sous lui pendant qu'il les tient
+vp.addEventListener('pointerdown', e => { LAY.hold = SEL.on ? SEL.act : active; dragging = true; moved = false; startY = e.clientY; startManual = manual; clearTimeout(manualTimer); });
+function rebase() {           // au lâcher, la page garde sa place (la ligne du milieu ne bouge pas d'un pixel) ; elle rejoindra la ligne chantée ensuite
+  if (!items.length) return;
+  let y = 0; const ys = [];
+  items.forEach((it, k) => { ys[k] = y; y += (it.dots && k !== active) ? 0 : heights[k]; });
+  const mid = LAY.scroll + vp.clientHeight * .4; let m = 0;
+  for (let j = 0; j < items.length; j++) { if (items[j].dots) continue; if (LAY.ys[j] <= mid) m = j; else break; }
+  const sc = ys[m] - ((LAY.ys[m] ?? ys[m]) - LAY.scroll);
+  manual = (mode === 'plain' ? 0 : ys[Math.max(active, 0)] || 0) - (mode === 'plain' ? 24 : anchor()) - sc;
+  place();
+}
 addEventListener('pointermove', e => {
-  if (!dragging) return;
+  if (!dragging || SEL.drag) return;
   const dy = e.clientY - startY;
   if (Math.abs(dy) > 6) moved = true;
-  if (moved) { manual = startManual + dy; place(); }
+  if (moved) { manual = startManual + dy; place(); if (SEL.bar) hideBar(); }
 });
-addEventListener('pointerup', () => { if (!dragging) return; dragging = false; if (moved) releaseManual(); });
-addEventListener('pointercancel', () => { dragging = false; releaseManual(); });
-vp.addEventListener('wheel', e => { manual -= e.deltaY; clearTimeout(manualTimer); place(true); releaseManual(); }, { passive: true });
+addEventListener('pointerup', () => {
+  if (!dragging) return; dragging = false;
+  if (!SEL.on) { rebase(); if (manual && !moved) releaseManual(); }
+  if (moved) { releaseManual(); if (SEL.on && !SEL.drag) showBar(); }
+});
+addEventListener('pointercancel', () => { if (dragging && !SEL.on) { dragging = false; rebase(); } dragging = false; releaseManual(); });
+vp.addEventListener('wheel', e => {
+  manual -= e.deltaY; clearTimeout(manualTimer); place(true); releaseManual();
+  if (SEL.on) { hideBar(); clearTimeout(SEL.wt); SEL.wt = setTimeout(showBar, 280); }
+}, { passive: true });
 function releaseManual() {
   clearTimeout(manualTimer);
-  if (mode !== 'synced') return;
+  if (mode !== 'synced' || SEL.on) return;
   manualTimer = setTimeout(() => { manual = 0; place(); }, 2800);
 }
 
@@ -1900,6 +1959,7 @@ document.addEventListener('visibilitychange', () => {
 
 /* ================= Réglages ================= */
 function openSheet(el) {
+  if (SEL.on) selEnd();
   el.classList.add('open');
   if (!RM.matches) {
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
@@ -2130,6 +2190,7 @@ const ctrlsEl = $('#ctrls');
 const stopMenuAnims = () => { M.a.forEach(x => x.cancel()); M.a = []; };
 function openMenu() {
   if (menuEl.classList.contains('open')) return;
+  if (SEL.on) selEnd();
   const b = ctrlsEl.getBoundingClientRect(), W = Math.min(292, innerWidth - 16);
   const onRight = b.left + b.width / 2 > innerWidth / 2;            // le menu recouvre le bouton et s'ouvre vers le centre de l'écran
   const left = Math.round(clamp(onRight ? b.right - W : b.left, 8, innerWidth - W - 8));
@@ -2274,7 +2335,7 @@ ctrlsEl.addEventListener('pointerdown', e => {
 
 // Changement d'écran : le nouvel écran sort doucement du flou
 function viewEntered(v, dir = 0) {
-  if (v === 'lyrics') setTimeout(() => { if (view === 'lyrics' && !pageKind) hint('carnet', 'Astuce : appuie longuement sur une ligne pour la garder dans ton Carnet.', 0); }, 2200);
+  if (v === 'lyrics') setTimeout(() => { if (view === 'lyrics' && !pageKind) hint('carnet', 'Astuce : appuie longuement sur une ligne, puis glisse pour garder tout un passage dans ton Carnet.', 0); }, 2200);
   const el = dir ? $(SWEL[v]) : { lyrics: $('#viewport'), card: pwrap, vinyl: $('#vinyl'), standby: $('#sbwrap') }[v];
   if (el && !RM.matches) el.animate([{ opacity: 0, transform: dir ? `translate3d(${dir * innerWidth * .3}px,0,0)` : 'scale(.94)', filter: 'blur(14px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
     { duration: dir ? 560 : 700, easing: 'cubic-bezier(.22,1,.36,1)' });
@@ -2296,7 +2357,7 @@ function showDots(ms = 1300) {
   if (ms) vdotsT = setTimeout(() => vdots.classList.remove('show'), ms);
 }
 const SWP = { id: null };
-const swipeBlocked = t => pageKind || menuEl.classList.contains('open') || $('#tray').classList.contains('open') || document.querySelector('.overlay.open')
+const swipeBlocked = t => SEL.on || pageKind || menuEl.classList.contains('open') || $('#tray').classList.contains('open') || document.querySelector('.overlay.open')
   || t.closest('button, a, input, select, textarea, #pwrap, #deck, footer, #ctrls, #menu, #tray, #page, .overlay, #sbzz, #specpad');
 addEventListener('pointerdown', e => {
   SWP.id = null;
@@ -3155,15 +3216,16 @@ $('#shclose').onclick = () => closeSheet($('#share'));
 $('#share').addEventListener('click', e => { if (e.target === $('#share')) closeSheet($('#share')); });
 
 /* ================= Nouveautés (une fois, après la mise à jour) ================= */
-const NEWS_V = '12';
+const NEWS_V = '13';
 const ic = (svg, c) => `<i style="--c:${c}">${svg.replace(/#fff/g, 'currentColor')}</i>`;
 const NEWS = [
+  ['passage', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="6.5" width="17" height="11" rx="4"/><path d="M7.5 10.6h9M7.5 13.6h5.5"/><circle cx="3.5" cy="4.4" r="1.6" fill="#fff" stroke="none"/><circle cx="20.5" cy="19.6" r="1.6" fill="#fff" stroke="none"/></svg>', '#ffd60a'), 'Garde tout un passage', 'Appuie longuement sur une ligne, puis glisse vers le haut ou le bas : le verre enveloppe tout le passage. Touche Garder, et il rejoint ton Carnet en une seule citation.'],
   ['menu', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="5"/><path d="M7.5 10h9M7.5 14h6"/></svg>', '#64d2ff'), 'Un menu en verre liquide', 'Il naît du bouton en haut. Pose le doigt sur une option et glisse : un reflet de verre te suit. Lâche pour choisir.'],
   ['card', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="3"/><path d="M3 9.5c-1.2 1.6-1.2 3.4 0 5M21 9.5c1.2 1.6 1.2 3.4 0 5"/></svg>', '#ff9f0a'), 'La pochette tourne à nouveau', 'Fais-la pivoter du doigt, aussi loin que tu veux. Au dos, garde le doigt appuyé pour dessiner dans la buée.'],
   ['swipe', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8l-4 4 4 4M15.5 8l4 4-4 4"/></svg>', '#ffd60a'), 'Glisse pour changer de mode', 'Fais glisser ton doigt vers la gauche ou la droite : Paroles, Pochette, Vinyle, Veille. Tout le reste est dans le bouton en haut.'],
   ['artist', ic(ICONS.artist, '#ff375f'), 'L’artiste et l’album', 'Touche le nom de l’artiste ou le titre en haut : photo, biographie, liste des titres, l’histoire du disque.'],
   ['journal', ic(ICONS.journal, '#32d74b'), 'Journal d’écoute', 'Trois anneaux à remplir chaque jour, les couleurs de ta journée, et ta semaine en image à partager.'],
-  ['carnet', ic(ICONS.carnet, '#ff9f0a'), 'Carnet', 'Appuie longuement sur une ligne de paroles pour la garder, puis partage-la en citation.'],
+  ['carnet', ic(ICONS.carnet, '#ff9f0a'), 'Carnet', 'Appuie longuement sur une ligne de paroles et glisse pour choisir le passage, puis partage-le en citation.'],
   ['trans', ic(ICONS.trans, '#0a84ff'), 'Traduction', 'Les paroles en langue étrangère, traduites en français sous chaque ligne.'],
   ['queue', ic(ICONS.queue, '#bf5af2'), 'À suivre', 'La file d’attente et la télécommande : précédent, lecture, suivant.'],
   ['standby', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.2A7.8 7.8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/><path d="M15.2 3.6h3.4l-3.4 3.8h3.4" stroke-width="1.5"/></svg>', '#64d2ff'), 'Veille, pour la nuit', 'La météo à côté de l’heure, et une minuterie : la musique baisse doucement, puis s’arrête.'],
@@ -3186,6 +3248,7 @@ $('#nrows').querySelectorAll('.nrow').forEach(r => r.onclick = () => {
   else if (k === 'trans') closeNews(() => { if (!transOn()) setTrans(true); else toast('La traduction est déjà activée'); });
   else if (k === 'share') closeNews(openShare);
   else if (k === 'swipe') closeNews(() => showDots(2600));
+  else if (k === 'passage') closeNews(() => { const go = view !== 'lyrics'; if (go) setView('lyrics'); setTimeout(() => toast('Appuie longuement sur une ligne, puis glisse vers le bas.', 4600), go ? 650 : 0); });
   else closeNews(openMenu);
 });
 $('#newsbtn').onclick = () => { closeSheet($('#sheet')); setTimeout(openNews, 320); };
@@ -3199,6 +3262,7 @@ const PAGES = {};
 let pageKind = null, pgTok = 0;
 function openPage(kind, arg) {
   if (!PAGES[kind]) return;
+  if (SEL.on) selEnd();
   closeTray();
   const again = pageKind === kind;
   pageKind = kind; pgTok++;
@@ -3559,33 +3623,310 @@ PAGES.journal = (sel) => {
 /* ================= Carnet : les lignes qu'on garde ================= */
 const carnet = () => { try { return JSON.parse(LS.getItem('carnet') || '[]'); } catch (e) { return []; } };
 function saveCarnet(l) { try { LS.setItem('carnet', JSON.stringify(l.slice(0, 400))); } catch (e) { toast('Mémoire pleine : le Carnet n’a pas pu être enregistré'); } }
-function keepLine(it, el) {
-  if (!it || it.dots || !curItem || curId === 'none') return false;
-  const text = it.words.map(w => w.text).join(' ').trim();
-  if (!text) return false;
-  const l = carnet();
-  if (l.some(q => q.text === text && q.id === curId)) { tick(); toast('Déjà dans ton Carnet'); return false; }
+// Une ligne, ou tout un passage, rejoint le Carnet
+const lineText = it => it ? (it._t ??= it.dots ? '' : it.words.map(w => w.text).join(' ').trim()) : '';
+function quoteOf(p) {
+  if (!p || !p.text || !curItem || curId === 'none') return null;
   const pal = (chosenColor() ? [chosenColor()] : BG.palette.filter(x => x !== '#808080')).slice(0, 2);
-  l.unshift({ id: curId, text, tl: it.tl || '', tr: curItem.name, ar: artistsOf(curItem), c: smallCover(curItem), at: it.t ?? null, d: Date.now(), col: pal.length ? pal : [BG.auto] });
-  saveCarnet(l); tick();
-  if (el && !RM.matches) { el.classList.remove('kept'); void el.offsetWidth; el.classList.add('kept'); setTimeout(() => el.classList.remove('kept'), 1400); }
-  toast('Gardé dans ton Carnet');
+  return { id: curId, text: p.text, tl: p.tl || '', tr: curItem.name, ar: artistsOf(curItem), c: smallCover(curItem), at: p.at ?? null, d: Date.now(), col: pal.length ? pal : [BG.auto] };
+}
+function keepQuote(p, els = []) {
+  const q = quoteOf(p); if (!q) return false;
+  const l = carnet();
+  if (l.some(x => x.text === q.text && x.id === q.id)) { tick(); toast('Déjà dans ton Carnet'); return false; }
+  l.unshift(q); saveCarnet(l); tick();
+  if (!RM.matches) els.forEach(el => { if (!el) return; el.classList.remove('kept'); void el.offsetWidth; el.classList.add('kept'); setTimeout(() => el.classList.remove('kept'), 1400); });
+  toast(p.n > 1 ? 'Passage gardé dans ton Carnet' : 'Gardé dans ton Carnet');
   if (pageKind === 'carnet') refreshPage();
   return true;
 }
-// Appui long sur une ligne de paroles : elle rejoint le Carnet
+function keepLine(it, el) {
+  const t = lineText(it); if (!t) return false;
+  return keepQuote({ text: t, tl: it.tl || '', at: it.t ?? null, n: 1 }, [el]);
+}
+function passage(a, b) {
+  const L = [], T = []; let at = null;
+  for (let k = a; k <= b; k++) { const it = items[k], t = lineText(it); if (!t) continue; L.push(t); if (it.tl) T.push(it.tl); if (at == null && it.t != null) at = it.t; }
+  return { text: L.join('\n'), tl: T.join('\n'), at, n: L.length };
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.append(ta); ta.select(); ta.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch (e) { return false; }
+}
+
+/* ================= Choisir un passage : appui long sur une ligne, puis on glisse ; un verre enveloppe les lignes ================= */
+// Comme une sélection de texte sur iPhone : deux poignées pour ajuster, et une barre d'actions (Copier · Garder · Partager…) au-dessus.
+const MAXL = 12;
+const selp = document.createElement('div'); selp.id = 'selp'; selp.setAttribute('aria-hidden', 'true'); vp.insertBefore(selp, linesEl);
+const selH = [0, 1].map(i => { const h = document.createElement('div'); h.id = 'selh' + i; h.className = 'selh'; h.setAttribute('aria-hidden', 'true'); vp.append(h); return h; });
+const selbar = document.createElement('div'); selbar.id = 'selbar'; selbar.setAttribute('role', 'toolbar'); selbar.setAttribute('aria-label', 'Passage choisi');
+selbar.innerHTML = '<i class="sbhl"></i><button type="button" data-a="copy">Copier</button><span class="sep"></span><button type="button" data-a="keep">Garder</button><span class="sep"></span><button type="button" data-a="share">Partager…</button>';
+document.body.append(selbar);
+const sbhl = selbar.querySelector('.sbhl');
+const SPK = ['pl', 'pr', 'pt', 'pb', 'sx', 'sy', 'sh', 'ex', 'ey', 'eh'];
+SPK.forEach(k => { SEL[k] = 0; SEL['v' + k] = 0; });
+Object.assign(SEL, { o: 0, vo: 0, s: 1, vs: 0, to: 0 });
+
+function selCount(a, b) { let n = 0; for (let k = a; k <= b; k++) if (lineText(items[k])) n++; return n; }
+function lineAt(cy) {          // la ligne sous le doigt (en coordonnées de la page de paroles)
+  let best = -1;
+  for (let k = 0; k < items.length; k++) { if (!lineText(items[k])) continue; if (best < 0 || LAY.ys[k] <= cy) best = k; else break; }
+  return best;
+}
+function selRange(k) {         // du point d'ancrage jusqu'à la ligne k, au plus MAXL lignes
+  const an = SEL.anchor; let a = Math.min(an, k), b = Math.max(an, k);
+  if (selCount(a, b) > MAXL) {
+    let n = 0;
+    if (k > an) { for (let j = an; j <= k; j++) { if (lineText(items[j]) && ++n > MAXL) break; b = j; } }
+    else { for (let j = an; j >= k; j--) { if (lineText(items[j]) && ++n > MAXL) break; a = j; } }
+    if (!SEL.capped) { SEL.capped = true; tick(); toast('Un passage compte au plus ' + MAXL + ' lignes'); }
+  }
+  while (a < b && !lineText(items[a])) a++;
+  while (b > a && !lineText(items[b])) b--;
+  return [a, b];
+}
+function selTargets() {        // où doivent aller le verre et les poignées
+  const a = SEL.a, b = SEL.b, ia = items[a], ib = items[b];
+  if (!ia || !ib || !LAY.ys.length) return null;
+  const L = ia.el.offsetLeft, R = L + ia.el.offsetWidth, wa = ia.words?.[0]?.el, wb = ib.words?.[ib.words.length - 1]?.el;
+  return {
+    pl: L - 12, pr: R + 12, pt: LAY.ys[a] + 2, pb: LAY.ys[b] + heights[b] - 2,
+    sx: L + (wa ? wa.offsetLeft : 0) - 3, sy: LAY.ys[a] + (wa ? wa.offsetTop : 12), sh: wa ? wa.offsetHeight : 32,
+    ex: L + (wb ? wb.offsetLeft + wb.offsetWidth : ib.el.offsetWidth) + 3, ey: LAY.ys[b] + (wb ? wb.offsetTop : 12), eh: wb ? wb.offsetHeight : 32,
+  };
+}
+function selSet(a, b) {
+  if (a === SEL.a && b === SEL.b) return false;
+  const lo = Math.max(0, Math.min(a, SEL.a < 0 ? a : SEL.a)), hi = Math.max(b, SEL.b);
+  for (let k = lo; k <= hi && k < items.length; k++) items[k].el.classList.toggle('sel', k >= a && k <= b && !!lineText(items[k]));
+  SEL.a = a; SEL.b = b; SEL.T = selTargets(); selRun();
+  return true;
+}
+function selStart(k, x, y, id) {
+  if (view !== 'lyrics' || !lineText(items[k])) return;
+  SWP.id = null; clearTimeout(manualTimer);
+  const r = SEL.vr = vp.getBoundingClientRect(), fresh = !SEL.on;
+  if (fresh) { SEL.on = true; SEL.act = dragging ? LAY.hold : active; SEL.a = SEL.b = -1; vp.classList.add('selecting'); }
+  hideBar(true);
+  SEL.anchor = k; SEL.capped = false; SEL.dy = 0;
+  SEL.drag = { id }; SEL.x = x; SEL.y = y;
+  selSet(k, k);
+  if (fresh || SEL.o < .05) {  // le verre naît sous le doigt, comme une goutte, puis s'étire autour de la ligne
+    const cx = x - r.left, cy = y - r.top + LAY.scroll, T = SEL.T;
+    Object.assign(SEL, { pl: cx - 24, pr: cx + 24, pt: cy - 24, pb: cy + 24, o: 0, s: .9 });
+    if (T) ['sx', 'sy', 'sh', 'ex', 'ey', 'eh'].forEach(q => SEL[q] = T[q]);
+    SPK.forEach(q => SEL['v' + q] = 0); SEL.vo = SEL.vs = 0;
+  }
+  SEL.to = 1; tick(); place(); selRun();
+  hint('passage', 'Glisse vers le haut ou le bas pour choisir tout le passage.', 300);
+}
+function selTrack() {
+  const r = SEL.vr || vp.getBoundingClientRect();
+  const k = lineAt(SEL.y + (SEL.dy || 0) - r.top + LAY.scroll); if (k < 0) return;
+  const [a, b] = selRange(k);
+  if (selSet(a, b)) tick();
+}
+function selAuto(dt) {         // près du bord, la page défile toute seule pour aller chercher la suite
+  const r = SEL.vr; if (!r || !items.length) return;
+  const E = Math.min(84, r.height * .18); let v = 0;
+  if (SEL.y < r.top + E) v = (r.top + E - SEL.y) / E; else if (SEL.y > r.bottom - E) v = -(SEL.y - (r.bottom - E)) / E;
+  if (!v) return;
+  v = Math.max(-1.25, Math.min(1.25, v));
+  const n = items.length - 1, base = LAY.scroll + manual, lo = -r.height * .3, hi = Math.max(lo, LAY.ys[n] + heights[n] - r.height * .7);
+  const sc = Math.max(lo, Math.min(hi, LAY.scroll - v * Math.abs(v) * 1100 * dt));
+  if (Math.abs(sc - LAY.scroll) < .05) return;
+  manual = base - sc; place(); selTrack();
+}
+function selRun() { if (!SEL.raf) { SEL.last = 0; SEL.raf = requestAnimationFrame(selFrame); } }
+function selFrame(t) {
+  const dt = SEL.last ? Math.min(.034, (t - SEL.last) / 1000) : 1 / 60; SEL.last = t;
+  if (SEL.on && SEL.drag) selAuto(dt);
+  const T = SEL.T;
+  if (!T) { SEL.raf = 0; SEL.last = 0; return; }
+  const K = RM.matches ? 1400 : 420, Z = RM.matches ? 1 : .74;
+  SPK.forEach(q => spring(SEL, q, 'v' + q, T[q], dt, K, Z));
+  spring(SEL, 'o', 'vo', SEL.to, dt, SEL.to ? 520 : 300, 1);
+  spring(SEL, 's', 'vs', SEL.to ? 1 : .97, dt, 380, RM.matches ? 1 : .6);
+  const sc = LAY.scroll, ho = clamp((SEL.o - .4) / .6);
+  selp.style.width = Math.max(0, SEL.pr - SEL.pl).toFixed(1) + 'px';
+  selp.style.height = Math.max(0, SEL.pb - SEL.pt).toFixed(1) + 'px';
+  selp.style.transform = `translate3d(${SEL.pl.toFixed(2)}px,${(SEL.pt - sc).toFixed(2)}px,0) scale(${SEL.s.toFixed(4)})`;
+  selp.style.opacity = clamp(SEL.o).toFixed(3);
+  if (SEL.drag && SEL.vr) {    // le reflet suit le doigt
+    selp.style.setProperty('--gx', (SEL.x - SEL.vr.left - SEL.pl).toFixed(0) + 'px');
+    selp.style.setProperty('--gy', (SEL.y - SEL.vr.top - SEL.pt + sc).toFixed(0) + 'px');
+  }
+  selH[0].style.transform = `translate3d(${SEL.sx.toFixed(2)}px,${(SEL.sy - sc).toFixed(2)}px,0)`; selH[0].style.height = Math.max(0, SEL.sh).toFixed(1) + 'px';
+  selH[1].style.transform = `translate3d(${SEL.ex.toFixed(2)}px,${(SEL.ey - sc).toFixed(2)}px,0)`; selH[1].style.height = Math.max(0, SEL.eh).toFixed(1) + 'px';
+  selH[0].style.opacity = selH[1].style.opacity = ho.toFixed(3);
+  let d = Math.abs(SEL.o - SEL.to) + Math.abs(SEL.vo) + Math.abs(SEL.vs) + Math.abs(SEL.s - (SEL.to ? 1 : .97));
+  SPK.forEach(q => { d += Math.abs(SEL[q] - T[q]) * .1 + Math.abs(SEL['v' + q]) * .01; });
+  const busy = (SEL.on && !!SEL.drag) || d > .004;
+  SEL.raf = busy ? requestAnimationFrame(selFrame) : 0;
+  if (!busy) SEL.last = 0;
+}
+function selEnd(instant) {
+  if (!SEL.on) return;
+  SEL.on = false; SEL.drag = null; SEL.to = 0; SEL.vr = null;
+  hideBar(instant); clearTimeout(SEL.wt);
+  selH.forEach(h => h.classList.remove('held'));
+  vp.classList.remove('selecting');
+  for (let k = Math.max(0, SEL.a); k <= SEL.b && k < items.length; k++) items[k].el.classList.remove('sel');
+  SEL.a = SEL.b = -1;
+  if (items.length) { rebase(); releaseManual(); }   // la page reste où elle est, puis rejoint la ligne chantée, comme après un défilement
+  if (instant) { SEL.o = 0; SEL.vo = 0; cancelAnimationFrame(SEL.raf); SEL.raf = 0; SEL.last = 0; selp.style.opacity = 0; selH.forEach(h => h.style.opacity = 0); }
+  else selRun();
+}
+
+// La barre d'actions : elle se pose au-dessus du passage (ou dessous s'il n'y a pas la place) et naît avec un petit rebond
+let safeA = null;
+function safeArea() {
+  if (!safeA) {
+    const p = document.createElement('div');
+    p.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+    document.body.append(p); const cs = getComputedStyle(p); safeA = { t: parseFloat(cs.paddingTop) || 0, b: parseFloat(cs.paddingBottom) || 0 }; p.remove();
+  }
+  return safeA;
+}
+function showBar() {
+  if (!SEL.on || SEL.drag || SEL.a < 0) return;
+  const r = vp.getBoundingClientRect(), sc = LAY.scroll;
+  const top = r.top + LAY.ys[SEL.a] + 2 - sc, bot = r.top + LAY.ys[SEL.b] + heights[SEL.b] - 2 - sc;
+  if (bot < r.top + 28 || top > r.bottom - 28) { hideBar(); return; }        // le passage est sorti de la vue
+  const W = selbar.offsetWidth, H = selbar.offsetHeight, gap = 12, sa = safeArea(), minT = sa.t + 8, maxB = innerHeight - sa.b - 8;
+  let y, up = true;
+  if (top - gap - H >= minT) y = top - gap - H;
+  else if (bot + gap + H <= maxB) { y = bot + gap; up = false; }
+  else { y = Math.min(maxB - H, Math.max(minT, r.top + 12)); up = false; }
+  const x = Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2));
+  selbar.style.left = Math.round(x) + 'px'; selbar.style.top = Math.round(y) + 'px';
+  selbar.style.transformOrigin = up ? '50% 100%' : '50% 0';
+  if (SEL.bar) return;
+  SEL.bar = true; selbar.classList.add('show');
+  (SEL.ba || []).forEach(a => a.cancel());
+  SEL.ba = RM.matches ? [selbar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' })]
+    : [selbar.animate([{ transform: 'scale(.5)' }, { transform: 'none' }], springCurve(.42, .24)),
+       selbar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' })];
+}
+function hideBar(instant) {
+  if (!SEL.bar) return;
+  SEL.bar = false; clearTimeout(SB.wait); SB.wait = 0; SB.id = null; sbHot(null, true);
+  (SEL.ba || []).forEach(a => a.cancel()); SEL.ba = [];
+  if (instant || RM.matches) { selbar.classList.remove('show'); return; }
+  const a = selbar.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.88)' }], { duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+  SEL.ba = [a];
+  a.onfinish = () => { if (!SEL.bar) { selbar.classList.remove('show'); a.cancel(); } };
+}
+// Dans la barre aussi, un reflet de verre suit le doigt ; on lâche sur l'action voulue
+const SB = { x: 0, w: 0, o: 0, vx: 0, vw: 0, vo: 0, tx: 0, tw: 0, to: 0, hot: null, raf: 0, last: 0, id: null, b0: null, wait: 0, pend: null };
+function sbRender() { sbhl.style.transform = `translate3d(${SB.x.toFixed(2)}px,0,0)`; sbhl.style.width = Math.max(0, SB.w).toFixed(1) + 'px'; sbhl.style.opacity = clamp(SB.o).toFixed(3); }
+function sbFrame(t) {
+  const dt = SB.last ? Math.min(.034, (t - SB.last) / 1000) : 1 / 60; SB.last = t;
+  const K = RM.matches ? 1400 : 460, Z = RM.matches ? 1 : .72;
+  spring(SB, 'x', 'vx', SB.tx, dt, K, Z); spring(SB, 'w', 'vw', SB.tw, dt, K, Z); spring(SB, 'o', 'vo', SB.to, dt, SB.to ? 620 : 280, 1);
+  sbRender();
+  const busy = Math.abs(SB.x - SB.tx) + Math.abs(SB.w - SB.tw) > .05 || Math.abs(SB.vx) + Math.abs(SB.vw) > .5 || Math.abs(SB.o - SB.to) > .004;
+  SB.raf = busy ? requestAnimationFrame(sbFrame) : 0; if (!busy) SB.last = 0;
+}
+function sbHot(btn, instant) {
+  if (btn === SB.hot && !instant) return;
+  SB.hot = btn;
+  if (btn) { SB.tx = btn.offsetLeft; SB.tw = btn.offsetWidth; SB.to = 1; if (SB.o < .05 || instant) { SB.x = SB.tx; SB.w = SB.tw; SB.vx = SB.vw = 0; } }
+  else SB.to = 0;
+  if (instant) { SB.o = SB.to; SB.vo = 0; sbRender(); return; }
+  if (!SB.raf) { SB.last = 0; SB.raf = requestAnimationFrame(sbFrame); }
+}
+const sbAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && selbar.contains(el) ? el.closest('button') : null; };
+function selAct(a) {
+  if (!SEL.on || SEL.a < 0) return;
+  const p = passage(SEL.a, SEL.b), els = [];
+  for (let k = SEL.a; k <= SEL.b; k++) if (lineText(items[k])) els.push(items[k].el);
+  if (a === 'copy') { copyText(p.text).then(ok => toast(ok ? (p.n > 1 ? 'Passage copié' : 'Ligne copiée') : 'Impossible de copier')); tick(); selEnd(); }
+  else if (a === 'keep') { keepQuote(p, els); selEnd(); }
+  else if (a === 'share') {
+    const q = quoteOf(p); selEnd();
+    if (q) openShare(() => renderQuote(q), (q.tr || 'Paroles') + ' – Passage'); else toast('Lance un morceau pour partager ses paroles');
+  }
+}
+selbar.addEventListener('pointerdown', e => {
+  if (e.button > 0 || !SEL.bar) return;
+  clearTimeout(SB.wait); SB.wait = 0;
+  SB.id = e.pointerId; SB.b0 = sbAt(e.clientX, e.clientY);
+  sbHot(SB.b0); if (SB.b0) tick();
+});
+addEventListener('pointermove', e => {
+  if (SB.id !== e.pointerId) return;
+  const b = sbAt(e.clientX, e.clientY);
+  if (b !== SB.hot) { sbHot(b); if (b) tick(); }
+});
+addEventListener('pointerup', e => {
+  if (SB.id !== e.pointerId) return;
+  SB.id = null; const b = SB.hot;
+  if (!b) { sbHot(null); return; }
+  if (b !== SB.b0) { selAct(b.dataset.a); return; }                                  // on a glissé jusqu'à l'action : elle part au lâcher
+  SB.pend = b; SB.wait = setTimeout(() => { SB.wait = 0; selAct(b.dataset.a); }, 320);  // un simple toucher : le « click » qui suit s'en charge
+});
+addEventListener('pointercancel', e => { if (SB.id === e.pointerId) { SB.id = null; sbHot(null); } });
+selbar.addEventListener('click', e => {
+  e.stopPropagation();
+  if (SB.wait) { clearTimeout(SB.wait); SB.wait = 0; selAct(SB.pend.dataset.a); }
+  else if (e.detail === 0) { const b = e.target.closest('button'); if (b) selAct(b.dataset.a); }   // au clavier
+});
+selbar.addEventListener('contextmenu', e => e.preventDefault());
+
+// L'appui long qui commence tout : la ligne s'entoure de verre, et on peut aussitôt glisser pour étendre
 {
   let lp = null;
   vp.addEventListener('pointerdown', e => {
     clearTimeout(lp);
+    if (e.button > 0) return;
     const el = e.target.closest('.line'); if (!el) return;
-    const it = items.find(x => x.el === el); if (!it || it.dots) return;
-    lp = setTimeout(() => { if (dragging && !moved) { moved = true; keepLine(it, el); } }, 520);
+    const k = items.findIndex(x => x.el === el); if (k < 0 || !lineText(items[k])) return;
+    const x = e.clientX, y = e.clientY, id = e.pointerId;
+    lp = setTimeout(() => { if (dragging && !moved) { moved = true; selStart(k, x, y, id); } }, 460);
   });
   addEventListener('pointerup', () => clearTimeout(lp));
   addEventListener('pointercancel', () => clearTimeout(lp));
   vp.addEventListener('contextmenu', e => e.preventDefault());
 }
+addEventListener('pointermove', e => { if (SEL.drag && e.pointerId === SEL.drag.id) { SEL.x = e.clientX; SEL.y = e.clientY; selTrack(); selRun(); } });
+function selDragEnd(e) {
+  if (!SEL.drag || e.pointerId !== SEL.drag.id) return;
+  SEL.drag = null; SEL.vr = null; selH.forEach(h => h.classList.remove('held'));
+  if (SEL.on) { place(); setTimeout(showBar, 40); }
+}
+addEventListener('pointerup', selDragEnd);
+addEventListener('pointercancel', selDragEnd);
+// Les poignées : on tient un bout, on déplace l'autre
+selH.forEach((h, i) => h.addEventListener('pointerdown', e => {
+  if (!SEL.on || e.button > 0) return;
+  e.stopPropagation(); e.preventDefault();
+  try { h.setPointerCapture(e.pointerId); } catch (er) {}
+  const r = SEL.vr = vp.getBoundingClientRect(), k = i ? SEL.b : SEL.a;
+  SEL.anchor = i ? SEL.a : SEL.b; SEL.capped = false;
+  SEL.dy = r.top + LAY.ys[k] + heights[k] / 2 - LAY.scroll - e.clientY;      // le doigt tient la poignée, pas la ligne d'à côté
+  SEL.drag = { id: e.pointerId }; SEL.x = e.clientX; SEL.y = e.clientY;
+  h.classList.add('held'); hideBar(); tick(); selRun();
+}));
+// Toucher une ligne : elle rejoint le passage ; toucher le passage : la barre apparaît ou s'en va ; toucher ailleurs : on referme
+vp.addEventListener('click', e => {
+  if (!SEL.on) return;
+  e.stopPropagation(); e.preventDefault();
+  if (moved || e.target.closest('.selh')) return;
+  const el = e.target.closest('.line'), k = el ? items.findIndex(x => x.el === el) : -1;
+  if (k < 0 || !lineText(items[k])) { selEnd(); return; }
+  if (k >= SEL.a && k <= SEL.b) { if (SEL.bar) hideBar(); else showBar(); tick(); return; }
+  SEL.anchor = k < SEL.a ? SEL.b : SEL.a; SEL.capped = false;
+  const [a, b] = selRange(k); selSet(a, b); tick();
+  hideBar(true); setTimeout(showBar, 60);
+}, true);
+addEventListener('pointerdown', e => { SEL.tap = SEL.on && !e.target.closest('#viewport, #selbar') ? [e.pointerId, e.clientX, e.clientY] : null; }, true);
+addEventListener('pointerup', e => { const t = SEL.tap; SEL.tap = null; if (t && SEL.on && t[0] === e.pointerId && Math.hypot(e.clientX - t[1], e.clientY - t[2]) < 12) selEnd(); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && SEL.on) selEnd(); });
+addEventListener('resize', () => { safeA = null; if (SEL.on) selEnd(true); });
 function longPress(el, fn) {
   let t = null, x0 = 0, y0 = 0;
   el.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; clearTimeout(t); t = setTimeout(fn, 520); });
@@ -3606,7 +3947,7 @@ PAGES.carnet = () => {
     ${l.length ? l.map((q, i) => `<div class="qcard" data-i="${i}" style="${bg(q)}" role="button" tabindex="0">${BOOK}<q>${esc(q.text)}</q>${q.tl ? `<span class="qtl">${esc(q.tl)}</span>` : ''}
       <div class="qmeta">${q.c ? `<img src="${esc(q.c)}" alt="" loading="lazy">` : ''}<div><b>${esc(q.tr)}</b><small>${esc(q.ar)} · ${new Date(q.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: new Date(q.d).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })}</small></div></div>
       <div class="qact"><span data-a="share">Partager</span><span data-a="play">Écouter</span><span data-a="del">Supprimer</span></div></div>`).join('')
-      : `<div class="empty">${ICONS.carnet.replace('stroke-width="1.8"', 'stroke-width="1.1"')}Appuie longuement sur une ligne de paroles<br>pour la garder ici.</div>`}
+      : `<div class="empty">${ICONS.carnet.replace('stroke-width="1.8"', 'stroke-width="1.1"')}Appuie longuement sur une ligne de paroles,<br>glisse pour choisir tout le passage,<br>puis touche Garder.</div>`}
   </div>`;
   $('#keepnow') && ($('#keepnow').onclick = () => { const it = currentLine(); if (keepLine(it, it?.el)) {} });
   pgBody.querySelectorAll('.qcard').forEach(c => c.onclick = e => {
@@ -3650,18 +3991,28 @@ async function renderQuote(q) {
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   gr = g.createLinearGradient(0, H * .5, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // Le texte, aussi grand que possible ; un passage garde ses retours à la ligne
+  const X = 110, maxW = W - 2 * X, paras = String(q.text).split('\n').filter(p => p.trim());
+  const rowsOf = () => paras.flatMap((p, i) => wrapText(g, p, maxW).map((t, j) => ({ t, gap: i > 0 && j === 0 })));
+  const tall = (R, f) => R.length * f * 1.22 + R.filter(r => r.gap).length * f * .22;
+  let fs = 88, rows, top = 380, room = 560;
+  for (; fs > 40; fs -= 4) { g.font = `600 ${fs}px ${SERIF}`; rows = rowsOf(); if (tall(rows, fs) <= room) break; }
+  if (tall(rows, fs) > room) {           // un long passage : des guillemets plus discrets, et le texte prend la place
+    top = 290; room = q.tl ? 610 : 700;
+    for (fs = 56; fs > 28; fs -= 2) { g.font = `600 ${fs}px ${SERIF}`; rows = rowsOf(); if (tall(rows, fs) <= room) break; }
+    if (tall(rows, fs) > room) { while (rows.length > 1 && tall(rows, fs) > room) rows.pop(); rows[rows.length - 1].t = ellipsize(g, rows[rows.length - 1].t + ' …', maxW); }
+  }
   // Les guillemets
-  g.fillStyle = 'rgba(255,255,255,.28)'; g.font = `700 260px ${SERIF}`; g.textBaseline = 'alphabetic'; g.fillText('“', 92, 330);
-  // Le texte, aussi grand que possible
-  const X = 110, maxW = W - 2 * X;
-  let fs = 88, lines;
-  for (; fs > 40; fs -= 4) { g.font = `600 ${fs}px ${SERIF}`; lines = wrapText(g, q.text, maxW); if (lines.length * fs * 1.22 <= 560) break; }
-  g.fillStyle = '#fff';
-  let y = 380 + fs;
-  lines.forEach(l => { g.fillText(l, X, y); y += fs * 1.22; });
+  g.fillStyle = 'rgba(255,255,255,.28)'; g.textBaseline = 'alphabetic';
+  if (top === 380) { g.font = `700 260px ${SERIF}`; g.fillText('“', 92, 330); } else { g.font = `700 170px ${SERIF}`; g.fillText('“', 96, 252); }
+  g.font = `600 ${fs}px ${SERIF}`; g.fillStyle = '#fff';
+  let y = top + fs;
+  rows.forEach(r => { if (r.gap) y += fs * .22; g.fillText(r.t, X, y); y += fs * 1.22; });
   if (q.tl) {
-    g.font = `500 ${Math.round(fs * .42)}px ${SANS}`; g.fillStyle = 'rgba(255,255,255,.7)';
-    wrapText(g, q.tl, maxW).slice(0, 3).forEach(l => { y += 4; g.fillText(l, X, y); y += fs * .52; });
+    const tf = Math.max(fs, 44);
+    g.font = `500 ${Math.round(tf * .42)}px ${SANS}`; g.fillStyle = 'rgba(255,255,255,.7)';
+    const tr = String(q.tl).split('\n').flatMap(p => wrapText(g, p, maxW)), n = top === 380 ? 3 : 4;
+    tr.slice(0, n).forEach((l, i) => { y += 4; g.fillText(i === n - 1 && tr.length > n ? ellipsize(g, l + ' …', maxW) : l, X, y); y += tf * .52; });
   }
   // Le morceau
   const by = H - 150;
