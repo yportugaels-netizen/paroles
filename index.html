@@ -585,7 +585,7 @@ body.night #sbnight{opacity:1}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '8'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '9'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -1853,6 +1853,7 @@ void main(){
           + texture2D(uTxt, tp + vec2(0., e.y)) + texture2D(uTxt, tp - vec2(0., e.y))) / 6.;
   float tim = T.g / max(T.r, .004), cls = T.b / max(T.r, .004);
   float rev = cls < .25 ? smoothstep(tim - .01, tim + .035, uRev) : (cls < .75 ? uOld1 : uOld2);
+  rev *= step(0., tp.y) * step(tp.y, 1.) * smoothstep(.03, .17, c.y);
   float tm = smoothstep(.1, .55, T.r) * rev;
   float edge = (smoothstep(.04, .22, T.r) - smoothstep(.22, .55, T.r)) * rev;
 
@@ -1995,7 +1996,7 @@ function wetLines(t) {
   if (WET.old1) {
     const b1 = layout(WET.old1), top1 = curTop - gap - b1.h;
     draw(b1, top1, 'o1'); shift = gap + b1.h;
-    if (WET.old2) { const b2 = layout(WET.old2); draw(b2, top1 - gap - b2.h, 'o2'); }
+    if (WET.old2) { const b2 = layout(WET.old2), top2 = top1 - gap - b2.h; if (top2 > WET.pad) draw(b2, top2, 'o2'); }
   }
   if (stepped) { WET.scroll = shift / WET.H; WET.vscroll = 0; }
   const gl = WET.gl;
