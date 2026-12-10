@@ -49,8 +49,8 @@ header{grid-area:head;display:flex;align-items:center;gap:12px;padding:14px 20px
 #meta{flex:1;min-width:0}
 #title{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #artist{font-size:15px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-#gear{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
-#gear svg{width:18px;height:18px;opacity:.9}
+#gear,#modebtn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+#gear svg,#modebtn svg{width:18px;height:18px;opacity:.9}
 
 #viewport{grid-area:lyrics;position:relative;overflow:hidden;touch-action:none;
   -webkit-mask-image:linear-gradient(transparent 0,#000 7%,#000 55%,rgba(0,0,0,.35) 80%,transparent 97%);
@@ -96,6 +96,53 @@ footer{grid-area:foot;padding:4px 22px 14px}
             mask-image:linear-gradient(transparent 0,#000 10%,#000 80%,transparent 100%)}
 }
 
+/* ---------- Mode pochette (carte de paroles) ---------- */
+#cbg{position:fixed;top:50%;left:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;z-index:0;display:none;background:#333}
+.cbl{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.cbl.show{opacity:1}
+#cardview{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);z-index:1;display:none;align-items:center;justify-content:center;
+  perspective:1100px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body.cardmode #bg{display:none}
+body.cardmode #cbg{display:block}
+body.cardmode #cardview{display:flex}
+body.cardmode #stage{z-index:2;pointer-events:none}
+body.cardmode header button{pointer-events:auto}
+body.cardmode #art,body.cardmode #thumb,body.cardmode #meta,body.cardmode #viewport,body.cardmode footer{visibility:hidden}
+body.cardmode header{transition:opacity .6s ease}
+body.cardmode.idle header{opacity:0}
+body.cardmode.idle header button{pointer-events:none}
+#pwrap{transform-style:preserve-3d}
+#pwrap.bump{animation:bump .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes bump{0%{transform:scale(.965)}100%{transform:none}}
+#pcard{position:relative;width:min(84vw,520px,74vh);aspect-ratio:1/.97;border-radius:min(6.5vw,34px);
+  background:var(--card,#3a3a3a);container-type:inline-size;transition:background-color 1.2s ease;
+  box-shadow:0 30px 70px rgba(0,0,0,.28),0 4px 14px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.05);
+  animation:float 10s ease-in-out infinite}
+body.still #pcard{animation-play-state:paused}
+@keyframes float{0%,100%{transform:rotateX(5deg) rotateY(-6deg) rotateZ(.7deg)}50%{transform:rotateX(-4deg) rotateY(6deg) rotateZ(-.7deg)}}
+#pin{position:absolute;inset:0;padding:8.5cqw 8.5cqw 7.5cqw;display:flex;flex-direction:column}
+.phead{display:flex;align-items:center;gap:4.2cqw;min-width:0}
+#pthumb{width:11.5cqw;height:11.5cqw;border-radius:1.4cqw;object-fit:cover;flex:none;background:rgba(255,255,255,.12);box-shadow:0 .6cqw 2cqw rgba(0,0,0,.3)}
+.pmeta{min-width:0}
+#ptitle{font-size:4.5cqw;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#partist{font-size:3.9cqw;font-weight:500;opacity:.92;margin-top:.3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ptext{flex:1;position:relative;margin:7.5cqw 0 3cqw;overflow:hidden}
+.pg{position:absolute;left:0;right:0;top:0;font-size:7.3cqw;font-weight:800;line-height:1.15;letter-spacing:-.035em;
+  text-shadow:0 .25cqw .6cqw rgba(0,0,0,.28);transition:opacity .35s ease,transform .45s ease}
+.pg.out{opacity:0;transform:translateY(-2.5cqw)}
+.pg.measure{visibility:hidden;transition:none}
+.pl{display:block}
+.cw{display:inline-block;opacity:0;transform:translateY(.22em) scale(.94);transform-origin:left bottom;
+  transition:opacity .2s ease,transform .32s cubic-bezier(.2,1.5,.4,1)}
+.cw.on{opacity:1;transform:none}
+.pmsg{font-size:6cqw}
+.pmsg small{display:block;font-size:4.2cqw;font-weight:500;opacity:.8;margin-top:2cqw;letter-spacing:0}
+.pdots{display:flex;gap:2.2cqw;padding-top:2cqw}
+.pdots i{width:3.2cqw;height:3.2cqw;border-radius:50%;background:#fff;opacity:.3;transition:opacity .3s}
+.plogo{display:flex;align-items:center;gap:2cqw;font-size:6.6cqw;font-weight:800;letter-spacing:-.035em}
+.plogo svg{width:8.6cqw;height:8.6cqw;flex:none}
+body.nologo .plogo{visibility:hidden}
+
 /* ---------- Écrans de réglage ---------- */
 .overlay{position:fixed;inset:0;z-index:10;display:none;overflow:auto;-webkit-overflow-scrolling:touch;
   padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);
@@ -122,12 +169,20 @@ input[type=range]{flex:1;accent-color:#fff}
 </head>
 <body>
 <div id="bg"></div>
+<div id="cbg"></div>
+
+<div id="cardview"><div id="pwrap"><div id="pcard"><div id="pin">
+  <div class="phead"><img id="pthumb" alt=""><div class="pmeta"><div id="ptitle">Paroles</div><div id="partist">&nbsp;</div></div></div>
+  <div id="ptext"></div>
+  <div class="plogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.6 9.3Q12 6.9 18.4 10.1" stroke-width="2"/><path d="M6.3 12.7Q11.6 10.8 16.9 13.4" stroke-width="1.7"/><path d="M7 15.9Q11.3 14.4 15.6 16.4" stroke-width="1.4"/></g></svg>Spotify</div>
+</div></div></div></div>
 
 <div id="stage">
   <div id="art"><img id="artimg" alt=""></div>
   <header>
     <img id="thumb" alt="">
     <div id="meta"><div id="title">Paroles</div><div id="artist">&nbsp;</div></div>
+    <button id="modebtn" aria-label="Changer d'affichage"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="M7.5 11h9M7.5 14.5h6"/><rect x="7" y="7" width="2.5" height=".1" stroke-width="2.4"/></svg></button>
     <button id="gear" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
   </header>
   <div id="viewport"><div id="lines"></div><div id="msg"></div></div>
@@ -167,6 +222,7 @@ input[type=range]{flex:1;accent-color:#fff}
     <p>Si les paroles arrivent en retard, pousse vers la droite.</p>
     <div class="row"><input type="range" id="off" min="-2" max="2" step="0.05"><span id="offv"></span></div>
     <div class="row"><label for="anim">Fond animé</label><input type="checkbox" id="anim"></div>
+    <div class="row"><label for="plogo">Logo Spotify sur la pochette</label><input type="checkbox" id="plogo"></div>
     <div class="row"><label>Écran toujours allumé</label><input type="checkbox" id="wake"></div>
     <button class="btn ghost" id="relyr">Recharger les paroles</button>
     <button class="btn ghost" id="logout">Se déconnecter</button>
@@ -288,7 +344,8 @@ function setTrack(it) {
 function setHeader(title, artist, cover) {
   $('#title').textContent = title; $('#artist').textContent = artist || ' ';
   document.title = title ? title + ' – Paroles' : 'Paroles';
-  if (cover) { $('#thumb').src = cover; $('#artimg').src = cover; setBg(cover); }
+  $('#ptitle').textContent = title; $('#partist').textContent = artist || ' ';
+  if (cover) { $('#thumb').src = cover; $('#artimg').src = cover; $('#pthumb').src = cover; setBg(cover); }
 }
 
 /* ================= Fond ================= */
@@ -317,7 +374,8 @@ function paintRoot(img) {
     g.drawImage(img, 0, img.naturalHeight * .55, img.naturalWidth, img.naturalHeight * .45, 0, 0, 1, 1);
     const [r, gg, b] = g.getImageData(0, 0, 1, 1).data;
     const k = 0.62;
-    document.documentElement.style.backgroundColor = `rgb(${r * k | 0},${gg * k | 0},${b * k | 0})`;
+    rootLyr = `rgb(${r * k | 0},${gg * k | 0},${b * k | 0})`;
+    applyRoot();
   } catch (e) {}
 }
 
@@ -338,6 +396,7 @@ function setBg(url) {
     });
     bg.append(layer);
     paintRoot(img);
+    cardColors(img);
     requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('show')));
     setTimeout(() => { while (bg.firstChild && bg.firstChild !== layer) bg.firstChild.remove(); }, 1600);
   };
@@ -432,14 +491,173 @@ function parseLRC(txt) {
   return items;
 }
 
+/* ================= Mode pochette (carte de paroles façon TikTok) ================= */
+let view = LS.getItem('view') === 'card' ? 'card' : 'lyrics';
+let rootLyr = null, rootCard = null;
+const pc = { pages: [], pageOf: [], page: -2, el: null, dirty: false, msg: null };
+const ptext = $('#ptext');
+
+function applyRoot() {
+  const c = view === 'card' ? rootCard : rootLyr;
+  if (c) document.documentElement.style.backgroundColor = c;
+}
+
+function setView(v) {
+  view = v; LS.setItem('view', v);
+  document.body.classList.toggle('cardmode', v === 'card');
+  applyRoot(); relayoutSoon(); pokeUI();
+  pc.dirty = true; pc.page = -2;
+}
+
+// Couleur dominante de la pochette : la teinte la plus présente, pondérée par sa saturation
+function rgb2hsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+}
+function dominant(img) {
+  const N = 40, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0, N, N);
+  const d = g.getImageData(0, 0, N, N).data, B = {};
+  for (let i = 0; i < d.length; i += 4) {
+    const [h, s, l] = rgb2hsl(d[i], d[i + 1], d[i + 2]);
+    const neutral = s < 0.2 || l < 0.1 || l > 0.93;
+    const key = neutral ? 'n' : Math.round(h / 30) % 12;
+    const w = neutral ? 0.55 : 0.6 + s;
+    const o = B[key] ??= { w: 0, h: 0, s: 0, n: 0, hx: 0, hy: 0 };
+    o.w += w; o.n++; o.s += s;
+    o.hx += Math.cos(h * Math.PI / 180); o.hy += Math.sin(h * Math.PI / 180);
+  }
+  let best = 'n', bestScore = -1;
+  for (const k in B) {
+    const nb = k === 'n' ? 0 : ((B[(+k + 1) % 12]?.w || 0) + (B[(+k + 11) % 12]?.w || 0)) * 0.4;
+    const score = B[k].w + nb;
+    if (score > bestScore) { bestScore = score; best = k; }
+  }
+  const o = B[best];
+  if (best === 'n') return { h: 0, s: 0 };
+  return { h: (Math.atan2(o.hy, o.hx) * 180 / Math.PI + 360) % 360, s: o.s / o.n };
+}
+function cardColors(img) {
+  let h = 0, s = 0;
+  try { ({ h, s } = dominant(img)); } catch (e) {}
+  const sb = Math.min(0.62, s * 1.05), sc = Math.min(0.5, s * 0.85);
+  const hsl = (sat, l) => `hsl(${h.toFixed(0)} ${(sat * 100).toFixed(0)}% ${(l * 100).toFixed(0)}%)`;
+  rootCard = hsl(sb, 0.24);
+  const layer = document.createElement('div'); layer.className = 'cbl';
+  layer.style.background = `radial-gradient(circle at 50% 50%, ${hsl(sb, 0.5)} 0%, ${hsl(sb, 0.44)} 22%, ${hsl(sb, 0.32)} 44%, ${rootCard} 62%)`;
+  const cbg = $('#cbg'); cbg.append(layer);
+  requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('show')));
+  setTimeout(() => { while (cbg.firstChild && cbg.firstChild !== layer) cbg.firstChild.remove(); }, 1400);
+  $('#pcard').style.setProperty('--card', hsl(sc, 0.3));
+  applyRoot();
+}
+
+function resetCard() {
+  pc.pages = []; pc.pageOf = []; pc.page = -2; pc.dirty = false;
+  if (pc.el) { pc.el.remove(); pc.el = null; }
+  ptext.querySelectorAll('.pg').forEach(e => e.remove());
+}
+
+function cardMsg(a, b) {
+  pc.msg = a ? [a, b] : null;
+  if (mode !== 'synced') { pc.page = -2; showPage(-3); }
+}
+
+// Découpe les paroles en « cartes » : on ajoute des lignes tant que le texte tient dans la carte
+function buildPages() {
+  pc.dirty = false; pc.pages = []; pc.pageOf = [];
+  if (mode !== 'synced' || !items.length || !ptext.clientHeight) return;
+  const m = document.createElement('div'); m.className = 'pg measure'; ptext.append(m);
+  const room = ptext.clientHeight;
+  let cur = null;
+  items.forEach((it, k) => {
+    if (it.dots) { cur = null; pc.pages.push({ items: [k], dots: true }); pc.pageOf[k] = pc.pages.length - 1; return; }
+    const text = it.words.map(w => w.text).join(' ');
+    if (cur) {
+      const prev = items[cur.items[cur.items.length - 1]];
+      const pl = document.createElement('div'); pl.className = 'pl'; pl.textContent = text; m.append(pl);
+      if (m.offsetHeight > room || cur.items.length >= 4 || it.t - prev.end > 3.5) cur = null;
+    }
+    if (!cur) {
+      cur = { items: [] }; pc.pages.push(cur);
+      m.innerHTML = ''; const pl = document.createElement('div'); pl.className = 'pl'; pl.textContent = text; m.append(pl);
+    }
+    cur.items.push(k); pc.pageOf[k] = pc.pages.length - 1;
+  });
+  m.remove();
+  pc.page = -2;
+}
+
+function showPage(pi) {
+  pc.page = pi;
+  if (pc.el) { const old = pc.el; old.classList.add('out'); setTimeout(() => old.remove(), 450); }
+  const el = document.createElement('div'); el.className = 'pg';
+  if (pi === -3) {                       // message (recherche, pas de paroles…)
+    if (!pc.msg) { pc.el = null; return; }
+    el.classList.add('pmsg'); el.append(pc.msg[0]);
+    if (pc.msg[1]) { const s = document.createElement('small'); s.textContent = pc.msg[1]; el.append(s); }
+  } else if (pi < 0 || pc.pages[pi].dots) {
+    el.innerHTML = '<div class="pdots"><i></i><i></i><i></i></div>';
+  } else {
+    for (const k of pc.pages[pi].items) {
+      const pl = document.createElement('div'); pl.className = 'pl';
+      items[k].words.forEach((w, j) => {
+        if (j) pl.append(' ');
+        const s = document.createElement('span'); s.className = 'cw'; s.textContent = w.text;
+        w.cel = s; pl.append(s);
+      });
+      el.append(pl);
+    }
+  }
+  ptext.append(el); pc.el = el;
+  const wrap = $('#pwrap'); wrap.classList.remove('bump'); void wrap.offsetWidth; wrap.classList.add('bump');
+}
+
+function cardFrame(t) {
+  if (mode !== 'synced' || !items.length) return;
+  if (pc.dirty) buildPages();
+  if (!pc.pages.length) return;
+  const i = findIndex(t);
+  const pi = i < 0 ? -1 : pc.pageOf[i];
+  if (pi !== pc.page) showPage(pi);
+  const pg = pc.pages[pi];
+  if (!pg || pg.dots) {
+    const it = pg ? items[pg.items[0]] : { t: 0, end: items[0].t };
+    const p = clamp((t - it.t) / Math.max(0.5, it.end - it.t));
+    pc.el?.querySelectorAll('.pdots i').forEach((d, j) => d.style.opacity = 0.3 + 0.7 * clamp(p * 3 - j));
+    return;
+  }
+  for (const k of pg.items) {
+    for (const w of items[k].words) {
+      const on = k < i || (k === i && t >= w.t - 0.03);
+      if (w.cel && w.cel.classList.contains('on') !== on) w.cel.classList.toggle('on', on);
+    }
+  }
+}
+
+// En mode pochette, les boutons s'effacent après 3 s : touche l'écran pour les revoir
+let idleTimer = null;
+function pokeUI() {
+  document.body.classList.remove('idle'); clearTimeout(idleTimer);
+  if (view === 'card') idleTimer = setTimeout(() => document.body.classList.add('idle'), 3000);
+}
+addEventListener('pointerdown', pokeUI, true);
+document.body.classList.toggle('cardmode', view === 'card');
+pokeUI();
+
 /* ================= Paroles : affichage ================= */
 const linesEl = $('#lines'), vp = $('#viewport');
 let items = [], heights = [], active = -2, mode = 'none';
 let manual = 0, dragging = false, moved = false, manualTimer = null;
 
-function clearLyrics() { items = []; linesEl.innerHTML = ''; active = -2; mode = 'none'; manual = 0; vp.classList.remove('plain'); }
-function showMessage(a, b) { $('#msg').innerHTML = ''; $('#msg').append(a); if (b) { const s = document.createElement('small'); s.textContent = b; $('#msg').append(s); } vp.classList.add('showmsg'); }
-function hideMessage() { vp.classList.remove('showmsg'); }
+function clearLyrics() { items = []; linesEl.innerHTML = ''; active = -2; mode = 'none'; manual = 0; vp.classList.remove('plain'); resetCard(); }
+function showMessage(a, b) { $('#msg').innerHTML = ''; $('#msg').append(a); if (b) { const s = document.createElement('small'); s.textContent = b; $('#msg').append(s); } vp.classList.add('showmsg'); cardMsg(a, b); }
+function hideMessage() { vp.classList.remove('showmsg'); cardMsg(null); }
 
 function buildLine(it) {
   const el = document.createElement('div');
@@ -460,6 +678,7 @@ function renderSynced(list) {
     buildLine(it).addEventListener('click', () => { if (!moved) seek(it.dots ? it.end - 1 : it.t); });
   });
   measure(); setActive(-1, true);
+  pc.dirty = true;
 }
 
 function renderPlain(txt) {
@@ -467,6 +686,7 @@ function renderPlain(txt) {
   items = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => ({ words: l.split(/\s+/).map(text => ({ text })) }));
   items.forEach(buildLine);
   measure(); place(true);
+  cardMsg('Paroles non synchronisées', 'Le mode pochette a besoin de paroles synchronisées, et ce morceau n’en a pas.');
 }
 
 function measure() { heights = items.map(it => it.el.offsetHeight); }
@@ -532,6 +752,7 @@ function frame() {
       it.el.querySelectorAll('.dot').forEach((d, j) => d.style.opacity = 0.3 + 0.7 * clamp(p * 3 - j));
     }
   }
+  if (view === 'card') cardFrame(t);
   requestAnimationFrame(frame);
 }
 
@@ -565,6 +786,7 @@ async function seek(t) {
 function relayout() {
   document.documentElement.style.setProperty('--app-h', innerHeight + 'px');
   if (items.length) { measure(); place(true); }
+  pc.dirty = true;
 }
 function relayoutSoon() { relayout(); [80, 250, 600, 1200].forEach(t => setTimeout(relayout, t)); }
 addEventListener('resize', relayoutSoon);
@@ -596,9 +818,11 @@ $('#login').onclick = login;
 $('#demo').onclick = () => location.href = REDIRECT + '?demo';
 $('#gear').onclick = () => {
   $('#off').value = offset; $('#offv').textContent = (offset > 0 ? '+' : '') + offset.toFixed(2) + ' s';
-  $('#anim').checked = LS.getItem('anim') !== '0'; $('#wake').checked = LS.getItem('wake') !== '0';
+  $('#anim').checked = LS.getItem('anim') !== '0'; $('#plogo').checked = LS.getItem('plogo') !== '0'; $('#wake').checked = LS.getItem('wake') !== '0';
   $('#sheet').classList.add('open');
 };
+$('#modebtn').onclick = () => setView(view === 'card' ? 'lyrics' : 'card');
+$('#plogo').onchange = e => { LS.setItem('plogo', e.target.checked ? '1' : '0'); document.body.classList.toggle('nologo', !e.target.checked); };
 $('#close').onclick = () => $('#sheet').classList.remove('open');
 $('#off').oninput = e => { offset = parseFloat(e.target.value); LS.setItem('offset', offset); $('#offv').textContent = (offset > 0 ? '+' : '') + offset.toFixed(2) + ' s'; };
 $('#anim').onchange = e => { LS.setItem('anim', e.target.checked ? '1' : '0'); document.body.classList.toggle('still', !e.target.checked); };
@@ -606,6 +830,7 @@ $('#wake').onchange = e => { LS.setItem('wake', e.target.checked ? '1' : '0'); i
 $('#relyr').onclick = () => { $('#sheet').classList.remove('open'); if (curItem) loadLyrics(curItem, true); };
 $('#logout').onclick = () => DEMO ? (location.href = REDIRECT) : logout();
 document.body.classList.toggle('still', LS.getItem('anim') === '0');
+document.body.classList.toggle('nologo', LS.getItem('plogo') === '0');
 
 /* ================= Démo (texte original, aucune vraie chanson) ================= */
 const DEMO_LRC = `[00:07.00]Bienvenue dans la démo des paroles
