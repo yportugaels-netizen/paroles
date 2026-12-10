@@ -12,12 +12,19 @@
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Paroles</title>
+<script>
+// App lancée depuis l'écran d'accueil : on le note tout de suite pour le correctif du bas de l'écran
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none;
   font-family:-apple-system,"SF Pro Display",BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
   -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* iOS 26 (bug WebKit 301108) : une app de l'écran d'accueil reçoit un écran trop court de la hauteur de la barre d'état,
+   tant que la page est moins haute que l'écran. On allonge la page de cette hauteur : iOS donne alors tout l'écran. */
+html.standalone{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
 
 /* ---------- Fond animé ---------- */
 html{background:#141414;transition:background-color 1.4s ease}
@@ -38,7 +45,7 @@ body.still .blob{animation-play-state:paused}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- Mise en page ---------- */
-#stage{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);z-index:1;display:grid;
+#stage{position:fixed;inset:0;z-index:1;display:grid;
   grid-template-rows:auto 1fr auto;grid-template-columns:100%;
   grid-template-areas:"head" "lyrics" "foot";
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -97,11 +104,17 @@ footer{grid-area:foot;padding:4px 22px 14px}
 }
 
 /* ---------- Mode pochette (carte de paroles) ---------- */
-#cbg{position:fixed;top:50%;left:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;z-index:0;display:none;background:#333}
-.cbl{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+#cbg{position:fixed;top:50%;left:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;z-index:0;display:none;background:#333;overflow:hidden}
+.cbl{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
 .cbl.show{opacity:1}
-#cardview{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);z-index:1;display:none;align-items:center;justify-content:center;
-  perspective:1100px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.cbl i{position:absolute;width:70%;height:70%;border-radius:50%;will-change:transform}
+.cbl .a1{left:4%;top:6%;background:radial-gradient(closest-side,var(--lt),transparent);opacity:.5;animation:drift1 53s ease-in-out infinite alternate}
+.cbl .a2{right:3%;bottom:5%;background:radial-gradient(closest-side,var(--dk),transparent);opacity:.6;animation:drift2 67s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(20%,24%) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-22%,-18%) scale(.88)}}
+body.still .cbl i{animation-play-state:paused}
+#cardview{position:fixed;inset:0;z-index:1;display:none;align-items:center;justify-content:center;
+  perspective:1200px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 body.cardmode #bg{display:none}
 body.cardmode #cbg{display:block}
 body.cardmode #cardview{display:flex}
@@ -111,37 +124,49 @@ body.cardmode #art,body.cardmode #thumb,body.cardmode #meta,body.cardmode #viewp
 body.cardmode header{transition:opacity .6s ease}
 body.cardmode.idle header{opacity:0}
 body.cardmode.idle header button{pointer-events:none}
-#pwrap{transform-style:preserve-3d}
-#pwrap.bump{animation:bump .55s cubic-bezier(.3,1.4,.5,1)}
-@keyframes bump{0%{transform:scale(.965)}100%{transform:none}}
+#pwrap{will-change:transform;transform-style:preserve-3d}
 #pcard{position:relative;width:min(84vw,520px,74vh);aspect-ratio:1/.97;border-radius:min(6.5vw,34px);
-  background:var(--card,#3a3a3a);container-type:inline-size;transition:background-color 1.2s ease;
-  box-shadow:0 30px 70px rgba(0,0,0,.28),0 4px 14px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.05);
-  animation:float 10s ease-in-out infinite}
-body.still #pcard{animation-play-state:paused}
-@keyframes float{0%,100%{transform:rotateX(5deg) rotateY(-6deg) rotateZ(.7deg)}50%{transform:rotateX(-4deg) rotateY(6deg) rotateZ(-.7deg)}}
+  background:var(--card,#3a3a3a);container-type:inline-size;transition:background-color 1.4s ease;will-change:transform;
+  box-shadow:0 30px 70px rgba(0,0,0,.28),0 4px 14px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.06)}
+#psheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(130% 95% at var(--sx,35%) var(--sy,15%),rgba(255,255,255,.12),rgba(255,255,255,0) 58%)}
 #pin{position:absolute;inset:0;padding:8.5cqw 8.5cqw 7.5cqw;display:flex;flex-direction:column}
 .phead{display:flex;align-items:center;gap:4.2cqw;min-width:0}
 #pthumb{width:11.5cqw;height:11.5cqw;border-radius:1.4cqw;object-fit:cover;flex:none;background:rgba(255,255,255,.12);box-shadow:0 .6cqw 2cqw rgba(0,0,0,.3)}
 .pmeta{min-width:0}
 #ptitle{font-size:4.5cqw;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #partist{font-size:3.9cqw;font-weight:500;opacity:.92;margin-top:.3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ptext{flex:1;position:relative;margin:7.5cqw 0 3cqw;overflow:hidden}
-.pg{position:absolute;left:0;right:0;top:0;font-size:7.3cqw;font-weight:800;line-height:1.15;letter-spacing:-.035em;
-  text-shadow:0 .25cqw .6cqw rgba(0,0,0,.28);transition:opacity .35s ease,transform .45s ease}
-.pg.out{opacity:0;transform:translateY(-2.5cqw)}
-.pg.measure{visibility:hidden;transition:none}
-.pl{display:block}
-.cw{display:inline-block;opacity:0;transform:translateY(.22em) scale(.94);transform-origin:left bottom;
-  transition:opacity .2s ease,transform .32s cubic-bezier(.2,1.5,.4,1)}
-.cw.on{opacity:1;transform:none}
-.pmsg{font-size:6cqw}
-.pmsg small{display:block;font-size:4.2cqw;font-weight:500;opacity:.8;margin-top:2cqw;letter-spacing:0}
-.pdots{display:flex;gap:2.2cqw;padding-top:2cqw}
-.pdots i{width:3.2cqw;height:3.2cqw;border-radius:50%;background:#fff;opacity:.3;transition:opacity .3s}
+#ptext{flex:1;position:relative;margin:4.5cqw 0 3cqw;overflow:hidden;
+  -webkit-mask-image:linear-gradient(transparent 0,#000 3cqw);mask-image:linear-gradient(transparent 0,#000 3cqw)}
+.ptrack{position:absolute;left:0;right:0;top:0;padding-top:3cqw;will-change:transform;
+  font-size:7.3cqw;font-weight:800;line-height:1.15;letter-spacing:-.035em;text-shadow:0 .25cqw .6cqw rgba(0,0,0,.28)}
+.ptrack.out{opacity:0;filter:blur(10px);transition:opacity .55s ease,filter .6s ease}
+.pl{display:block;transform-origin:left center;
+  transition:opacity .55s ease,filter .65s ease,transform .85s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--k,0) * 55ms)}
+.pl.gone{opacity:0;filter:blur(9px);transform:translate3d(0,-.35em,0) scale(.97)}
+.pl.wait{opacity:0;transition:none}
+.cw{display:inline-block;--p:1;--e:1;--g:0;transform-origin:left 70%}
+.cw.hid{opacity:0}
+.cw.rv{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--p) * 160% - 60%),transparent calc(var(--p) * 160%));
+          mask-image:linear-gradient(90deg,#000 calc(var(--p) * 160% - 60%),transparent calc(var(--p) * 160%));
+  filter:blur(calc((1 - var(--e)) * 7px));transform:translate3d(0,calc((1 - var(--e)) * .32em),0) scale(calc(.92 + .08 * var(--e)))}
+.cw.gl{text-shadow:0 0 calc(var(--g) * .5em) rgba(255,255,255,calc(var(--g) * .55)),0 .25cqw .6cqw rgba(0,0,0,.28)}
+.pdots{display:flex;gap:2.4cqw;padding:2.5cqw 0 1cqw;transform-origin:left center}
+.pl.on .pdots{animation:breathe 2.6s ease-in-out infinite}
+.pdots i{width:3.2cqw;height:3.2cqw;border-radius:50%;background:#fff;opacity:.25}
+#pmsg{position:absolute;left:0;right:0;top:3cqw;font-size:6cqw;font-weight:800;letter-spacing:-.03em;line-height:1.2;pointer-events:none;
+  opacity:0;filter:blur(6px);transform:translate3d(0,.3em,0);transition:opacity .5s ease,filter .6s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+#pmsg.show{opacity:1;filter:none;transform:none}
+#pmsg small{display:block;font-size:4.2cqw;font-weight:500;opacity:.8;margin-top:2cqw;letter-spacing:0}
 .plogo{display:flex;align-items:center;gap:2cqw;font-size:6.6cqw;font-weight:800;letter-spacing:-.035em}
 .plogo svg{width:8.6cqw;height:8.6cqw;flex:none}
 body.nologo .plogo{visibility:hidden}
+@media (prefers-reduced-motion:reduce){
+  .cw.rv{filter:none;transform:none}
+  .pl.gone{filter:none;transform:none}
+  .cbl i,.pl.on .pdots{animation:none}
+}
+#vpinfo{font-size:11px;opacity:.45;margin-top:16px;line-height:1.4;font-variant-numeric:tabular-nums}
 
 /* ---------- Écrans de réglage ---------- */
 .overlay{position:fixed;inset:0;z-index:10;display:none;overflow:auto;-webkit-overflow-scrolling:touch;
@@ -171,9 +196,9 @@ input[type=range]{flex:1;accent-color:#fff}
 <div id="bg"></div>
 <div id="cbg"></div>
 
-<div id="cardview"><div id="pwrap"><div id="pcard"><div id="pin">
+<div id="cardview"><div id="pwrap"><div id="pcard"><div id="psheen"></div><div id="pin">
   <div class="phead"><img id="pthumb" alt=""><div class="pmeta"><div id="ptitle">Paroles</div><div id="partist">&nbsp;</div></div></div>
-  <div id="ptext"></div>
+  <div id="ptext"><div id="pmsg"></div></div>
   <div class="plogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.6 9.3Q12 6.9 18.4 10.1" stroke-width="2"/><path d="M6.3 12.7Q11.6 10.8 16.9 13.4" stroke-width="1.7"/><path d="M7 15.9Q11.3 14.4 15.6 16.4" stroke-width="1.4"/></g></svg>Spotify</div>
 </div></div></div></div>
 
@@ -227,6 +252,7 @@ input[type=range]{flex:1;accent-color:#fff}
     <button class="btn ghost" id="relyr">Recharger les paroles</button>
     <button class="btn ghost" id="logout">Se déconnecter</button>
     <button class="btn" id="close">Fermer</button>
+    <div id="vpinfo"></div>
   </div>
 </div>
 
@@ -339,11 +365,30 @@ function setTrack(it) {
   const cover = it.album?.images?.[0]?.url || it.images?.[0]?.url || null;
   setHeader(it.name, artists, cover);
   loadLyrics(it);
+  kick(-0.12);
+  setTimeout(prefetchNext, 4000);
+}
+
+// Précharge les paroles du morceau suivant dans la file d'attente : elles s'affichent sans attendre
+async function prefetchNext() {
+  if (DEMO) return;
+  try {
+    const r = await api('/me/player/queue');
+    if (!r.ok) return;
+    const n = (await r.json()).queue?.[0];
+    if (!n || n.type !== 'track') return;
+    const id = n.id || n.uri;
+    if (cache.has(id)) return;
+    const res = await findLyrics(n);
+    if (res) cache.set(id, res);
+  } catch (e) {}
 }
 
 function setHeader(title, artist, cover) {
   $('#title').textContent = title; $('#artist').textContent = artist || ' ';
   document.title = title ? title + ' – Paroles' : 'Paroles';
+  if ($('#ptitle').textContent !== title && view === 'card' && !RM.matches)
+    $('.phead').animate([{ opacity: 0, filter: 'blur(8px)', transform: 'translateY(6px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
   $('#ptitle').textContent = title; $('#partist').textContent = artist || ' ';
   if (cover) { $('#thumb').src = cover; $('#artimg').src = cover; $('#pthumb').src = cover; setBg(cover); }
 }
@@ -492,10 +537,14 @@ function parseLRC(txt) {
 }
 
 /* ================= Mode pochette (carte de paroles façon TikTok) ================= */
+// Inspiré des règles d'animation d'Apple : mouvements doux et continus (ressorts, sans à-coups),
+// toujours interruptibles, et plus sobres si « Réduire les animations » est activé sur l'iPhone.
 let view = LS.getItem('view') === 'card' ? 'card' : 'lyrics';
 let rootLyr = null, rootCard = null;
-const pc = { pages: [], pageOf: [], page: -2, el: null, dirty: false, msg: null };
-const ptext = $('#ptext');
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const ptext = $('#ptext'), pcard = $('#pcard'), pwrap = $('#pwrap');
+const pc = { track: null, lines: [], sec: [], top: [], h: [], box: 0, dirty: false, measure: false,
+  first: -1, cur: -2, y: 0, vy: 0, snap: true, full: true, sc: 1, vs: 0, clock: 0, msg: null, tf: '', sf: '' };
 
 function applyRoot() {
   const c = view === 'card' ? rootCard : rootLyr;
@@ -506,7 +555,7 @@ function setView(v) {
   view = v; LS.setItem('view', v);
   document.body.classList.toggle('cardmode', v === 'card');
   applyRoot(); relayoutSoon(); pokeUI();
-  pc.dirty = true; pc.page = -2;
+  pc.dirty = true;
 }
 
 // Couleur dominante de la pochette : la teinte la plus présente, pondérée par sa saturation
@@ -528,7 +577,7 @@ function dominant(img) {
     const neutral = s < 0.2 || l < 0.1 || l > 0.93;
     const key = neutral ? 'n' : Math.round(h / 30) % 12;
     const w = neutral ? 0.55 : 0.6 + s;
-    const o = B[key] ??= { w: 0, h: 0, s: 0, n: 0, hx: 0, hy: 0 };
+    const o = B[key] ??= { w: 0, s: 0, n: 0, hx: 0, hy: 0 };
     o.w += w; o.n++; o.s += s;
     o.hx += Math.cos(h * Math.PI / 180); o.hy += Math.sin(h * Math.PI / 180);
   }
@@ -550,94 +599,173 @@ function cardColors(img) {
   rootCard = hsl(sb, 0.24);
   const layer = document.createElement('div'); layer.className = 'cbl';
   layer.style.background = `radial-gradient(circle at 50% 50%, ${hsl(sb, 0.5)} 0%, ${hsl(sb, 0.44)} 22%, ${hsl(sb, 0.32)} 44%, ${rootCard} 62%)`;
+  layer.style.setProperty('--lt', hsl(Math.min(0.7, sb * 1.1), 0.62));
+  layer.style.setProperty('--dk', hsl(sb, 0.2));
+  layer.innerHTML = '<i class="a1"></i><i class="a2"></i>';
   const cbg = $('#cbg'); cbg.append(layer);
   requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('show')));
-  setTimeout(() => { while (cbg.firstChild && cbg.firstChild !== layer) cbg.firstChild.remove(); }, 1400);
-  $('#pcard').style.setProperty('--card', hsl(sc, 0.3));
+  setTimeout(() => { while (cbg.firstChild && cbg.firstChild !== layer) cbg.firstChild.remove(); }, 1600);
+  pcard.style.setProperty('--card', hsl(sc, 0.3));
   applyRoot();
 }
 
+// Le texte de la chanson précédente se dissout au lieu de disparaître d'un coup
 function resetCard() {
-  pc.pages = []; pc.pageOf = []; pc.page = -2; pc.dirty = false;
-  if (pc.el) { pc.el.remove(); pc.el = null; }
-  ptext.querySelectorAll('.pg').forEach(e => e.remove());
+  const old = pc.track;
+  if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 700); }
+  pc.track = null; pc.lines = []; pc.dirty = false; pc.cur = -2; pc.first = -1;
 }
 
 function cardMsg(a, b) {
   pc.msg = a ? [a, b] : null;
-  if (mode !== 'synced') { pc.page = -2; showPage(-3); }
+  const m = $('#pmsg');
+  if (!a) { m.classList.remove('show'); return; }
+  m.textContent = ''; m.append(a);
+  if (b) { const s = document.createElement('small'); s.textContent = b; m.append(s); }
+  m.classList.add('show');
 }
 
-// Découpe les paroles en « cartes » : on ajoute des lignes tant que le texte tient dans la carte
-function buildPages() {
-  pc.dirty = false; pc.pages = []; pc.pageOf = [];
+// Toutes les lignes sont posées dans un « ruban » qui glisse vers le haut au fil de la chanson
+function buildTrack() {
+  pc.dirty = false;
   if (mode !== 'synced' || !items.length || !ptext.clientHeight) return;
-  const m = document.createElement('div'); m.className = 'pg measure'; ptext.append(m);
-  const room = ptext.clientHeight;
-  let cur = null;
-  items.forEach((it, k) => {
-    if (it.dots) { cur = null; pc.pages.push({ items: [k], dots: true }); pc.pageOf[k] = pc.pages.length - 1; return; }
-    const text = it.words.map(w => w.text).join(' ');
-    if (cur) {
-      const prev = items[cur.items[cur.items.length - 1]];
-      const pl = document.createElement('div'); pl.className = 'pl'; pl.textContent = text; m.append(pl);
-      if (m.offsetHeight > room || cur.items.length >= 4 || it.t - prev.end > 3.5) cur = null;
-    }
-    if (!cur) {
-      cur = { items: [] }; pc.pages.push(cur);
-      m.innerHTML = ''; const pl = document.createElement('div'); pl.className = 'pl'; pl.textContent = text; m.append(pl);
-    }
-    cur.items.push(k); pc.pageOf[k] = pc.pages.length - 1;
+  if (pc.track) pc.track.remove();
+  const tr = document.createElement('div'); tr.className = 'ptrack';
+  pc.lines = items.map(it => {
+    const el = document.createElement('div'); el.className = 'pl wait';
+    if (it.dots) el.innerHTML = '<div class="pdots"><i></i><i></i><i></i></div>';
+    else it.words.forEach((w, j) => {
+      if (j) el.append(' ');
+      const s = document.createElement('span'); s.className = 'cw hid'; s.textContent = w.text;
+      w.cel = s; w.cs = 0; w.cg = 0; el.append(s);
+    });
+    tr.append(el); return el;
   });
-  m.remove();
-  pc.page = -2;
+  // Une « strophe » commence après une pause : l'ancienne se dissout et le texte repart du haut de la carte
+  let start = 0;
+  pc.sec = items.map((it, k) => {
+    if (it.dots) start = k;
+    else if (k > 0 && (items[k - 1].dots || it.t - items[k - 1].end > 3.5)) start = k;
+    return start;
+  });
+  ptext.append(tr); pc.track = tr;
+  measureTrack();
+  pc.cur = -2; pc.first = -1; pc.full = true; pc.snap = true;
+}
+function measureTrack() {
+  pc.measure = false;
+  if (!pc.track) return;
+  pc.top = pc.lines.map(l => l.offsetTop);
+  pc.h = pc.lines.map(l => l.offsetHeight);
+  pc.box = ptext.clientHeight - (pc.top[0] || 0);
 }
 
-function showPage(pi) {
-  pc.page = pi;
-  if (pc.el) { const old = pc.el; old.classList.add('out'); setTimeout(() => old.remove(), 450); }
-  const el = document.createElement('div'); el.className = 'pg';
-  if (pi === -3) {                       // message (recherche, pas de paroles…)
-    if (!pc.msg) { pc.el = null; return; }
-    el.classList.add('pmsg'); el.append(pc.msg[0]);
-    if (pc.msg[1]) { const s = document.createElement('small'); s.textContent = pc.msg[1]; el.append(s); }
-  } else if (pi < 0 || pc.pages[pi].dots) {
-    el.innerHTML = '<div class="pdots"><i></i><i></i><i></i></div>';
-  } else {
-    for (const k of pc.pages[pi].items) {
-      const pl = document.createElement('div'); pl.className = 'pl';
-      items[k].words.forEach((w, j) => {
-        if (j) pl.append(' ');
-        const s = document.createElement('span'); s.className = 'cw'; s.textContent = w.text;
-        w.cel = s; pl.append(s);
-      });
-      el.append(pl);
-    }
-  }
-  ptext.append(el); pc.el = el;
-  const wrap = $('#pwrap'); wrap.classList.remove('bump'); void wrap.offsetWidth; wrap.classList.add('bump');
+// Ressort amorti (comme les animations natives d'iOS) : glisse, ralentit, se pose sans à-coup
+function spring(o, kx, kv, target, dt, k, z) {
+  const c = 2 * Math.sqrt(k) * z, n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
+  for (let i = 0; i < n; i++) { o[kv] += (-(o[kx] - target) * k - o[kv] * c) * h; o[kx] += o[kv] * h; }
 }
+function kick(v) { if (!RM.matches && view === 'card') pc.vs += v; }
 
-function cardFrame(t) {
-  if (mode !== 'synced' || !items.length) return;
-  if (pc.dirty) buildPages();
-  if (!pc.pages.length) return;
-  const i = findIndex(t);
-  const pi = i < 0 ? -1 : pc.pageOf[i];
-  if (pi !== pc.page) showPage(pi);
-  const pg = pc.pages[pi];
-  if (!pg || pg.dots) {
-    const it = pg ? items[pg.items[0]] : { t: 0, end: items[0].t };
-    const p = clamp((t - it.t) / Math.max(0.5, it.end - it.t));
-    pc.el?.querySelectorAll('.pdots i').forEach((d, j) => d.style.opacity = 0.3 + 0.7 * clamp(p * 3 - j));
+// Un mot apparaît comme de l'encre : il se dévoile de gauche à droite en sortant du flou,
+// puis s'illumine doucement s'il est tenu longtemps
+function wordState(w, t) {
+  const el = w.cel, dur = clamp(w.end - w.t, 0.32, 0.9);
+  const p = clamp((t - w.t + 0.04) / dur);
+  if (p <= 0) { if (w.cs !== 0) { el.className = 'cw hid'; w.cs = 0; } return; }
+  if (p < 1) {
+    if (w.cs !== 1) { el.className = 'cw rv'; w.cs = 1; }
+    const e = 1 - Math.pow(1 - p, 3);
+    el.style.setProperty('--p', p.toFixed(3)); el.style.setProperty('--e', e.toFixed(3));
     return;
   }
-  for (const k of pg.items) {
-    for (const w of items[k].words) {
-      const on = k < i || (k === i && t >= w.t - 0.03);
-      if (w.cel && w.cel.classList.contains('on') !== on) w.cel.classList.toggle('on', on);
-    }
+  const done = w.t + dur, rise = clamp((t - done) / 0.3);
+  const fall = Math.exp(-Math.max(0, t - Math.max(w.end, done + 0.3)) / 0.5);
+  const g = Math.min(rise, fall) * clamp((w.end - w.t) / 1.2, 0.3, 1);
+  if (g > 0.015) {
+    if (w.cs !== 3) { el.className = 'cw gl'; w.cs = 3; }
+    if (Math.abs(g - w.cg) > 0.01) { w.cg = g; el.style.setProperty('--g', g.toFixed(3)); }
+  } else if (w.cs !== 2) { el.className = 'cw'; w.cs = 2; w.cg = 0; }
+}
+
+// La carte flotte lentement (mouvements lents et de faible amplitude, jamais répétitifs)
+function animateCard(dt) {
+  const calm = RM.matches || document.body.classList.contains('still');
+  pc.clock += dt;
+  const T = pc.clock, a = calm ? 0 : 1;
+  const rx = a * (2.6 * Math.sin(T * 0.47) + 1.1 * Math.sin(T * 0.83 + 1.3));
+  const ry = a * (3.4 * Math.sin(T * 0.37 + 0.6) + 1.2 * Math.sin(T * 0.71 + 2.1));
+  const rz = a * 0.5 * Math.sin(T * 0.29 + 0.4);
+  spring(pc, 'sc', 'vs', 1, dt, 150, 0.55);
+  const tf = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+  if (tf !== pc.tf) {
+    pc.tf = tf; pcard.style.transform = tf;
+    pcard.style.setProperty('--sx', (38 - ry * 7).toFixed(1) + '%');
+    pcard.style.setProperty('--sy', (14 + rx * 7).toFixed(1) + '%');
   }
+  const sf = `scale(${pc.sc.toFixed(4)})`;
+  if (sf !== pc.sf) { pc.sf = sf; pwrap.style.transform = sf; }
+}
+
+// Dernière ligne commencée (les points d'une pause restent affichés jusqu'à la ligne suivante)
+function rawIndex(t) {
+  let lo = 0, hi = items.length - 1, ans = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (items[m].t <= t) { ans = m; lo = m + 1; } else hi = m - 1; }
+  return ans;
+}
+
+function cardFrame(t, dt) {
+  animateCard(dt);
+  if (mode !== 'synced' || !items.length) return;
+  if (pc.dirty || !pc.track) buildTrack();
+  if (!pc.track) return;
+  if (pc.measure) measureTrack();
+  const c = rawIndex(t), la = rawIndex(t + 0.35);
+  if (c !== pc.cur) {
+    if (pc.cur >= -1 && (c < pc.cur || c > pc.cur + 1)) pc.full = true;   // saut dans le morceau
+    if (c >= 0 && !items[c].dots) kick(0.07);                              // petite respiration à chaque ligne
+    pc.cur = c;
+  }
+  // Première ligne visible : on garde la strophe en cours, et on fait rouler les plus anciennes si la carte déborde
+  const L = Math.max(c, la);
+  let f = 0;
+  if (L >= 0) {
+    f = pc.sec[L];
+    while (f < L && pc.top[L] + pc.h[L] - pc.top[f] > pc.box) f++;
+  }
+  if (f !== pc.first) {
+    let n = 0;
+    pc.lines.forEach((el, k) => {
+      const gone = k < f;
+      if (gone !== el.classList.contains('gone')) {
+        el.style.setProperty('--k', gone && !pc.full ? n++ : 0);
+        el.classList.toggle('gone', gone);
+      }
+    });
+    pc.first = f;
+  }
+  // Le ruban glisse sur un ressort jusqu'à sa nouvelle place
+  const target = -(pc.top[f] - pc.top[0]);
+  if (pc.snap) { pc.y = target; pc.vy = 0; pc.snap = false; }
+  else spring(pc, 'y', 'vy', target, dt, 120, 1);
+  pc.track.style.transform = `translate3d(0,${pc.y.toFixed(2)}px,0)`;
+  // Mots : on ne met à jour que les lignes autour de la position (tout, après un saut)
+  const from = pc.full ? 0 : Math.max(0, f - 1);
+  const to = pc.full ? items.length - 1 : Math.min(items.length - 1, L + 2);
+  for (let k = from; k <= to; k++) {
+    const it = items[k], el = pc.lines[k];
+    const wait = k > Math.max(c, la);
+    if (el.classList.contains('wait') !== wait) el.classList.toggle('wait', wait);
+    if (it.dots) {
+      const on = k === c;
+      if (el.classList.contains('on') !== on) el.classList.toggle('on', on);
+      if (on) {
+        const p = clamp((t - it.t) / (it.end - it.t));
+        el.querySelectorAll('i').forEach((d, j) => d.style.opacity = (0.25 + 0.75 * clamp(p * 3 - j)).toFixed(3));
+      }
+    } else for (const w of it.words) wordState(w, t);
+  }
+  pc.full = false;
 }
 
 // En mode pochette, les boutons s'effacent après 3 s : touche l'écran pour les revoir
@@ -729,8 +857,9 @@ function findIndex(t) {
   return ans;
 }
 
+let lastFrame = performance.now();
 function frame() {
-  const t = pos();
+  const t = pos(), nowF = performance.now(), dt = Math.min(0.05, (nowF - lastFrame) / 1000); lastFrame = nowF;
   if (st.duration) {
     const real = t - offset;
     $('#fill').style.width = clamp(real * 1000 / st.duration) * 100 + '%';
@@ -752,7 +881,7 @@ function frame() {
       it.el.querySelectorAll('.dot').forEach((d, j) => d.style.opacity = 0.3 + 0.7 * clamp(p * 3 - j));
     }
   }
-  if (view === 'card') cardFrame(t);
+  if (view === 'card') cardFrame(t, dt);
   requestAnimationFrame(frame);
 }
 
@@ -784,15 +913,17 @@ async function seek(t) {
 
 // Après une rotation, iOS met un moment à donner la bonne taille d'écran : on recalcule plusieurs fois
 function relayout() {
-  document.documentElement.style.setProperty('--app-h', innerHeight + 'px');
   if (items.length) { measure(); place(true); }
-  pc.dirty = true;
+  pc.measure = true;
 }
 function relayoutSoon() { relayout(); [80, 250, 600, 1200].forEach(t => setTimeout(relayout, t)); }
 addEventListener('resize', relayoutSoon);
 addEventListener('orientationchange', relayoutSoon);
 window.visualViewport?.addEventListener('resize', relayoutSoon);
-if ('ResizeObserver' in window) new ResizeObserver(() => { if (items.length) { measure(); place(true); } }).observe(vp);
+if ('ResizeObserver' in window) {
+  new ResizeObserver(() => { if (items.length) { measure(); place(true); } }).observe(vp);
+  new ResizeObserver(() => { pc.measure = true; }).observe(ptext);
+}
 relayout();
 
 /* ================= Écran allumé ================= */
@@ -820,6 +951,12 @@ $('#gear').onclick = () => {
   $('#off').value = offset; $('#offv').textContent = (offset > 0 ? '+' : '') + offset.toFixed(2) + ' s';
   $('#anim').checked = LS.getItem('anim') !== '0'; $('#plogo').checked = LS.getItem('plogo') !== '0'; $('#wake').checked = LS.getItem('wake') !== '0';
   $('#sheet').classList.add('open');
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;height:100lvh;width:1px;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+  document.body.append(probe);
+  const cs = getComputedStyle(probe);
+  $('#vpinfo').textContent = `Écran ${screen.width}×${screen.height} · fenêtre ${innerWidth}×${innerHeight} · page ${document.documentElement.clientHeight} · lvh ${Math.round(probe.getBoundingClientRect().height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom))} · marges ${parseFloat(cs.paddingTop)}/${parseFloat(cs.paddingBottom)} · ${document.documentElement.classList.contains('standalone') ? 'app' : 'Safari'}`;
+  probe.remove();
 };
 $('#modebtn').onclick = () => setView(view === 'card' ? 'lyrics' : 'card');
 $('#plogo').onchange = e => { LS.setItem('plogo', e.target.checked ? '1' : '0'); document.body.classList.toggle('nologo', !e.target.checked); };
