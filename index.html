@@ -203,6 +203,14 @@ input[type=range]{flex:1;accent-color:#fff}
 #ctrls button{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;
   transition:transform .5s cubic-bezier(.3,1.6,.5,1),background-color .35s ease}
 #ctrls button:active{transform:scale(1.16);background:rgba(255,255,255,.18);transition-duration:.18s}
+/* Le bouton est du verre « interactif » : sous le doigt il gonfle et s'illumine là où on touche */
+#ctrls{transition:transform .55s cubic-bezier(.3,1.55,.5,1),opacity .22s ease}
+#ctrls.press{transform:scale(1.12);transition-duration:.28s}
+#ctrls::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s ease;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.42),rgba(255,255,255,0) 68%)}
+#ctrls.press::after{opacity:1;transition-duration:.1s}
+#ctrls.hide{opacity:0;pointer-events:none;transition-duration:.12s}
+#ctrls #modebtn:active{transform:none;background:none}
 #ctrls svg{width:19px;height:19px}
 .gsep{width:.5px;height:20px;background:rgba(255,255,255,.28);flex:none}
 
@@ -317,13 +325,12 @@ body.fastbg #pcard{transition-duration:.45s}
 }
 
 /* ================= Système d'écrans ================= */
-#menu{position:fixed;z-index:8;left:0;top:0;width:248px;border-radius:26px;padding:6px;
-  background:rgba(30,30,34,.5);opacity:0;pointer-events:none;transform:scale(.3);filter:blur(8px);
-  transition:transform .55s cubic-bezier(.3,1.25,.45,1),opacity .22s ease,filter .35s ease}
-#menu.open{opacity:1;pointer-events:auto;transform:none;filter:none}
+#menu{position:fixed;z-index:8;left:0;top:0;width:292px;border-radius:28px;visibility:hidden;pointer-events:none}
+#menu.open,#menu.closing{visibility:visible}
+#menu.open{pointer-events:auto}
 .mi{display:flex;align-items:center;gap:8px;width:100%;height:46px;border-radius:18px;font-size:16.5px;font-weight:500;
   letter-spacing:-.01em;text-align:left;transition:background-color .25s ease}
-.mi:active{background:rgba(255,255,255,.16);transition-duration:.05s}
+.mi:focus-visible,.mt:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:-2px}
 .mi span{flex:1}
 .mi svg{width:21px;height:21px;flex:none}
 .mchk{width:18px;height:18px;flex:none;position:relative}
@@ -337,7 +344,8 @@ body.fastbg #pcard{transition-duration:.45s}
 
 /* Pochette qu'on fait tourner du doigt ; au dos, du verre mouillé */
 #pwrap{position:relative;touch-action:none;cursor:grab}
-#pwrap.grab{cursor:grabbing}
+#pwrap.held{cursor:grabbing}
+#pwrap::before{content:'';position:absolute;inset:-18px}
 #pshade{position:absolute;inset:0;border-radius:inherit;background:#000;opacity:0;pointer-events:none}
 #pback{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:min(6.5vw,34px);visibility:hidden;will-change:transform;
   box-shadow:0 30px 70px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.18)}
@@ -456,7 +464,7 @@ body.sheeted #dim{opacity:.42;pointer-events:auto}
   #page{left:50%;right:auto;width:min(640px,92vw);margin-left:calc(min(640px,92vw) / -2);top:6vh;bottom:5vh;border-radius:36px}
 }
 .pghead{position:absolute;top:0;left:0;right:0;height:58px;z-index:5;display:flex;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
-.grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.38);margin-top:7px}
+.pghead .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.38);margin-top:7px}
 .pgx{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
   background:rgba(120,120,128,.32);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
 .pgx:active{transform:scale(.88)}
@@ -517,18 +525,22 @@ a.pbtn{color:#fff;text-decoration:none}
 .song small{display:block;font-size:14.5px;color:rgba(255,255,255,.62);margin-top:3px;line-height:1.35}
 
 /* ---------- Menu : les écrans en tuiles, puis les pages ---------- */
-#menu{width:292px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-#menu::-webkit-scrollbar{display:none}
+
 .mtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:2px 2px 4px}
 .mt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:68px;border-radius:19px;font-size:11.5px;font-weight:600;letter-spacing:-.005em;
   background:rgba(255,255,255,.08);transition:background-color .3s ease,color .3s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
 .mt svg{width:24px;height:24px;transition:filter .3s ease}
 .mt.on{background:rgba(255,255,255,.94);color:#000}
 .mt.on svg{filter:invert(1)}
-.mt:active{transform:scale(.9);transition-duration:.12s}
+.mt.hot{transform:scale(.94)}
 .mi{padding:0 14px 0 16px}
 .msw{position:relative;flex:none;width:42px;height:26px;border-radius:13px;background:rgba(120,120,128,.42);transition:background-color .3s ease}
-.msw::after{content:'';position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.msw::after{content:'';position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);
+  transition:transform .5s cubic-bezier(.3,1.45,.5,1),background-color .3s ease,box-shadow .3s ease}
+/* comme sur iOS : pendant qu'on l'actionne, le bouton de l'interrupteur devient une goutte de verre */
+.msw.lens::after{transform:scale(1.32,1.16);background:rgba(255,255,255,.3);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.85),inset 0 1.5px 1px rgba(255,255,255,.55),0 4px 12px rgba(0,0,0,.25)}
+.mi.on .msw.lens::after{transform:translateX(16px) scale(1.32,1.16)}
 .mi.on .msw{background:#34c759}
 .mi.on .msw::after{transform:translateX(16px)}
 
@@ -701,6 +713,23 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 .mi.nohit:active{background:none}
 .minfo{padding:8px 16px 6px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.38);font-variant-numeric:tabular-nums}
 
+
+/* ---------- Menu Liquid Glass : il naît du bouton, et un reflet de verre suit le doigt ---------- */
+#menu .mglass{position:absolute;inset:0;z-index:0;border-radius:28px;background:rgba(30,30,34,.5);
+  -webkit-backdrop-filter:blur(26px) saturate(1.7) brightness(1.05);backdrop-filter:blur(26px) saturate(1.7) brightness(1.05);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.5),inset 0 -.5px 0 rgba(255,255,255,.14),inset 0 0 16px rgba(255,255,255,.06),0 20px 54px rgba(0,0,0,.3),0 2px 10px rgba(0,0,0,.14)}
+#menu .mscroll{position:relative;z-index:1;max-height:inherit;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:6px;
+  border-radius:28px;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#menu .mscroll::-webkit-scrollbar{display:none}
+#menu.scrolls .mscroll{touch-action:pan-y;
+  -webkit-mask:linear-gradient(to bottom,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent 100%);
+  mask:linear-gradient(to bottom,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent 100%)}
+#menu .mpane{position:relative;z-index:1}
+#menu .mhl{position:absolute;left:0;top:0;z-index:0;width:0;height:0;border-radius:18px;opacity:0;pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity;
+  background:radial-gradient(160px 90px at var(--gx,50%) 40%,rgba(255,255,255,.2),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.11));
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.5),inset 0 -.5px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.12)}
+#menu .mi,#menu .mt{-webkit-touch-callout:none}
+@media (prefers-reduced-transparency:reduce){ #menu .mglass{background:rgba(44,44,50,.97);-webkit-backdrop-filter:none;backdrop-filter:none} }
 /* ---------- Glisser pour changer de mode : les points ---------- */
 #vdots{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:6;display:flex;gap:9px;padding:9px 13px;border-radius:999px;
   transform:translate(-50%,8px) scale(.9);opacity:0;pointer-events:none;transition:opacity .45s ease,transform .55s cubic-bezier(.32,.72,0,1)}
@@ -865,7 +894,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '11'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '12'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -1982,9 +2011,9 @@ menuEl.innerHTML = `<div class="mpane" id="mmain">
 <div class="msep"></div>
 ${Object.keys(PAGE_NAMES).map(k => `<button class="mi" data-p="${k}" role="menuitem"><span>${PAGE_NAMES[k]}</span>${ICONS[k]}</button>`).join('')}
 <div class="msep"></div>
-<button class="mi" id="mcolor" role="menuitem"><span>Couleur du fond</span><i class="mdot" id="mcdot"></i></button>
+<button class="mi" id="mcolor" role="menuitem"><span>Couleur du fond…</span><i class="mdot" id="mcdot"></i></button>
 <button class="mi" id="transbtn" role="menuitemcheckbox"><span>Traduire les paroles</span><i class="msw"></i></button>
-<button class="mi" id="sharebtn" role="menuitem"><span>Partager en image</span>${SHARE_ICON}</button>
+<button class="mi" id="sharebtn" role="menuitem"><span>Partager en image…</span>${SHARE_ICON}</button>
 <div class="msep"></div>
 <button class="mi" id="msetbtn" role="menuitem"><span>Réglages</span>${CHEV}</button>
 </div>
@@ -1998,13 +2027,18 @@ ${Object.keys(PAGE_NAMES).map(k => `<button class="mi" data-p="${k}" role="menui
 <button class="mi" data-sw="wake"><span>Écran toujours allumé</span><i class="msw"></i></button>
 <button class="mi" data-sw="wx"><span>Météo en Veille</span><i class="msw"></i></button>
 <div class="msep"></div>
-<button class="mi" id="mnews"><span>Nouveautés</span>${CHEV}</button>
+<button class="mi" id="mnews"><span>Nouveautés</span></button>
 <button class="mi" id="mrelyr"><span>Recharger les paroles</span></button>
 <button class="mi" id="mjclear"><span>Effacer le journal</span></button>
 <button class="mi warn" id="mlogout"><span>Se déconnecter</span></button>
 <div class="minfo" id="minfo"></div>
 </div>`;
 const mmain = $('#mmain'), mset = $('#mset');
+menuEl.classList.remove('glass');
+const mglass = document.createElement('div'); mglass.className = 'mglass glass';
+const mscroll = document.createElement('div'); mscroll.className = 'mscroll';
+const mhl = document.createElement('i'); mhl.className = 'mhl';
+mscroll.append(mhl, ...[...menuEl.children]); menuEl.append(mglass, mscroll);
 menuEl.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
   const v = b.dataset.v; tick();
   menuEl.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b));
@@ -2013,20 +2047,34 @@ menuEl.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
 });
 menuEl.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { closeMenu(); openPage(b.dataset.p); });
 $('#sharebtn').onclick = () => { closeMenu(); openShare(); };
-$('#transbtn').onclick = () => { tick(); setTrans(!transOn()); $('#transbtn').classList.toggle('on', transOn()); };
+$('#transbtn').onclick = () => { tick(); lens($('#transbtn')); setTrans(!transOn()); $('#transbtn').classList.toggle('on', transOn()); };
+function lens(row) { const k = row.querySelector('.msw'); if (!k || RM.matches) return; k.classList.add('lens'); clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove('lens'), 300); }
 $('#mcolor').onclick = () => { closeMenu(); setTimeout(openTray, 120); };
 // Passer d'un panneau à l'autre dans la bulle, en douceur
 function menuPane(sub) {
   const from = sub ? mmain : mset, to = sub ? mset : mmain;
-  if (!to.hidden) return;
-  const h0 = menuEl.offsetHeight;
-  from.hidden = true; to.hidden = false; menuEl.scrollTop = 0;
+  if (!to.hidden || M.pane) return;
+  hlTarget(null, true);
   if (sub) syncSettings();
+  const h0 = menuEl.offsetHeight, ft = from.offsetTop;
+  Object.assign(from.style, { position: 'absolute', left: '6px', right: '6px', top: ft + 'px' });
+  to.hidden = false; mscroll.scrollTop = 0;
   const h1 = menuEl.offsetHeight;
   tick();
-  if (RM.matches) return;
-  menuEl.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
-  to.animate([{ opacity: 0, transform: `translateX(${sub ? 34 : -34}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+  const done = () => {
+    from.hidden = true; ['position', 'left', 'right', 'top'].forEach(k => from.style[k] = '');
+    M.pane = null; measureScroll();
+  };
+  if (RM.matches) { done(); return; }
+  const sp = springCurve(.42, .1), d = h1 - h0, dx = 70;
+  M.pane = [
+    mglass.animate([{ bottom: d + 'px' }, { bottom: '0px' }], sp),
+    mscroll.animate([{ clipPath: `inset(0 0 ${Math.max(0, d)}px 0 round 28px)` }, { clipPath: 'inset(0 0 0 0 round 28px)' }], sp),
+    from.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: `translateX(${sub ? -dx : dx}px)`, filter: 'blur(3px)' }],
+      { duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }),
+    to.animate([{ opacity: 0, transform: `translateX(${sub ? dx : -dx}px)` }, { opacity: 1, transform: 'none' }], { ...springCurve(.44, .08), delay: 70, fill: 'backwards' }),
+  ];
+  M.pane[1].onfinish = () => { M.pane?.forEach(x => x.cancel()); done(); };
 }
 $('#msetbtn').onclick = () => menuPane(true);
 $('#mback').onclick = () => menuPane(false);
@@ -2046,7 +2094,7 @@ $('#offm').onclick = () => setOff(offset - 0.1);
 $('#offp').onclick = () => setOff(offset + 0.1);
 $('#mpstyle').querySelectorAll('button').forEach(b => b.onclick = () => { setPStyle(b.dataset.v); tick(); syncSettings(); });
 mset.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {        // on réutilise les vrais interrupteurs (et leur logique)
-  const box = $('#' + b.dataset.sw); box.checked = !b.classList.contains('on'); box.dispatchEvent(new Event('change'));
+  const box = $('#' + b.dataset.sw); box.checked = !b.classList.contains('on'); box.dispatchEvent(new Event('change')); lens(b);
   b.classList.toggle('on', box.checked); tick();
 });
 $('#mnews').onclick = () => { closeMenu(); setTimeout(openNews, 250); };
@@ -2060,25 +2108,169 @@ $('#mjclear').onclick = () => twoStep($('#mjclear'), 'Effacer le journal', 'Touc
   jr = { d: {}, t: {}, known: [], since: dayKey() }; LS.removeItem('journal'); tick(); closeMenu(); toast('Journal effacé');
 });
 $('#mlogout').onclick = () => DEMO ? (location.href = REDIRECT) : twoStep($('#mlogout'), 'Se déconnecter', 'Toucher encore pour te déconnecter', logout);
+/* Ressorts « à la Apple » : une durée perçue et un rebond (comme Spring(duration:bounce:) de SwiftUI),
+   traduits en courbe CSS linear() pour que le navigateur les joue tout seul, sans à-coup */
+const LIN = (() => { try { return CSS.supports('animation-timing-function', 'linear(0, 1)'); } catch (e) { return false; } })();
+function springCurve(duration = .5, bounce = 0) {
+  const key = duration + '|' + bounce; if (springCurve[key]) return springCurve[key];
+  const w0 = 2 * Math.PI / duration, z = bounce >= 0 ? 1 - bounce : 1 / (1 + bounce);
+  const x = t => {
+    if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + z * w0 / wd * Math.sin(wd * t)); }
+    return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+  };
+  let T = duration;
+  for (let t = 3 * duration; t > 0; t -= .004) if (Math.abs(1 - x(t)) > .0015) { T = t + .004; break; }
+  const n = Math.min(90, Math.max(24, Math.round(T * 80))), pts = [];
+  for (let i = 0; i <= n; i++) pts.push(i === n ? 1 : +x(T * i / n).toFixed(4));
+  return springCurve[key] = LIN ? { easing: `linear(${pts.join(',')})`, duration: Math.round(T * 1000) }
+    : { easing: bounce > .05 ? 'cubic-bezier(.34,1.32,.64,1)' : 'cubic-bezier(.32,.72,0,1)', duration: Math.round(duration * 1150) };
+}
+const M = { a: [], pane: null };
+const ctrlsEl = $('#ctrls');
+const stopMenuAnims = () => { M.a.forEach(x => x.cancel()); M.a = []; };
 function openMenu() {
-  const c = $('#ctrls').getBoundingClientRect(), m = $('#modebtn').getBoundingClientRect(), W = 292;
-  const left = Math.max(10, Math.min(innerWidth - W - 10, c.right - W));
-  menuEl.style.maxHeight = ''; mmain.hidden = false; mset.hidden = true;
-  const H = menuEl.scrollHeight || 400;
-  const below = c.bottom + H + 20 < innerHeight || c.top < innerHeight / 2;
-  menuEl.style.left = left + 'px';
-  menuEl.style.top = below ? (c.bottom + 10) + 'px' : 'auto';
-  menuEl.style.bottom = below ? 'auto' : (innerHeight - c.top + 10) + 'px';
-  menuEl.style.maxHeight = (below ? innerHeight - c.bottom - 20 : c.top - 20) + 'px';
-  menuEl.style.transformOrigin = `${Math.round(m.left + m.width / 2 - left)}px ${below ? '-14px' : 'calc(100% + 14px)'}`;
+  if (menuEl.classList.contains('open')) return;
+  const b = ctrlsEl.getBoundingClientRect(), W = Math.min(292, innerWidth - 16);
+  const onRight = b.left + b.width / 2 > innerWidth / 2;            // le menu recouvre le bouton et s'ouvre vers le centre de l'écran
+  const left = Math.round(clamp(onRight ? b.right - W : b.left, 8, innerWidth - W - 8));
+  let cur = null;                                              // on peut le rouvrir pendant qu'il se referme : il repart d'où il en est
+  if (menuEl.classList.contains('closing')) { const c = getComputedStyle(mglass); cur = { top: c.top, right: c.right, bottom: c.bottom, left: c.left, borderRadius: c.borderTopLeftRadius }; }
+  stopMenuAnims(); M.pane?.forEach(x => x.cancel()); M.pane = null;
+  ['position', 'left', 'right', 'top'].forEach(k => mmain.style[k] = mset.style[k] = '');
   mmain.hidden = false; mset.hidden = true;
-  menuEl.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  menuEl.style.cssText = `left:${left}px;top:0px;width:${W}px;max-height:none`;
+  const natural = menuEl.offsetHeight, below = innerHeight - b.top - 14, above = b.bottom - 14;
+  const down = natural <= below || below >= above;                  // vers le bas s'il y a la place, sinon vers le haut (comme iOS)
+  menuEl.style.cssText = down
+    ? `left:${left}px;top:${Math.round(b.top)}px;width:${W}px;max-height:calc(${Math.round(below)}px - env(safe-area-inset-bottom))`
+    : `left:${left}px;top:auto;bottom:${Math.round(innerHeight - b.bottom)}px;width:${W}px;max-height:calc(${Math.round(above)}px - env(safe-area-inset-top))`;
+  menuEl.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === view));
   $('#transbtn').classList.toggle('on', transOn());
   $('#mcdot').style.background = chosenColor() || BG.auto;
-  menuEl.scrollTop = 0;
-  menuEl.classList.add('open'); tick(); pokeUI();
+  hlTarget(null, true);
+  menuEl.classList.remove('closing'); menuEl.classList.add('open');
+  mscroll.scrollTop = 0; measureScroll();
+  const r = menuEl.getBoundingClientRect();
+  ctrlsEl.classList.add('hide');
+  tick(); pokeUI();
+  if (RM.matches) { M.a = [menuEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' })]; return; }
+  const from = cur || { top: (b.top - r.top) + 'px', left: (b.left - r.left) + 'px', right: (r.right - b.right) + 'px', bottom: (r.bottom - b.bottom) + 'px', borderRadius: (b.height / 2) + 'px' };
+  const sp = springCurve(.5, .2);
+  mscroll.style.transformOrigin = `${Math.round(b.left + b.width / 2 - r.left)}px ${Math.round(b.top + b.height / 2 - r.top)}px`;
+  M.a = [
+    mglass.animate([from, { top: '0px', left: '0px', right: '0px', bottom: '0px', borderRadius: '28px' }], sp),
+    mscroll.animate([{ transform: 'scale(.82)', filter: 'blur(10px)' }, { transform: 'none', filter: 'blur(0px)' }], springCurve(.5, .16)),
+    mscroll.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 230, delay: 50, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' }),
+  ];
 }
-function closeMenu() { menuEl.classList.remove('open'); pokeUI(); }
+function closeMenu() {
+  if (!menuEl.classList.contains('open')) return;
+  menuEl.classList.remove('open'); menuEl.classList.add('closing');
+  hlTarget(null, true); SC.id = null;
+  const b = ctrlsEl.getBoundingClientRect(), r = menuEl.getBoundingClientRect();
+  const c = getComputedStyle(mglass), cs = getComputedStyle(mscroll);
+  const cur = { top: c.top, right: c.right, bottom: c.bottom, left: c.left, borderRadius: c.borderTopLeftRadius };
+  const curC = { opacity: cs.opacity, transform: cs.transform, filter: cs.filter };
+  stopMenuAnims(); M.pane?.forEach(x => x.cancel()); M.pane = null;
+  const done = () => {
+    if (menuEl.classList.contains('open')) return;
+    menuEl.classList.remove('closing'); stopMenuAnims(); ctrlsEl.classList.remove('hide');
+    ['position', 'left', 'right', 'top'].forEach(k => mmain.style[k] = mset.style[k] = '');
+  };
+  pokeUI();
+  if (RM.matches) { M.a = [menuEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' })]; M.a[0].onfinish = done; ctrlsEl.classList.remove('hide'); return; }
+  const sp = springCurve(.36, 0);
+  mscroll.style.transformOrigin = `${Math.round(b.left + b.width / 2 - r.left)}px ${Math.round(b.top + b.height / 2 - r.top)}px`;
+  M.a = [
+    mglass.animate([cur, { top: (b.top - r.top) + 'px', left: (b.left - r.left) + 'px', right: (r.right - b.right) + 'px', bottom: (r.bottom - b.bottom) + 'px', borderRadius: (b.height / 2) + 'px' }], { ...sp, fill: 'forwards' }),
+    mscroll.animate([curC, { opacity: 0, transform: 'scale(.86)', filter: 'blur(6px)' }], { duration: 170, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }),
+  ];
+  M.a[0].onfinish = done;
+  setTimeout(() => { if (!menuEl.classList.contains('open')) ctrlsEl.classList.remove('hide'); }, sp.duration * .5);
+}
+addEventListener('resize', () => { if (menuEl.classList.contains('open')) closeMenu(); });
+
+/* Le reflet de verre qui suit le doigt dans le menu (comme les menus d'iOS) : on pose le doigt, on glisse,
+   le cadre coule d'une option à l'autre avec un ressort ; on lâche sur une option pour la choisir */
+const HL = { x: 0, y: 0, w: 0, h: 0, r: 18, vx: 0, vy: 0, vw: 0, vh: 0, vr: 0, o: 0, vo: 0, s: .94, vs: 0, tx: 0, ty: 0, tw: 0, th: 0, tr: 18, to: 0, item: null, raf: 0, last: 0 };
+function hlTarget(item, instant) {
+  if (item === HL.item && !instant) return;
+  HL.item?.classList.remove('hot');
+  HL.item = item;
+  if (!item) { HL.to = 0; if (instant) { HL.o = 0; HL.vo = 0; mhl.style.opacity = 0; } else hlRun(); return; }
+  const pane = item.offsetParent;
+  HL.tx = item.offsetLeft + pane.offsetLeft; HL.ty = item.offsetTop + pane.offsetTop; HL.tw = item.offsetWidth; HL.th = item.offsetHeight;
+  HL.tr = parseFloat(getComputedStyle(item).borderTopLeftRadius) || 18;
+  item.classList.add('hot');
+  if (HL.o < .05 || instant) { Object.assign(HL, { x: HL.tx, y: HL.ty, w: HL.tw, h: HL.th, r: HL.tr, vx: 0, vy: 0, vw: 0, vh: 0, vr: 0, s: .94, vs: 0 }); }
+  HL.to = 1; hlRun();
+}
+function hlFrame(t) {
+  const dt = HL.last ? Math.min(.034, (t - HL.last) / 1000) : 1 / 60; HL.last = t;
+  const K = RM.matches ? 1400 : 430, Z = RM.matches ? 1 : .76;
+  spring(HL, 'x', 'vx', HL.tx, dt, K, Z); spring(HL, 'y', 'vy', HL.ty, dt, K, Z);
+  spring(HL, 'w', 'vw', HL.tw, dt, K, Z); spring(HL, 'h', 'vh', HL.th, dt, K, Z); spring(HL, 'r', 'vr', HL.tr, dt, K, Z);
+  spring(HL, 'o', 'vo', HL.to, dt, HL.to ? 520 : 260, 1);
+  spring(HL, 's', 'vs', HL.to ? 1 : .97, dt, 420, .58);
+  const st = RM.matches ? 0 : Math.min(.12, Math.abs(HL.vy) / 2600);          // la goutte s'étire dans le sens du mouvement
+  const sx = HL.s * (1 - st * .3), sy = HL.s * (1 + st);
+  mhl.style.width = Math.max(0, HL.w).toFixed(1) + 'px'; mhl.style.height = Math.max(0, HL.h).toFixed(1) + 'px';
+  mhl.style.borderRadius = Math.max(0, HL.r).toFixed(1) + 'px';
+  mhl.style.transform = `translate3d(${HL.x.toFixed(2)}px,${HL.y.toFixed(2)}px,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+  mhl.style.opacity = clamp(HL.o, 0, 1).toFixed(3);
+  const busy = Math.abs(HL.x - HL.tx) + Math.abs(HL.y - HL.ty) + Math.abs(HL.w - HL.tw) + Math.abs(HL.h - HL.th) > .05
+    || Math.abs(HL.vx) + Math.abs(HL.vy) + Math.abs(HL.vw) + Math.abs(HL.vh) > .5 || Math.abs(HL.o - HL.to) > .004 || Math.abs(HL.vs) > .002 || Math.abs(HL.s - (HL.to ? 1 : .97)) > .001;
+  HL.raf = busy ? requestAnimationFrame(hlFrame) : 0;
+  if (!busy) HL.last = 0;
+}
+function hlRun() { if (!HL.raf) { HL.last = 0; HL.raf = requestAnimationFrame(hlFrame); } }
+const SC = { id: null, item: null, scroll: false, st: 0, fire: false, rect: null };
+function itemAt(x, y) {
+  const el = document.elementFromPoint(x, y), it = el && el.closest('.mi, .mt');
+  return it && menuEl.contains(it) && !it.classList.contains('nohit') && !it.closest('[hidden]') && it.closest('.mpane')?.style.position !== 'absolute' ? it : null;
+}
+function hlGlint(e) { if (SC.rect) mhl.style.setProperty('--gx', (e.clientX - SC.rect.left - HL.x).toFixed(0) + 'px'); }
+mscroll.addEventListener('pointerdown', e => {
+  if (e.button > 0 || !menuEl.classList.contains('open') || M.pane || e.target.closest('.mstep, .mseg')) return;
+  SC.id = e.pointerId; SC.scroll = false; SC.st = mscroll.scrollTop; SC.rect = mscroll.getBoundingClientRect();
+  if (!menuEl.classList.contains('scrolls')) try { mscroll.setPointerCapture(e.pointerId); } catch (_) {}
+  SC.item = itemAt(e.clientX, e.clientY); hlTarget(SC.item); hlGlint(e);
+});
+mscroll.addEventListener('pointermove', e => {
+  if (SC.id !== e.pointerId || SC.scroll) return;
+  const it = itemAt(e.clientX, e.clientY);
+  if (it !== SC.item) { SC.item = it; if (it) tick(); hlTarget(it); }       // un petit « clic » à chaque option, comme sur iPhone
+  hlGlint(e);
+});
+mscroll.addEventListener('pointerup', e => {
+  if (SC.id !== e.pointerId) return;
+  SC.id = null;
+  const it = SC.scroll ? null : itemAt(e.clientX, e.clientY);
+  if (!it) { hlTarget(null); return; }
+  SC.fire = true; try { it.click(); } finally { SC.fire = false; }
+  if (menuEl.classList.contains('open')) setTimeout(() => { if (SC.id == null && menuEl.classList.contains('open')) hlTarget(null); }, it.matches('[data-sw], #transbtn') ? 280 : 140);
+});
+mscroll.addEventListener('pointercancel', e => { if (SC.id === e.pointerId) { SC.id = null; hlTarget(null); } });
+mscroll.addEventListener('scroll', () => { edgeFx(); if (SC.id != null && Math.abs(mscroll.scrollTop - SC.st) > 2) { SC.scroll = true; hlTarget(null); } }, { passive: true });
+// Le doigt choisit au moment où il se lève : on ignore donc le « clic » natif qui suit (le clavier, lui, marche toujours)
+menuEl.addEventListener('click', e => {
+  if (SC.fire || !e.isTrusted || e.detail === 0 || e.target.closest('.mstep, .mseg')) return;
+  e.stopPropagation(); e.preventDefault();
+}, true);
+menuEl.addEventListener('contextmenu', e => e.preventDefault());
+function measureScroll() { menuEl.classList.toggle('scrolls', mscroll.scrollHeight > mscroll.clientHeight + 1); edgeFx(); }
+function edgeFx() {                                               // le bord qui défile s'efface en douceur (comme sur iOS)
+  if (!menuEl.classList.contains('scrolls')) return;
+  const t = mscroll.scrollTop, b = mscroll.scrollHeight - mscroll.clientHeight - t;
+  mscroll.style.setProperty('--mt', Math.min(24, t).toFixed(0) + 'px'); mscroll.style.setProperty('--mb', Math.min(24, b).toFixed(0) + 'px');
+}
+// Le bouton : il gonfle et s'illumine sous le doigt
+ctrlsEl.addEventListener('pointerdown', e => {
+  const r = ctrlsEl.getBoundingClientRect();
+  ctrlsEl.style.setProperty('--gx', (e.clientX - r.left).toFixed(0) + 'px'); ctrlsEl.style.setProperty('--gy', (e.clientY - r.top).toFixed(0) + 'px');
+  ctrlsEl.classList.add('press');
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(k => ctrlsEl.addEventListener(k, () => ctrlsEl.classList.remove('press')));
 
 // Changement d'écran : le nouvel écran sort doucement du flou
 function viewEntered(v, dir = 0) {
@@ -2108,7 +2300,7 @@ const swipeBlocked = t => pageKind || menuEl.classList.contains('open') || $('#t
   || t.closest('button, a, input, select, textarea, #pwrap, #deck, footer, #ctrls, #menu, #tray, #page, .overlay, #sbzz, #specpad');
 addEventListener('pointerdown', e => {
   SWP.id = null;
-  if (e.button > 0 || swipeBlocked(e.target)) return;
+  if (e.button > 0 || flip.drag || swipeBlocked(e.target)) return;
   Object.assign(SWP, { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, dx: 0, lx: e.clientX, lt: performance.now(), v: 0 });
 });
 addEventListener('pointermove', e => {
@@ -2173,7 +2365,7 @@ pwrap.addEventListener('pointermove', e => {
     if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 7) return;
     clearTimeout(d.hold); holdRing(null);
     d.moved = true; d.x0 = e.clientX; d.y0 = e.clientY; d.a0 = flip.a; d.lx = e.clientX; d.lt = performance.now();
-    pwrap.classList.add('grab');
+    pwrap.classList.add('held');
   }
   const k = 190 / Math.max(160, pcard.offsetWidth);
   flip.a = d.a0 + (e.clientX - d.x0) * k;
@@ -2186,7 +2378,7 @@ pwrap.addEventListener('pointermove', e => {
 function flipRelease(e) {
   const d = flip.drag;
   if (!d || e.pointerId !== d.id) return;
-  flip.drag = null; pwrap.classList.remove('grab'); clearTimeout(d.hold); holdRing(null);
+  flip.drag = null; pwrap.classList.remove('held'); clearTimeout(d.hold); holdRing(null);
   if (d.wipe) return;
   if (!d.moved) {                                               // deux touches rapides : la carte se retourne
     const now = performance.now();
@@ -2471,10 +2663,7 @@ function wetLines(t) {
   WET.tdirty = false;
 }
 function wetFrame(t, dt) {
-  if (!flip.back) {                                     // côté pochette : on garde le dos prêt (sans le dessiner)
-    if (Math.abs(((flip.a % 360) + 540) % 360 - 180) > 25 && performance.now() - (WET.warm || 0) > 300) { WET.warm = performance.now(); wetWarm(); }
-    return;
-  }
+  if (!flip.back) return;
   if (!wetInit()) {
     const u = BG.url ? `url("${BG.url}")` : 'none';
     if (pback.style.getPropertyValue('--art') !== u) pback.style.setProperty('--art', u);
@@ -2966,10 +3155,12 @@ $('#shclose').onclick = () => closeSheet($('#share'));
 $('#share').addEventListener('click', e => { if (e.target === $('#share')) closeSheet($('#share')); });
 
 /* ================= Nouveautés (une fois, après la mise à jour) ================= */
-const NEWS_V = '10';
+const NEWS_V = '12';
 const ic = (svg, c) => `<i style="--c:${c}">${svg.replace(/#fff/g, 'currentColor')}</i>`;
 const NEWS = [
-  ['menu', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8l-4 4 4 4M15.5 8l4 4-4 4"/></svg>', '#ffd60a'), 'Glisse pour changer de mode', 'Fais glisser ton doigt vers la gauche ou la droite : Paroles, Pochette, Vinyle, Veille. Tout le reste est dans le bouton en haut.'],
+  ['menu', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="5"/><path d="M7.5 10h9M7.5 14h6"/></svg>', '#64d2ff'), 'Un menu en verre liquide', 'Il naît du bouton en haut. Pose le doigt sur une option et glisse : un reflet de verre te suit. Lâche pour choisir.'],
+  ['card', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="3"/><path d="M3 9.5c-1.2 1.6-1.2 3.4 0 5M21 9.5c1.2 1.6 1.2 3.4 0 5"/></svg>', '#ff9f0a'), 'La pochette tourne à nouveau', 'Fais-la pivoter du doigt, aussi loin que tu veux. Au dos, garde le doigt appuyé pour dessiner dans la buée.'],
+  ['swipe', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8l-4 4 4 4M15.5 8l4 4-4 4"/></svg>', '#ffd60a'), 'Glisse pour changer de mode', 'Fais glisser ton doigt vers la gauche ou la droite : Paroles, Pochette, Vinyle, Veille. Tout le reste est dans le bouton en haut.'],
   ['artist', ic(ICONS.artist, '#ff375f'), 'L’artiste et l’album', 'Touche le nom de l’artiste ou le titre en haut : photo, biographie, liste des titres, l’histoire du disque.'],
   ['journal', ic(ICONS.journal, '#32d74b'), 'Journal d’écoute', 'Trois anneaux à remplir chaque jour, les couleurs de ta journée, et ta semaine en image à partager.'],
   ['carnet', ic(ICONS.carnet, '#ff9f0a'), 'Carnet', 'Appuie longuement sur une ligne de paroles pour la garder, puis partage-la en citation.'],
@@ -2994,6 +3185,7 @@ $('#nrows').querySelectorAll('.nrow').forEach(r => r.onclick = () => {
   else if (PAGES[k]) closeNews(() => openPage(k));
   else if (k === 'trans') closeNews(() => { if (!transOn()) setTrans(true); else toast('La traduction est déjà activée'); });
   else if (k === 'share') closeNews(openShare);
+  else if (k === 'swipe') closeNews(() => showDots(2600));
   else closeNews(openMenu);
 });
 $('#newsbtn').onclick = () => { closeSheet($('#sheet')); setTimeout(openNews, 320); };
