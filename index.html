@@ -662,6 +662,51 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 .mycol{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:15px;color:rgba(255,255,255,.7)}
 .mycol i{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3),0 0 18px var(--c)}
 .mycol b{color:#fff;font-weight:650}
+
+/* ---------- Pochette : gestes ---------- */
+#cardview,#cardview *{-webkit-touch-callout:none}
+#cardview img{pointer-events:none;-webkit-user-drag:none}
+#holdring{position:fixed;z-index:7;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;opacity:0;
+  background:conic-gradient(rgba(255,255,255,.9) calc(var(--p,0) * 1%),rgba(255,255,255,.18) 0);
+  -webkit-mask:radial-gradient(circle,transparent 27px,#000 28px);mask:radial-gradient(circle,transparent 27px,#000 28px);transform:scale(.6)}
+#holdring.on{animation:ring .52s linear forwards}
+#holdring.done{opacity:0;transform:scale(1.5);transition:opacity .35s ease,transform .35s ease}
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+@keyframes ring{0%{opacity:0;--p:0;transform:scale(.6)}25%{opacity:1;transform:scale(1)}100%{opacity:1;--p:100;transform:scale(1)}}
+
+/* ---------- Un seul bouton en haut ---------- */
+#ctrls #palbtn,#ctrls #gear,#ctrls .gsep{display:none}
+#menu .mi.on{font-weight:500}
+#ctrls{padding:0}
+#ctrls #modebtn{width:46px;height:46px;border-radius:23px}
+#ctrls #modebtn svg{width:21px;height:21px}
+
+/* ---------- Menu : le panneau Réglages glisse à l'intérieur ---------- */
+.mpane{display:block}
+.mpane[hidden]{display:none}
+.mi .mval{flex:none;font-size:15px;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
+.mi .mchev{flex:none;width:9px;height:15px;opacity:.45}
+.mi .mdot{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45)}
+.mback{font-weight:650}
+.mback svg{width:11px!important;height:18px!important;order:-1;margin-right:2px}
+.mstep{display:flex;align-items:center;gap:2px;flex:none}
+.mstep b{min-width:62px;text-align:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.mstep button{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;font-size:21px;font-weight:500;background:rgba(255,255,255,.1);transition:transform .4s cubic-bezier(.3,1.6,.5,1),background-color .2s}
+.mstep button:active{transform:scale(.86);background:rgba(255,255,255,.22)}
+.mseg{position:relative;display:flex;flex:none;padding:2px;border-radius:11px;background:rgba(255,255,255,.1)}
+.mseg button{position:relative;z-index:1;height:30px;padding:0 11px;border-radius:9px;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.7);transition:color .3s,background-color .3s}
+.mseg button.on{background:rgba(255,255,255,.92);color:#000}
+.mi.warn span{color:#ff453a}
+.mi.nohit{cursor:default}
+.mi.nohit:active{background:none}
+.minfo{padding:8px 16px 6px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.38);font-variant-numeric:tabular-nums}
+
+/* ---------- Glisser pour changer de mode : les points ---------- */
+#vdots{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:6;display:flex;gap:9px;padding:9px 13px;border-radius:999px;
+  transform:translate(-50%,8px) scale(.9);opacity:0;pointer-events:none;transition:opacity .45s ease,transform .55s cubic-bezier(.32,.72,0,1)}
+#vdots.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#vdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.38);transition:background-color .35s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+#vdots i.on{background:#fff;transform:scale(1.25)}
 @media (prefers-reduced-transparency:reduce){
   #page{background:rgba(28,28,32,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
   .glass,.card,#knob{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -820,7 +865,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '10'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '11'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -1142,14 +1187,14 @@ function applyViewClasses() {
   $('#modebtn').innerHTML = VIEW_ICON[view];
   $('#modebtn').setAttribute('aria-label', 'Écran : ' + VIEW_NAMES[view]);
 }
-function setView(v) {
+function setView(v, dir = 0) {
   if (!VIEWS.includes(v)) v = 'lyrics';
   const prev = view;
   view = v; LS.setItem('view', v);
   applyViewClasses();
   applyRoot(); relayoutSoon(); pokeUI();
   pc.dirty = true;
-  if (prev !== v) viewEntered(v);
+  if (prev !== v) viewEntered(v, dir);
 }
 
 // Couleur dominante de la pochette : la teinte la plus présente, pondérée par sa saturation
@@ -1930,12 +1975,36 @@ const ICONS = {
   trans: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6h9M8 4v2M5.6 6c.7 2.7 2.6 4.6 5.2 5.4M10.6 6c-.7 2.9-2.8 5-6.2 6.2"/><path d="M12.6 20.2l3.6-8.6 3.6 8.6M14 17h4.4"/></svg>',
 };
 const PAGE_NAMES = { artist: 'À propos de l’artiste', album: 'L’album', queue: 'À suivre', journal: 'Journal d’écoute', carnet: 'Carnet' };
-menuEl.innerHTML = `<div class="mtiles">${VIEWS.map(v => `<button class="mt" data-v="${v}" role="menuitemradio">${VIEW_ICON[v]}<span>${VIEW_NAMES[v]}</span></button>`).join('')}</div>
+const CHEV = '<svg class="mchev" viewBox="0 0 9 15" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>';
+const sw = id => `<i class="msw" id="${id}"></i>`;
+menuEl.innerHTML = `<div class="mpane" id="mmain">
+<div class="mtiles">${VIEWS.map(v => `<button class="mt" data-v="${v}" role="menuitemradio">${VIEW_ICON[v]}<span>${VIEW_NAMES[v]}</span></button>`).join('')}</div>
 <div class="msep"></div>
 ${Object.keys(PAGE_NAMES).map(k => `<button class="mi" data-p="${k}" role="menuitem"><span>${PAGE_NAMES[k]}</span>${ICONS[k]}</button>`).join('')}
 <div class="msep"></div>
+<button class="mi" id="mcolor" role="menuitem"><span>Couleur du fond</span><i class="mdot" id="mcdot"></i></button>
 <button class="mi" id="transbtn" role="menuitemcheckbox"><span>Traduire les paroles</span><i class="msw"></i></button>
-<button class="mi" id="sharebtn" role="menuitem"><span>Partager en image</span>${SHARE_ICON}</button>`;
+<button class="mi" id="sharebtn" role="menuitem"><span>Partager en image</span>${SHARE_ICON}</button>
+<div class="msep"></div>
+<button class="mi" id="msetbtn" role="menuitem"><span>Réglages</span>${CHEV}</button>
+</div>
+<div class="mpane" id="mset" hidden>
+<button class="mi mback" id="mback"><svg viewBox="0 0 9 15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 1.5l-6 6 6 6"/></svg><span>Réglages</span></button>
+<div class="msep"></div>
+<div class="mi nohit"><span>Synchro</span><div class="mstep"><button id="offm" aria-label="Paroles plus tôt">−</button><b id="offlab">0,0 s</b><button id="offp" aria-label="Paroles plus tard">+</button></div></div>
+<div class="mi nohit"><span>Pochette</span><div class="mseg" id="mpstyle"><button data-v="color">Couleur</button><button data-v="glass">Verre</button></div></div>
+<button class="mi" data-sw="anim"><span>Fond animé</span><i class="msw"></i></button>
+<button class="mi" data-sw="plogo"><span>Logo Spotify</span><i class="msw"></i></button>
+<button class="mi" data-sw="wake"><span>Écran toujours allumé</span><i class="msw"></i></button>
+<button class="mi" data-sw="wx"><span>Météo en Veille</span><i class="msw"></i></button>
+<div class="msep"></div>
+<button class="mi" id="mnews"><span>Nouveautés</span>${CHEV}</button>
+<button class="mi" id="mrelyr"><span>Recharger les paroles</span></button>
+<button class="mi" id="mjclear"><span>Effacer le journal</span></button>
+<button class="mi warn" id="mlogout"><span>Se déconnecter</span></button>
+<div class="minfo" id="minfo"></div>
+</div>`;
+const mmain = $('#mmain'), mset = $('#mset');
 menuEl.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
   const v = b.dataset.v; tick();
   menuEl.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b));
@@ -1945,10 +2014,56 @@ menuEl.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
 menuEl.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { closeMenu(); openPage(b.dataset.p); });
 $('#sharebtn').onclick = () => { closeMenu(); openShare(); };
 $('#transbtn').onclick = () => { tick(); setTrans(!transOn()); $('#transbtn').classList.toggle('on', transOn()); };
+$('#mcolor').onclick = () => { closeMenu(); setTimeout(openTray, 120); };
+// Passer d'un panneau à l'autre dans la bulle, en douceur
+function menuPane(sub) {
+  const from = sub ? mmain : mset, to = sub ? mset : mmain;
+  if (!to.hidden) return;
+  const h0 = menuEl.offsetHeight;
+  from.hidden = true; to.hidden = false; menuEl.scrollTop = 0;
+  if (sub) syncSettings();
+  const h1 = menuEl.offsetHeight;
+  tick();
+  if (RM.matches) return;
+  menuEl.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
+  to.animate([{ opacity: 0, transform: `translateX(${sub ? 34 : -34}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+}
+$('#msetbtn').onclick = () => menuPane(true);
+$('#mback').onclick = () => menuPane(false);
+function fmtOff(o) { return (o > 0 ? '+' : o < 0 ? '−' : '') + Math.abs(o).toFixed(1).replace('.', ',') + ' s'; }
+function syncSettings() {
+  $('#offlab').textContent = fmtOff(offset);
+  const ps = LS.getItem('pstyle') || 'color';
+  $('#mpstyle').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === ps));
+  const on = { anim: LS.getItem('anim') !== '0', plogo: LS.getItem('plogo') !== '0', wake: LS.getItem('wake') !== '0', wx: LS.getItem('wx') === '1' };
+  mset.querySelectorAll('[data-sw]').forEach(b => b.classList.toggle('on', on[b.dataset.sw]));
+  $('#mjclear span').textContent = 'Effacer le journal'; $('#mjclear').classList.remove('warn'); delete $('#mjclear').dataset.sure;
+  $('#mlogout span').textContent = DEMO ? 'Quitter la démo' : 'Se déconnecter'; delete $('#mlogout').dataset.sure;
+  $('#minfo').textContent = `Paroles · version ${APP_VERSION}`;
+}
+const setOff = o => { offset = Math.round(clamp(o, -2, 2) * 10) / 10; LS.setItem('offset', offset); $('#off').value = offset; $('#offlab').textContent = fmtOff(offset); tick(); };
+$('#offm').onclick = () => setOff(offset - 0.1);
+$('#offp').onclick = () => setOff(offset + 0.1);
+$('#mpstyle').querySelectorAll('button').forEach(b => b.onclick = () => { setPStyle(b.dataset.v); tick(); syncSettings(); });
+mset.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {        // on réutilise les vrais interrupteurs (et leur logique)
+  const box = $('#' + b.dataset.sw); box.checked = !b.classList.contains('on'); box.dispatchEvent(new Event('change'));
+  b.classList.toggle('on', box.checked); tick();
+});
+$('#mnews').onclick = () => { closeMenu(); setTimeout(openNews, 250); };
+$('#mrelyr').onclick = () => { closeMenu(); if (curItem) loadLyrics(curItem, true); toast('Paroles rechargées'); };
+const twoStep = (b, label, sure, act) => {
+  if (!b.dataset.sure) { tick(); b.dataset.sure = '1'; b.classList.add('warn'); b.querySelector('span').textContent = sure; clearTimeout(b._t);
+    b._t = setTimeout(() => { delete b.dataset.sure; b.classList.remove('warn'); b.querySelector('span').textContent = label; }, 3500); return; }
+  clearTimeout(b._t); act();
+};
+$('#mjclear').onclick = () => twoStep($('#mjclear'), 'Effacer le journal', 'Toucher encore pour effacer', () => {
+  jr = { d: {}, t: {}, known: [], since: dayKey() }; LS.removeItem('journal'); tick(); closeMenu(); toast('Journal effacé');
+});
+$('#mlogout').onclick = () => DEMO ? (location.href = REDIRECT) : twoStep($('#mlogout'), 'Se déconnecter', 'Toucher encore pour te déconnecter', logout);
 function openMenu() {
   const c = $('#ctrls').getBoundingClientRect(), m = $('#modebtn').getBoundingClientRect(), W = 292;
   const left = Math.max(10, Math.min(innerWidth - W - 10, c.right - W));
-  menuEl.style.maxHeight = '';
+  menuEl.style.maxHeight = ''; mmain.hidden = false; mset.hidden = true;
   const H = menuEl.scrollHeight || 400;
   const below = c.bottom + H + 20 < innerHeight || c.top < innerHeight / 2;
   menuEl.style.left = left + 'px';
@@ -1956,23 +2071,83 @@ function openMenu() {
   menuEl.style.bottom = below ? 'auto' : (innerHeight - c.top + 10) + 'px';
   menuEl.style.maxHeight = (below ? innerHeight - c.bottom - 20 : c.top - 20) + 'px';
   menuEl.style.transformOrigin = `${Math.round(m.left + m.width / 2 - left)}px ${below ? '-14px' : 'calc(100% + 14px)'}`;
+  mmain.hidden = false; mset.hidden = true;
   menuEl.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   $('#transbtn').classList.toggle('on', transOn());
+  $('#mcdot').style.background = chosenColor() || BG.auto;
   menuEl.scrollTop = 0;
   menuEl.classList.add('open'); tick(); pokeUI();
 }
 function closeMenu() { menuEl.classList.remove('open'); pokeUI(); }
 
 // Changement d'écran : le nouvel écran sort doucement du flou
-function viewEntered(v) {
+function viewEntered(v, dir = 0) {
   if (v === 'lyrics') setTimeout(() => { if (view === 'lyrics' && !pageKind) hint('carnet', 'Astuce : appuie longuement sur une ligne pour la garder dans ton Carnet.', 0); }, 2200);
-  const el = { lyrics: $('#viewport'), card: pwrap, vinyl: $('#vinyl'), standby: $('#sbwrap') }[v];
-  if (el && !RM.matches) el.animate([{ opacity: 0, transform: 'scale(.94)', filter: 'blur(14px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
-    { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
-  if (v === 'card') { hint('flip', 'Fais tourner la pochette du doigt'); peekCard(); }
+  const el = dir ? $(SWEL[v]) : { lyrics: $('#viewport'), card: pwrap, vinyl: $('#vinyl'), standby: $('#sbwrap') }[v];
+  if (el && !RM.matches) el.animate([{ opacity: 0, transform: dir ? `translate3d(${dir * innerWidth * .3}px,0,0)` : 'scale(.94)', filter: 'blur(14px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
+    { duration: dir ? 560 : 700, easing: 'cubic-bezier(.22,1,.36,1)' });
+  setTimeout(() => hint('swipe', 'Astuce : glisse vers la gauche ou la droite pour changer de mode', 0), 4500);
+  if (v === 'card') { hint('flip', 'Fais tourner la pochette du doigt'); peekCard(); setTimeout(wetWarm, 900); }
   if (v === 'vinyl') { vinylEnter(); hint('vinyl', 'Fais tourner le disque pour avancer · le bras lance ou met en pause'); }
   if (v === 'standby') { standbyEnter(); hint('standby', 'Pose ton iPhone à l’horizontale, comme un réveil'); if (!wxOn()) hint('wx', 'La météo peut s’afficher ici : active-la dans les Réglages', 6000); }
 }
+
+
+/* ================= Glisser vers la gauche ou la droite : on passe d'un mode à l'autre ================= */
+const SWEL = { lyrics: '#viewport', card: '#cardview', vinyl: '#vinyl', standby: '#standby' };
+const vdots = document.createElement('div'); vdots.id = 'vdots'; vdots.className = 'glass';
+vdots.innerHTML = VIEWS.map(() => '<i></i>').join(''); document.body.append(vdots);
+let vdotsT = 0;
+function showDots(ms = 1300) {
+  vdots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', VIEWS[i] === view));
+  vdots.classList.add('show'); clearTimeout(vdotsT);
+  if (ms) vdotsT = setTimeout(() => vdots.classList.remove('show'), ms);
+}
+const SWP = { id: null };
+const swipeBlocked = t => pageKind || menuEl.classList.contains('open') || $('#tray').classList.contains('open') || document.querySelector('.overlay.open')
+  || t.closest('button, a, input, select, textarea, #pwrap, #deck, footer, #ctrls, #menu, #tray, #page, .overlay, #sbzz, #specpad');
+addEventListener('pointerdown', e => {
+  SWP.id = null;
+  if (e.button > 0 || swipeBlocked(e.target)) return;
+  Object.assign(SWP, { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, dx: 0, lx: e.clientX, lt: performance.now(), v: 0 });
+});
+addEventListener('pointermove', e => {
+  if (SWP.id !== e.pointerId) return;
+  const dx = e.clientX - SWP.x0, dy = e.clientY - SWP.y0;
+  if (!SWP.on) {
+    if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) { SWP.id = null; return; }   // geste vertical : ce n'est pas pour nous
+    if (Math.abs(dx) < 16 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    SWP.on = true; SWP.x0 = e.clientX; SWP.el = $(SWEL[view]);
+    if (dragging) { dragging = false; moved = true; manual = startManual; place(); }     // on annule le défilement des paroles
+    clearTimeout(manualTimer);
+    showDots(0);
+  }
+  const now = performance.now(), d = e.clientX - SWP.x0;
+  SWP.v = SWP.v * .5 + (e.clientX - SWP.lx) / Math.max(8, now - SWP.lt) * 1000 * .5; SWP.lx = e.clientX; SWP.lt = now;
+  const i = VIEWS.indexOf(view), edge = (d > 0 && i === 0) || (d < 0 && i === VIEWS.length - 1);
+  SWP.dx = edge ? 60 * Math.tanh(d / 160) : d * .55;                 // au bout de la liste, ça résiste comme un élastique
+  SWP.el.style.transform = `translate3d(${SWP.dx.toFixed(1)}px,0,0)`;
+  SWP.el.style.opacity = (1 - Math.min(.45, Math.abs(SWP.dx) / 500)).toFixed(3);
+});
+function swipeEnd(e) {
+  if (SWP.id !== e.pointerId) return;
+  SWP.id = null;
+  if (!SWP.on) return;
+  swallowClick = true; setTimeout(() => swallowClick = false, 400);
+  const el = SWP.el, i = VIEWS.indexOf(view), raw = e.clientX - SWP.x0;
+  const dir = (raw < -60 || SWP.v < -450) ? 1 : (raw > 60 || SWP.v > 450) ? -1 : 0, j = i + dir;
+  if (!dir || j < 0 || j >= VIEWS.length) {                          // on revient en place
+    el.animate([{ transform: el.style.transform, opacity: el.style.opacity }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.32,.72,0,1)' });
+    el.style.transform = ''; el.style.opacity = ''; showDots(900); return;
+  }
+  const from = { transform: el.style.transform, opacity: el.style.opacity };
+  el.style.transform = ''; el.style.opacity = '';
+  const out = RM.matches ? null : el.animate([from, { transform: `translate3d(${-dir * innerWidth * .32}px,0,0)`, opacity: 0, filter: 'blur(8px)' }], { duration: 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+  const go = () => { out?.cancel(); setView(VIEWS[j], dir); showDots(); tick(); };
+  out ? (out.onfinish = go) : go();
+}
+addEventListener('pointerup', swipeEnd);
+addEventListener('pointercancel', swipeEnd);
 
 /* ================= Pochette : on la fait tourner du doigt ================= */
 const pback = $('#pback'), pshade = $('#pshade');
@@ -1982,10 +2157,13 @@ pwrap.addEventListener('pointerdown', e => {
   const d = flip.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, a0: flip.a, moved: false, lx: e.clientX, lt: performance.now(), v: 0, wipe: null };
   try { pwrap.setPointerCapture(e.pointerId); } catch (_) {}
   // Au dos, un appui long transforme le doigt en chiffon : on dessine dans la buée
-  if (flip.back && !WET.failed) d.hold = setTimeout(() => {
-    if (flip.drag !== d || d.moved) return;
-    d.wipe = wipeUV({ clientX: d.x0, clientY: d.y0 }); wipeLine(...d.wipe, ...d.wipe); tick();
-  }, 260);
+  if (flip.back && !WET.failed) {
+    holdRing(e.clientX, e.clientY);
+    d.hold = setTimeout(() => {
+      if (flip.drag !== d || d.moved) return;
+      d.wipe = wipeUV({ clientX: d.x0, clientY: d.y0 }); wipeLine(...d.wipe, ...d.wipe); tick(); holdRing(null, null, true);
+    }, 520);
+  }
 });
 pwrap.addEventListener('pointermove', e => {
   const d = flip.drag;
@@ -1993,7 +2171,7 @@ pwrap.addEventListener('pointermove', e => {
   if (d.wipe) { const q = wipeUV(e); wipeLine(...d.wipe, ...q); d.wipe = q; return; }
   if (!d.moved) {
     if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 7) return;
-    clearTimeout(d.hold);
+    clearTimeout(d.hold); holdRing(null);
     d.moved = true; d.x0 = e.clientX; d.y0 = e.clientY; d.a0 = flip.a; d.lx = e.clientX; d.lt = performance.now();
     pwrap.classList.add('grab');
   }
@@ -2008,7 +2186,7 @@ pwrap.addEventListener('pointermove', e => {
 function flipRelease(e) {
   const d = flip.drag;
   if (!d || e.pointerId !== d.id) return;
-  flip.drag = null; pwrap.classList.remove('grab'); clearTimeout(d.hold);
+  flip.drag = null; pwrap.classList.remove('grab'); clearTimeout(d.hold); holdRing(null);
   if (d.wipe) return;
   if (!d.moved) {                                               // deux touches rapides : la carte se retourne
     const now = performance.now();
@@ -2022,6 +2200,20 @@ function flipRelease(e) {
 }
 pwrap.addEventListener('pointerup', flipRelease);
 pwrap.addEventListener('pointercancel', flipRelease);
+pwrap.addEventListener('lostpointercapture', flipRelease);
+// L'anneau qui se remplit sous le doigt avant de pouvoir dessiner
+const ringEl = document.createElement('i'); ringEl.id = 'holdring'; document.body.append(ringEl);
+function holdRing(x, y, done) {
+  if (done) { ringEl.classList.add('done'); setTimeout(() => ringEl.className = '', 380); return; }
+  if (x == null) { ringEl.className = ''; return; }
+  ringEl.style.left = x + 'px'; ringEl.style.top = y + 'px';
+  ringEl.className = ''; void ringEl.offsetWidth; ringEl.className = 'on';
+}
+// Le dos (verre mouillé) se prépare en avance : plus d'à-coup au moment où la carte se retourne
+function wetWarm() {
+  if (view !== 'card' || WET.failed || flip.back) return;
+  try { if (!wetInit()) return; wetSize(); wetArt(); wetLines(pos()); } catch (e) {}
+}
 // La première fois, la carte pivote un peu toute seule pour montrer qu'elle bouge
 function peekCard() {
   if (LS.getItem('peek') || RM.matches) return;
@@ -2279,7 +2471,10 @@ function wetLines(t) {
   WET.tdirty = false;
 }
 function wetFrame(t, dt) {
-  if (!flip.back) return;
+  if (!flip.back) {                                     // côté pochette : on garde le dos prêt (sans le dessiner)
+    if (Math.abs(((flip.a % 360) + 540) % 360 - 180) > 25 && performance.now() - (WET.warm || 0) > 300) { WET.warm = performance.now(); wetWarm(); }
+    return;
+  }
   if (!wetInit()) {
     const u = BG.url ? `url("${BG.url}")` : 'none';
     if (pback.style.getPropertyValue('--art') !== u) pback.style.setProperty('--art', u);
@@ -2774,6 +2969,7 @@ $('#share').addEventListener('click', e => { if (e.target === $('#share')) close
 const NEWS_V = '10';
 const ic = (svg, c) => `<i style="--c:${c}">${svg.replace(/#fff/g, 'currentColor')}</i>`;
 const NEWS = [
+  ['menu', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8l-4 4 4 4M15.5 8l4 4-4 4"/></svg>', '#ffd60a'), 'Glisse pour changer de mode', 'Fais glisser ton doigt vers la gauche ou la droite : Paroles, Pochette, Vinyle, Veille. Tout le reste est dans le bouton en haut.'],
   ['artist', ic(ICONS.artist, '#ff375f'), 'L’artiste et l’album', 'Touche le nom de l’artiste ou le titre en haut : photo, biographie, liste des titres, l’histoire du disque.'],
   ['journal', ic(ICONS.journal, '#32d74b'), 'Journal d’écoute', 'Trois anneaux à remplir chaque jour, les couleurs de ta journée, et ta semaine en image à partager.'],
   ['carnet', ic(ICONS.carnet, '#ff9f0a'), 'Carnet', 'Appuie longuement sur une ligne de paroles pour la garder, puis partage-la en citation.'],
@@ -3644,7 +3840,9 @@ function startDemo() {
   if (!new URLSearchParams(location.search).has('code')) setTimeout(checkUpdate, 1500);
   setTimeout(freshenCache, 5000);
   requestAnimationFrame(frame);
-  if (DEMO) { startDemo(); wake(); maybeNews(); return; }
+  const swipeTip = () => setTimeout(() => { if (!document.querySelector('.overlay.open') && !pageKind && !LS.getItem('hint_swipe')) { showDots(2600); hint('swipe', 'Astuce : glisse vers la gauche ou la droite pour changer de mode', 0); } }, 5200);
+  if (view === 'card') setTimeout(wetWarm, 2500);
+  if (DEMO) { startDemo(); wake(); maybeNews(); swipeTip(); return; }
   const q = new URLSearchParams(location.search);
   if (/^[0-9a-f]{32}$/i.test(q.get('cid') || '')) { LS.setItem('cid', q.get('cid')); history.replaceState(null, '', REDIRECT); }
   if (q.get('error')) { history.replaceState(null, '', REDIRECT); showSetup('Connexion annulée (' + q.get('error') + ').'); return; }
@@ -3656,7 +3854,7 @@ function startDemo() {
   }
   if (!LS.getItem('rt') || !LS.getItem('cid')) { showSetup(); return; }
   showMessage('Connexion à Spotify…');
-  wake(); poll(); maybeNews();
+  wake(); poll(); maybeNews(); swipeTip();
 })();
 </script>
 </body>
