@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Paroles">
+<meta name="apple-mobile-web-app-title" content="Lyre">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="lyre-180.png">
+<link rel="icon" type="image/png" href="lyre-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Paroles</title>
+<title>Lyre</title>
 <script>
 // App lancée depuis l'écran d'accueil : on le note tout de suite pour le correctif du bas de l'écran
 if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');
@@ -100,6 +100,8 @@ footer{grid-area:foot;padding:4px 22px 14px}
   footer{padding:6px 7% 30px}
   .line{font-size:clamp(28px,3.3vw,54px);left:20px;right:7%}
   #viewport{--vm0:10%;--vm1:80%;--vm2:93%;--vm3:100%}
+  body.alt header{position:absolute;grid-area:auto;top:env(safe-area-inset-top);right:env(safe-area-inset-right);padding:14px 20px 6px;z-index:3}
+  body.alt #thumb,body.alt #meta{display:none}
 }
 
 /* ---------- Mode pochette (carte de paroles) ---------- */
@@ -452,17 +454,21 @@ body.night #sbnight{opacity:1}
 #hint{z-index:12}
 
 /* ---------- L'app recule quand une page monte (comme les feuilles d'iOS) ---------- */
-#app{position:fixed;inset:0;overflow:hidden;transition:transform .62s cubic-bezier(.32,.72,0,1),border-radius .62s cubic-bezier(.32,.72,0,1)}
+#app{position:fixed;inset:0;overflow:hidden}
 body.sheeted #app{transform:translateY(calc(env(safe-area-inset-top) * .45 + 8px)) scale(.92);border-radius:40px}
-#dim{position:fixed;inset:0;z-index:8;background:#000;opacity:0;pointer-events:none;transition:opacity .55s ease}
+#dim{position:fixed;inset:0;z-index:8;background:#000;opacity:0;pointer-events:none}
 body.sheeted #dim{opacity:.42;pointer-events:auto}
+#page,#app{will-change:transform}
 #page{position:fixed;z-index:9;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top) + 14px);display:flex;flex-direction:column;overflow:hidden;
   border-radius:36px 36px 0 0;background:rgba(26,26,30,.8);-webkit-backdrop-filter:blur(50px) saturate(1.7);backdrop-filter:blur(50px) saturate(1.7);
   box-shadow:0 -8px 40px rgba(0,0,0,.28),inset 0 .5px 0 rgba(255,255,255,.2);
-  transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .62s cubic-bezier(.32,.72,0,1),visibility 0s .62s;-webkit-user-select:text;user-select:text}
-#page.open{transform:none;visibility:visible;transition:transform .62s cubic-bezier(.32,.72,0,1)}
+  transform:translateY(calc(100% + 40px));visibility:hidden;-webkit-user-select:text;user-select:text}
+#page.open{transform:none;visibility:visible}
+#page.closing{visibility:visible}
+body.sheetdrag #page{-webkit-user-select:none;user-select:none}
 @media (min-width:700px) and (min-height:600px){
   #page{left:50%;right:auto;width:min(640px,92vw);margin-left:calc(min(640px,92vw) / -2);top:6vh;bottom:5vh;border-radius:36px}
+  body.sheeted #app{transform:none;border-radius:0}     /* sur tablette, comme une feuille d'iPadOS : le fond s'assombrit sans reculer */
 }
 .pghead{position:absolute;top:0;left:0;right:0;height:58px;z-index:5;display:flex;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .pghead .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.38);margin-top:7px}
@@ -545,35 +551,60 @@ a.pbtn{color:#fff;text-decoration:none}
 .mi.on .msw{background:#34c759}
 .mi.on .msw::after{transform:translateX(16px)}
 
-/* ---------- Journal d'écoute ---------- */
-.rings{display:flex;align-items:center;gap:22px;margin-top:22px}
-.rings svg{width:min(44vw,172px);height:min(44vw,172px);flex:none}
-.rsvg{transform:rotate(-90deg);overflow:visible}
-.rsvg circle{fill:none;stroke-linecap:round}
-.rg-bg{opacity:.2}
-.rg{transition:stroke-dashoffset 1.7s cubic-bezier(.22,1,.36,1)}
-.legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
-.lg{text-align:left;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.lg:active{transform:scale(.94)}
-.lg span{display:block;font-size:13px;font-weight:650;color:rgba(255,255,255,.62)}
-.lg b{display:block;font-size:25px;font-weight:700;letter-spacing:-.015em;font-variant-numeric:tabular-nums;line-height:1.15}
-.lg b small{font-size:15px;font-weight:650;opacity:.55;letter-spacing:0}
-.hours{display:flex;align-items:flex-end;gap:3px;height:86px;padding:0 2px}
-.hours i{flex:1;border-radius:3px 3px 1.5px 1.5px;background:linear-gradient(#ff7aa2,#ff2d55);min-height:3px;transform-origin:bottom;animation:grow 1s cubic-bezier(.22,1,.36,1) both}
-.hours i.z{background:rgba(255,255,255,.13)}
-@keyframes grow{from{transform:scaleY(0)}}
-.hl{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:rgba(255,255,255,.42);margin-top:7px;padding:0 2px}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
-.wd{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 0 8px;border-radius:14px;font-size:12.5px;font-weight:650;color:rgba(255,255,255,.58);transition:background-color .3s,transform .45s cubic-bezier(.3,1.6,.5,1)}
-.wd svg{width:min(9vw,40px);height:min(9vw,40px)}
-.wd:active{transform:scale(.9)}
-.wd.on{background:rgba(255,255,255,.11);color:#fff}
-.wd.today span{color:#ff375f}
-.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.st{border-radius:18px;background:rgba(255,255,255,.075);padding:14px 16px}
-.st span{display:block;font-size:13px;font-weight:650;color:rgba(255,255,255,.58)}
-.st b{display:block;font-size:26px;font-weight:700;letter-spacing:-.015em;margin-top:2px;font-variant-numeric:tabular-nums}
-.st b small{font-size:15px;font-weight:650;opacity:.6}
+/* ---------- Journal d'écoute : le temps passé sur chaque morceau, semaine après semaine ---------- */
+.jhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.jht{min-width:0}
+.jnav{display:flex;gap:8px;flex:none;padding-bottom:3px}
+.jnb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);
+  transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .3s ease,background-color .2s}
+.jnb:active{transform:scale(.86);background:rgba(255,255,255,.2)}
+.jnb:disabled{opacity:.25}
+.jnb svg{width:8px;height:14px}
+.jsum{margin-top:22px}
+.jsum span{display:block;font-size:13px;font-weight:650;color:rgba(255,255,255,.58)}
+.jsum b{display:block;font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-size:42px;font-weight:700;letter-spacing:-.02em;
+  line-height:1.08;margin-top:3px;font-variant-numeric:tabular-nums}
+.jsum small{display:block;font-size:14.5px;line-height:1.4;color:rgba(255,255,255,.62);margin-top:4px;white-space:pre-line}
+.jchart{position:relative;height:196px;margin-top:20px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.jplot{position:absolute;left:0;right:42px;top:6px;bottom:26px;pointer-events:none}
+.jgl{position:absolute;left:0;right:0;height:0;border-top:.5px solid rgba(255,255,255,.16)}
+.jgl.z{border-top-color:rgba(255,255,255,.32)}
+.jgl span,.javg span{position:absolute;left:100%;margin-left:7px;top:-7px;white-space:nowrap;font-size:11px;font-weight:600;line-height:14px;
+  color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums}
+.javg{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed rgba(255,255,255,.6);transition:bottom .6s cubic-bezier(.32,.72,0,1),opacity .3s ease}
+.javg span{font-weight:700;color:rgba(255,255,255,.75)}
+.javg.off{opacity:0}
+.jcols{position:absolute;left:0;right:42px;top:0;bottom:0;display:grid;grid-template-columns:repeat(7,1fr)}
+.jc{position:relative;height:100%;border-radius:12px;transition:background-color .25s ease}
+.jc i{position:absolute;left:50%;bottom:26px;width:min(28px,52%);height:0;transform:translateX(-50%);border-radius:6px;background:#fff;
+  transition-property:height,opacity;transition-duration:.6s}
+.jc span{position:absolute;left:0;right:0;bottom:0;height:20px;line-height:20px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.5);text-align:center}
+.jc.today span,.jc.on span{color:#fff;font-weight:750}
+.jc.fut span{color:rgba(255,255,255,.25)}
+.jc.on{background:rgba(255,255,255,.07)}
+.jchart.sel .jc:not(.on) i{opacity:.3}
+.jbar{display:block;height:3px;border-radius:2px;margin-top:7px;background:rgba(255,255,255,.1);overflow:hidden}
+.jbar i{display:block;height:100%;border-radius:inherit;background:rgba(255,255,255,.72)}
+.jr .eq{margin-right:2px}
+.jmore{justify-content:center;min-height:50px;font-size:15.5px;font-weight:600;color:rgba(255,255,255,.85)}
+.jempty{padding:30px 12px 8px}
+.jfoot{text-align:center;margin-top:26px}
+
+/* ---------- Icône de Lyre, et transfert des données vers la nouvelle icône ---------- */
+.appicon{display:block;width:84px;height:84px;border-radius:19px;clip-path:inset(0 round 19px);margin:2px 0 16px;
+  box-shadow:0 10px 30px rgba(36,23,122,.45)}
+.xhero{display:flex;justify-content:center;margin:2px 0 16px}
+.xhero .appicon{width:96px;height:96px;border-radius:22px;clip-path:inset(0 round 22px);margin:0}
+.xsteps{margin:22px 0 18px}
+.xs{display:flex;gap:14px;align-items:flex-start;padding:14px 16px}
+.xs+.xs{box-shadow:inset 0 .5px 0 rgba(255,255,255,.12)}
+.xs b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:14px;font-weight:700}
+.xs p{font-size:15.5px;line-height:1.4;color:rgba(255,255,255,.86);margin:2px 0 0}
+.xs strong{color:#fff;font-weight:650}
+.xarea{display:block;width:100%;height:88px;margin-top:12px;padding:12px 14px;border-radius:16px;border:0;background:rgba(255,255,255,.1);color:#fff;
+  font:14px ui-monospace,Menlo,monospace;resize:none;-webkit-user-select:text;user-select:text}
+.xarea[hidden],#xsetup[hidden]{display:none}
+.pbtn:disabled{opacity:.45}
 
 /* ---------- Carnet ---------- */
 .qcard{position:relative;display:block;width:100%;text-align:left;border-radius:26px;padding:26px 22px 18px;overflow:hidden;margin-bottom:12px;color:#fff;
@@ -741,7 +772,11 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 .mstep button:active{transform:scale(.86);background:rgba(255,255,255,.22)}
 .mseg{position:relative;display:flex;flex:none;padding:2px;border-radius:11px;background:rgba(255,255,255,.1)}
 .mseg button{position:relative;z-index:1;height:30px;padding:0 11px;border-radius:9px;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.7);transition:color .3s,background-color .3s}
-.mseg button.on{background:rgba(255,255,255,.92);color:#000}
+.mseg button.on{color:#000}
+.mseg{display:grid;grid-template-columns:1fr 1fr}
+.mseg::before{content:'';position:absolute;left:2px;top:2px;bottom:2px;width:calc(50% - 2px);border-radius:9px;background:rgba(255,255,255,.94);
+  box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.mseg.r::before{transform:translateX(100%)}
 .mi.warn span{color:#ff453a}
 .mi.nohit{cursor:default}
 .mi.nohit:active{background:none}
@@ -790,7 +825,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 <div id="cbg"></div>
 
 <div id="cardview"><div id="pwrap"><div id="pcard"><div id="psheen"></div><div id="pin">
-  <div class="phead"><img id="pthumb" alt=""><div class="pmeta"><div id="ptitle">Paroles</div><div id="partist">&nbsp;</div></div></div>
+  <div class="phead"><img id="pthumb" alt=""><div class="pmeta"><div id="ptitle">Lyre</div><div id="partist">&nbsp;</div></div></div>
   <div id="ptext"><div id="pmsg"></div></div>
   <div class="plogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.6 9.3Q12 6.9 18.4 10.1" stroke-width="2"/><path d="M6.3 12.7Q11.6 10.8 16.9 13.4" stroke-width="1.7"/><path d="M7 15.9Q11.3 14.4 15.6 16.4" stroke-width="1.4"/></g></svg>Spotify</div>
 </div><div id="pshade"></div></div><div id="pback"><canvas id="wet"></canvas><div id="pbsheen"></div><div id="pbrim"></div></div></div></div>
@@ -803,7 +838,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
     <div id="armsh"></div><div id="armbase"></div><div id="arm"></div>
   </div>
   <div id="vtext">
-    <div id="vtitle">Paroles</div><div id="vartist">&nbsp;</div>
+    <div id="vtitle">Lyre</div><div id="vartist">&nbsp;</div>
     <div id="vlyr"><div class="vl"></div><div class="vl"></div></div>
     <div id="vnext"></div>
   </div>
@@ -814,7 +849,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
     <div id="sbclock"><div id="sbtop"><span id="sbdate"></span><button id="sbwx" hidden></button></div><div id="sbtime" role="timer">00:00</div></div>
     <div id="sbnow">
       <img id="sbart" alt="">
-      <div class="sbmeta"><div id="sbtitle">Paroles</div><div id="sbartist">&nbsp;</div></div>
+      <div class="sbmeta"><div id="sbtitle">Lyre</div><div id="sbartist">&nbsp;</div></div>
       <div id="sbbar"><i id="sbfill"></i></div>
       <div id="sblyr"></div>
     </div>
@@ -828,7 +863,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
   <div id="art"><img id="artimg" alt=""></div>
   <header>
     <img id="thumb" alt="">
-    <div id="meta"><div id="title">Paroles</div><div id="artist">&nbsp;</div></div>
+    <div id="meta"><div id="title">Lyre</div><div id="artist">&nbsp;</div></div>
     <div id="ctrls" class="glass"><button id="palbtn" aria-label="Couleur du fond"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 2-.8 2-1.8 0-1.3-1.1-1.6-1.1-2.7 0-1 .8-1.6 1.9-1.6h2.3c2.2 0 3.4-1.4 3.4-3.6C20.5 6.6 16.7 3.5 12 3.5z"/><circle cx="7.6" cy="11.2" r="1.25" fill="#fff" stroke="none"/><circle cx="10.2" cy="7.4" r="1.25" fill="#fff" stroke="none"/><circle cx="14.8" cy="7.5" r="1.25" fill="#fff" stroke="none"/></svg></button><span class="gsep"></span><button id="modebtn" aria-label="Changer d'affichage"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="M7.5 11h9M7.5 14.5h6"/><rect x="7" y="7" width="2.5" height=".1" stroke-width="2.4"/></svg></button><span class="gsep"></span><button id="gear" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
   </header>
   <div id="viewport"><div id="lines"></div><div id="msg"></div></div>
@@ -870,7 +905,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 <!-- Nouveautés -->
 <div id="news" class="overlay">
   <div class="card news">
-    <h1>Nouveautés<br>dans Paroles</h1>
+    <h1>Nouveautés<br>dans Lyre</h1>
     <div id="nrows"></div>
     <button class="btn" id="newsok">Continuer</button>
   </div>
@@ -879,7 +914,8 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 <!-- Configuration initiale -->
 <div id="setup" class="overlay">
   <div class="card">
-    <h1>Paroles</h1>
+    <svg class="appicon" viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="aig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24177a"/><stop offset=".55" stop-color="#7b3fe4"/><stop offset="1" stop-color="#ff6b8b"/></linearGradient><radialGradient id="aih" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="1024" height="1024" fill="url(#aig)"/><rect width="1024" height="1024" fill="url(#aih)"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M318 250C372 250 400 300 372 380C330 486 322 626 404 706C458 758 566 758 620 706C702 626 694 486 652 380C624 300 652 250 706 250" stroke-width="60"/><path d="M384 372H640" stroke-width="50"/><path d="M454 372V724M570 372V724" stroke-width="30" opacity=".5"/><path d="M512 372V736" stroke-width="30"/></g></svg>
+    <h1>Lyre</h1>
     <p>Les paroles synchronisées de ce que tu écoutes sur Spotify, façon Apple Music.</p>
     <div id="step-cid">
       <h2>1. Crée ta clé Spotify (une seule fois)</h2>
@@ -898,6 +934,8 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
     <button class="btn" id="login">Se connecter avec Spotify</button>
     <div class="err" id="err"></div>
     <button class="btn ghost" id="demo">Voir la démo</button>
+    <button class="btn ghost" id="xsetup">Récupérer mes données</button>
+    <textarea id="xsarea" class="xarea" hidden placeholder="Touche ici, puis Coller" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
   </div>
 </div>
 
@@ -928,7 +966,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '13'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '14'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -974,7 +1012,7 @@ async function token() {
 }
 
 async function api(path, opts = {}, retry = true) {
-  const r = await fetch('https://api.spotify.com/v1' + path, { ...opts, headers: { Authorization: 'Bearer ' + await token() } });
+  const r = await fetch('https://api.spotify.com/v1' + path, { ...opts, headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + await token() } });
   if (r.status === 401 && retry) { LS.removeItem('at'); return api(path, opts, false); }
   return r;
 }
@@ -990,10 +1028,11 @@ let curId = null, curItem = null, curCover = null;
 const pos = () => (st.progress + (st.playing ? performance.now() - st.at : 0)) / 1000 + offset;
 let offset = parseFloat(LS.getItem('offset') || '0');
 
-let pollTimer = null;
+let pollTimer = null, pollBusy = false;
 async function poll() {
   clearTimeout(pollTimer);
-  if (document.hidden) return;
+  if (document.hidden || pollBusy) return;          // une seule question à la fois : la réponse en cours programmera la suivante
+  pollBusy = true;
   let wait = 2000;
   const t0 = performance.now();
   try {
@@ -1004,9 +1043,10 @@ async function poll() {
     else if (r.status === 403) { showMessage('Accès refusé par Spotify', 'Dans ton app sur developer.spotify.com → Settings → User Management, ajoute l’e-mail de ton compte Spotify.'); wait = 10000; }
     else if (r.ok) onState(await r.json(), t1, (t1 - t0) / 2);
   } catch (e) {
-    if (e.auth) { showSetup('Session expirée, reconnecte-toi.'); return; }
+    if (e.auth) { pollBusy = false; showSetup('Session expirée, reconnecte-toi.'); return; }
     wait = 4000;
   }
+  pollBusy = false;
   pollTimer = setTimeout(poll, wait);
 }
 
@@ -1056,7 +1096,7 @@ async function prefetchNext() {
 
 function setHeader(title, artist, cover) {
   $('#title').textContent = title; $('#artist').textContent = artist || ' ';
-  document.title = title ? title + ' – Paroles' : 'Paroles';
+  document.title = title ? title + ' – Lyre' : 'Lyre';
   if ($('#ptitle').textContent !== title && view === 'card' && !RM.matches)
     $('.phead').animate([{ opacity: 0, filter: 'blur(8px)', transform: 'translateY(6px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
   $('#ptitle').textContent = title; $('#partist').textContent = artist || ' ';
@@ -1253,12 +1293,18 @@ function applyViewClasses() {
 function setView(v, dir = 0) {
   if (SEL.on) selEnd(true);
   if (!VIEWS.includes(v)) v = 'lyrics';
-  const prev = view;
+  const prev = view, b0 = $('#ctrls').getBoundingClientRect();
   view = v; LS.setItem('view', v);
   applyViewClasses();
   applyRoot(); relayoutSoon(); pokeUI();
   pc.dirty = true;
-  if (prev !== v) viewEntered(v, dir);
+  if (prev !== v) { viewEntered(v, dir); glideCtrls(b0); }
+}
+// Quand le bouton change de place (tablette à l'horizontale), il y glisse au lieu de sauter
+function glideCtrls(b0) {
+  const el = $('#ctrls'), b1 = el.getBoundingClientRect(), dx = b0.left - b1.left, dy = b0.top - b1.top;
+  if (RM.matches || !b0.width || !b1.width || Math.abs(dx) + Math.abs(dy) < 3) return;
+  el.animate([{ transform: `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)` }, { transform: 'none' }], springCurve(.55, .12));
 }
 
 // Couleur dominante de la pochette : la teinte la plus présente, pondérée par sa saturation
@@ -1815,13 +1861,16 @@ function findIndex(t) {
 }
 
 let lastFrame = performance.now();
+const FR = { q: -1, a: '', b: '', fill: $('#fill'), bar: $('#bar'), cur: $('#tcur'), dur: $('#tdur') };
 function frame() {
   const t = pos(), nowF = performance.now(), dt = Math.min(0.05, (nowF - lastFrame) / 1000); lastFrame = nowF;
-  if (st.duration) {
+  if (st.duration && view === 'lyrics') {                    // la barre n'est visible qu'en mode Paroles
     const real = scrub != null ? scrub * st.duration / 1000 : t - offset;
-    const pct = clamp(real * 1000 / st.duration) * 100 + '%';
-    $('#fill').style.width = pct; $('#bar').style.setProperty('--kx', pct);
-    $('#tcur').textContent = fmt(real); $('#tdur').textContent = fmt(st.duration / 1000);
+    const q = Math.round(clamp(real * 1000 / st.duration) * 2000);
+    if (q !== FR.q) { FR.q = q; const pct = (q / 20).toFixed(2) + '%'; FR.fill.style.width = pct; FR.bar.style.setProperty('--kx', pct); }
+    const a = fmt(real), b = fmt(st.duration / 1000);
+    if (a !== FR.a) { FR.a = a; FR.cur.textContent = a; }
+    if (b !== FR.b) { FR.b = b; FR.dur.textContent = b; }
   }
   if (view === 'lyrics' && mode === 'synced' && items.length) {
     const i = findIndex(t);
@@ -1896,6 +1945,40 @@ function releaseManual() {
   manualTimer = setTimeout(() => { manual = 0; place(); }, 2800);
 }
 
+/* Lancer un morceau depuis l'app, pile au bon endroit, quoi qu'on écoute à ce moment-là.
+   at : le moment de la ligne gardée (comme dans les paroles) ; on démarre une demi-seconde avant, pour l'entrée */
+const LEAD = .6;
+async function playTrack(id, at = null, kind = 'track') {
+  if (id && id === curId) {
+    if (at != null) seek(Math.max(0, at - LEAD));
+    if (!st.playing && !DEMO) try { await api('/me/player/play', { method: 'PUT' }); setTimeout(poll, 400); } catch (e) {}
+    return 'same';
+  }
+  if (DEMO) { toast('Dans la démo, Lyre ne peut pas lancer d’autres morceaux'); return false; }
+  if (!/^[A-Za-z0-9]{22}$/.test(id || '')) { toast('Morceau introuvable'); return false; }
+  const ms = at == null ? 0 : Math.max(0, Math.round((at - LEAD - offset) * 1000));
+  const body = JSON.stringify({ uris: [`spotify:${kind === 'episode' ? 'episode' : 'track'}:${id}`], position_ms: ms });
+  const put = dev => api('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
+  try {
+    let r = await put();
+    if (r.status === 404) {                    // aucun appareil actif : on reprend le dernier appareil Spotify disponible
+      const dv = await api('/me/player/devices').then(x => x.ok ? x.json() : null).catch(() => null);
+      const d = dv?.devices?.find(x => x.is_active && !x.is_restricted) || dv?.devices?.find(x => !x.is_restricted);
+      if (d) r = await put(d.id);
+    }
+    if (r.ok) {
+      st.progress = ms; st.at = performance.now(); st.playing = true; manual = 0;
+      [350, 1100, 2200].forEach(t => setTimeout(poll, t));
+      return true;
+    }
+    if (r.status === 403) toast('Lancer un morceau depuis Lyre demande Spotify Premium', 4600);
+    else if (r.status === 404) toast('Ouvre Spotify sur ton téléphone, puis réessaie', 4600);
+    else if (r.status === 429) toast('Spotify est très sollicité : réessaie dans un instant');
+    else toast('Spotify n’a pas pu lancer le morceau');
+  } catch (e) { if (e?.auth) showSetup('Session expirée, reconnecte-toi.'); else toast('Pas de connexion à Spotify'); }
+  return false;
+}
+
 async function seek(t) {
   const ms = Math.max(0, Math.round((t - offset) * 1000));
   st.progress = ms; st.at = performance.now(); manual = 0;
@@ -1963,8 +2046,8 @@ function openSheet(el) {
   el.classList.add('open');
   if (!RM.matches) {
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
-    el.querySelector('.card').animate([{ transform: 'translateY(60px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-      { duration: 650, easing: 'cubic-bezier(.22,1.2,.36,1)' });
+    el.querySelector('.card').animate([{ transform: 'translateY(48px) scale(.95)' }, { transform: 'none' }], springCurve(.5, .14));
+    el.querySelector('.card').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
   }
 }
 function closeSheet(el) {
@@ -1988,6 +2071,7 @@ function showSetup(err) {
   $('#cid').value = LS.getItem('cid') || '';
   $('#err').textContent = err || '';
   $('#step-cid').style.display = /^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '') ? 'none' : '';
+  $('#xsetup').hidden = /"text"/.test(LS.getItem('carnet') || '') || /"ms":[1-9]/.test(LS.getItem('journal') || '');   // déjà des données ici : rien à récupérer
   openSheet($('#setup'));
 }
 $('#copy').onclick = () => navigator.clipboard?.writeText(REDIRECT).then(() => $('#copy').textContent = 'Copié ✓');
@@ -2058,7 +2142,7 @@ const menuEl = $('#menu');
 const ICONS = {
   artist: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="10" r="3"/><path d="M6.6 18.3c1.2-2.2 3.1-3.3 5.4-3.3s4.2 1.1 5.4 3.3"/></svg>',
   queue: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M4 6.5h12M4 11.5h12M4 16.5h7"/><path d="M15.6 14.1v5.8l4.8-2.9z" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg>',
-  journal: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M12 3.4a8.6 8.6 0 1 1-8.1 5.7"/><path d="M12 7a5 5 0 1 1-4.6 3"/><circle cx="12" cy="12" r="1.5" fill="#fff" stroke="none"/></svg>',
+  journal: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 19.5v-6M9.67 19.5V8.5M14.33 19.5v-8M19 19.5V4.5"/></svg>',
   carnet: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3.8h10a1.2 1.2 0 0 1 1.2 1.2v15.2L12 16.6l-6.2 3.6V5A1.2 1.2 0 0 1 7 3.8z"/></svg>',
   album: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="3"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".9" fill="#fff"/></svg>',
   trans: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6h9M8 4v2M5.6 6c.7 2.7 2.6 4.6 5.2 5.4M10.6 6c-.7 2.9-2.8 5-6.2 6.2"/><path d="M12.6 20.2l3.6-8.6 3.6 8.6M14 17h4.4"/></svg>',
@@ -2066,13 +2150,17 @@ const ICONS = {
 const PAGE_NAMES = { artist: 'À propos de l’artiste', album: 'L’album', queue: 'À suivre', journal: 'Journal d’écoute', carnet: 'Carnet' };
 const CHEV = '<svg class="mchev" viewBox="0 0 9 15" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>';
 const sw = id => `<i class="msw" id="${id}"></i>`;
+const RELOAD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2 12.9A7.3 7.3 0 1 1 16.9 6.7"/><path d="M17.4 3v4.2h-4.2"/></svg>';
 menuEl.innerHTML = `<div class="mpane" id="mmain">
 <div class="mtiles">${VIEWS.map(v => `<button class="mt" data-v="${v}" role="menuitemradio">${VIEW_ICON[v]}<span>${VIEW_NAMES[v]}</span></button>`).join('')}</div>
+<div class="msep"></div>
+<div class="mi nohit"><span>Pochette</span><div class="mseg" id="mpstyle" role="radiogroup" aria-label="Style de la pochette"><button data-v="color" role="radio">Couleur</button><button data-v="glass" role="radio">Verre</button></div></div>
+<button class="mi" id="transbtn" role="menuitemcheckbox"><span>Traduire les paroles</span><i class="msw"></i></button>
+<button class="mi" id="mrelyr" role="menuitem"><span>Recharger les paroles</span>${RELOAD_ICON}</button>
 <div class="msep"></div>
 ${Object.keys(PAGE_NAMES).map(k => `<button class="mi" data-p="${k}" role="menuitem"><span>${PAGE_NAMES[k]}</span>${ICONS[k]}</button>`).join('')}
 <div class="msep"></div>
 <button class="mi" id="mcolor" role="menuitem"><span>Couleur du fond…</span><i class="mdot" id="mcdot"></i></button>
-<button class="mi" id="transbtn" role="menuitemcheckbox"><span>Traduire les paroles</span><i class="msw"></i></button>
 <button class="mi" id="sharebtn" role="menuitem"><span>Partager en image…</span>${SHARE_ICON}</button>
 <div class="msep"></div>
 <button class="mi" id="msetbtn" role="menuitem"><span>Réglages</span>${CHEV}</button>
@@ -2081,14 +2169,13 @@ ${Object.keys(PAGE_NAMES).map(k => `<button class="mi" data-p="${k}" role="menui
 <button class="mi mback" id="mback"><svg viewBox="0 0 9 15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 1.5l-6 6 6 6"/></svg><span>Réglages</span></button>
 <div class="msep"></div>
 <div class="mi nohit"><span>Synchro</span><div class="mstep"><button id="offm" aria-label="Paroles plus tôt">−</button><b id="offlab">0,0 s</b><button id="offp" aria-label="Paroles plus tard">+</button></div></div>
-<div class="mi nohit"><span>Pochette</span><div class="mseg" id="mpstyle"><button data-v="color">Couleur</button><button data-v="glass">Verre</button></div></div>
 <button class="mi" data-sw="anim"><span>Fond animé</span><i class="msw"></i></button>
 <button class="mi" data-sw="plogo"><span>Logo Spotify</span><i class="msw"></i></button>
 <button class="mi" data-sw="wake"><span>Écran toujours allumé</span><i class="msw"></i></button>
 <button class="mi" data-sw="wx"><span>Météo en Veille</span><i class="msw"></i></button>
 <div class="msep"></div>
 <button class="mi" id="mnews"><span>Nouveautés</span></button>
-<button class="mi" id="mrelyr"><span>Recharger les paroles</span></button>
+<button class="mi" id="mxfer"><span>Transférer mes données…</span></button>
 <button class="mi" id="mjclear"><span>Effacer le journal</span></button>
 <button class="mi warn" id="mlogout"><span>Se déconnecter</span></button>
 <div class="minfo" id="minfo"></div>
@@ -2099,9 +2186,9 @@ const mglass = document.createElement('div'); mglass.className = 'mglass glass';
 const mscroll = document.createElement('div'); mscroll.className = 'mscroll';
 const mhl = document.createElement('i'); mhl.className = 'mhl';
 mscroll.append(mhl, ...[...menuEl.children]); menuEl.append(mglass, mscroll);
-menuEl.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+menuEl.querySelectorAll('.mt[data-v]').forEach(b => b.onclick = () => {
   const v = b.dataset.v; tick();
-  menuEl.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b));
+  menuEl.querySelectorAll('.mt[data-v]').forEach(x => x.classList.toggle('on', x === b));
   setTimeout(closeMenu, 160);
   if (v !== view) setTimeout(() => setView(v), 200);
 });
@@ -2141,23 +2228,31 @@ $('#mback').onclick = () => menuPane(false);
 function fmtOff(o) { return (o > 0 ? '+' : o < 0 ? '−' : '') + Math.abs(o).toFixed(1).replace('.', ',') + ' s'; }
 function syncSettings() {
   $('#offlab').textContent = fmtOff(offset);
-  const ps = LS.getItem('pstyle') || 'color';
-  $('#mpstyle').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === ps));
   const on = { anim: LS.getItem('anim') !== '0', plogo: LS.getItem('plogo') !== '0', wake: LS.getItem('wake') !== '0', wx: LS.getItem('wx') === '1' };
   mset.querySelectorAll('[data-sw]').forEach(b => b.classList.toggle('on', on[b.dataset.sw]));
   $('#mjclear span').textContent = 'Effacer le journal'; $('#mjclear').classList.remove('warn'); delete $('#mjclear').dataset.sure;
   $('#mlogout span').textContent = DEMO ? 'Quitter la démo' : 'Se déconnecter'; delete $('#mlogout').dataset.sure;
-  $('#minfo').textContent = `Paroles · version ${APP_VERSION}`;
+  $('#minfo').textContent = `Lyre · version ${APP_VERSION}`;
 }
 const setOff = o => { offset = Math.round(clamp(o, -2, 2) * 10) / 10; LS.setItem('offset', offset); $('#off').value = offset; $('#offlab').textContent = fmtOff(offset); tick(); };
 $('#offm').onclick = () => setOff(offset - 0.1);
 $('#offp').onclick = () => setOff(offset + 0.1);
-$('#mpstyle').querySelectorAll('button').forEach(b => b.onclick = () => { setPStyle(b.dataset.v); tick(); syncSettings(); });
+// Le style de la pochette, d'un geste depuis le menu : la pastille glisse d'un choix à l'autre
+function syncPStyle() {
+  const ps = LS.getItem('pstyle') === 'glass' ? 'glass' : 'color', m = $('#mpstyle');
+  m.classList.toggle('r', ps === 'glass');
+  m.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === ps); b.setAttribute('aria-checked', b.dataset.v === ps); });
+}
+$('#mpstyle').querySelectorAll('button').forEach(b => b.onclick = () => {
+  if ((LS.getItem('pstyle') === 'glass' ? 'glass' : 'color') === b.dataset.v) return;
+  setPStyle(b.dataset.v); tick(); syncPStyle();
+});
 mset.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {        // on réutilise les vrais interrupteurs (et leur logique)
   const box = $('#' + b.dataset.sw); box.checked = !b.classList.contains('on'); box.dispatchEvent(new Event('change')); lens(b);
   b.classList.toggle('on', box.checked); tick();
 });
 $('#mnews').onclick = () => { closeMenu(); setTimeout(openNews, 250); };
+$('#mxfer').onclick = () => { closeMenu(); setTimeout(() => openPage('transfer'), 140); };
 $('#mrelyr').onclick = () => { closeMenu(); if (curItem) loadLyrics(curItem, true); toast('Paroles rechargées'); };
 const twoStep = (b, label, sure, act) => {
   if (!b.dataset.sure) { tick(); b.dataset.sure = '1'; b.classList.add('warn'); b.querySelector('span').textContent = sure; clearTimeout(b._t);
@@ -2171,12 +2266,13 @@ $('#mlogout').onclick = () => DEMO ? (location.href = REDIRECT) : twoStep($('#ml
 /* Ressorts « à la Apple » : une durée perçue et un rebond (comme Spring(duration:bounce:) de SwiftUI),
    traduits en courbe CSS linear() pour que le navigateur les joue tout seul, sans à-coup */
 const LIN = (() => { try { return CSS.supports('animation-timing-function', 'linear(0, 1)'); } catch (e) { return false; } })();
-function springCurve(duration = .5, bounce = 0) {
-  const key = duration + '|' + bounce; if (springCurve[key]) return springCurve[key];
+function springCurve(duration = .5, bounce = 0, v0 = 0) {
+  v0 = Math.round(clamp(+v0 || 0, -40, 40) * 10) / 10;        // vitesse de départ, en « trajets par seconde » : le mouvement prolonge le geste
+  const key = duration + '|' + bounce + '|' + v0; if (springCurve[key]) return springCurve[key];
   const w0 = 2 * Math.PI / duration, z = bounce >= 0 ? 1 - bounce : 1 / (1 + bounce);
   const x = t => {
-    if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + z * w0 / wd * Math.sin(wd * t)); }
-    return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+    if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 - v0) / wd * Math.sin(wd * t)); }
+    return 1 - Math.exp(-w0 * t) * (1 + (w0 - v0) * t);
   };
   let T = duration;
   for (let t = 3 * duration; t > 0; t -= .004) if (Math.abs(1 - x(t)) > .0015) { T = t + .004; break; }
@@ -2205,8 +2301,8 @@ function openMenu() {
   menuEl.style.cssText = down
     ? `left:${left}px;top:${Math.round(b.top)}px;width:${W}px;max-height:calc(${Math.round(below)}px - env(safe-area-inset-bottom))`
     : `left:${left}px;top:auto;bottom:${Math.round(innerHeight - b.bottom)}px;width:${W}px;max-height:calc(${Math.round(above)}px - env(safe-area-inset-top))`;
-  menuEl.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === view));
-  $('#transbtn').classList.toggle('on', transOn());
+  menuEl.querySelectorAll('.mt[data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === view));
+  $('#transbtn').classList.toggle('on', transOn()); syncPStyle();
   $('#mcdot').style.background = chosenColor() || BG.auto;
   hlTarget(null, true);
   menuEl.classList.remove('closing'); menuEl.classList.add('open');
@@ -2337,8 +2433,11 @@ ctrlsEl.addEventListener('pointerdown', e => {
 function viewEntered(v, dir = 0) {
   if (v === 'lyrics') setTimeout(() => { if (view === 'lyrics' && !pageKind) hint('carnet', 'Astuce : appuie longuement sur une ligne, puis glisse pour garder tout un passage dans ton Carnet.', 0); }, 2200);
   const el = dir ? $(SWEL[v]) : { lyrics: $('#viewport'), card: pwrap, vinyl: $('#vinyl'), standby: $('#sbwrap') }[v];
-  if (el && !RM.matches) el.animate([{ opacity: 0, transform: dir ? `translate3d(${dir * innerWidth * .3}px,0,0)` : 'scale(.94)', filter: 'blur(14px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
-    { duration: dir ? 560 : 700, easing: 'cubic-bezier(.22,1,.36,1)' });
+  if (el && !RM.matches) {
+    const v0 = SWP.v0 || 0; SWP.v0 = 0;
+    el.animate([{ transform: dir ? `translate3d(${(dir * innerWidth * .24).toFixed(1)}px,0,0)` : 'scale(.955)' }, { transform: 'none' }], springCurve(dir ? .5 : .55, 0, v0));
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dir ? 240 : 340, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  }
   setTimeout(() => hint('swipe', 'Astuce : glisse vers la gauche ou la droite pour changer de mode', 0), 4500);
   if (v === 'card') { hint('flip', 'Fais tourner la pochette du doigt'); peekCard(); setTimeout(wetWarm, 900); }
   if (v === 'vinyl') { vinylEnter(); hint('vinyl', 'Fais tourner le disque pour avancer · le bras lance ou met en pause'); }
@@ -2389,13 +2488,18 @@ function swipeEnd(e) {
   swallowClick = true; setTimeout(() => swallowClick = false, 400);
   const el = SWP.el, i = VIEWS.indexOf(view), raw = e.clientX - SWP.x0;
   const dir = (raw < -60 || SWP.v < -450) ? 1 : (raw > 60 || SWP.v > 450) ? -1 : 0, j = i + dir;
-  if (!dir || j < 0 || j >= VIEWS.length) {                          // on revient en place
-    el.animate([{ transform: el.style.transform, opacity: el.style.opacity }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.32,.72,0,1)' });
+  if (!dir || j < 0 || j >= VIEWS.length) {                          // on revient en place, avec l'élan du doigt
+    const back = Math.abs(SWP.dx) > 2 ? -SWP.v / Math.abs(SWP.dx) * Math.sign(SWP.dx) : 0;
+    el.animate([{ transform: el.style.transform }, { transform: 'none' }], springCurve(.45, .12, back));
+    el.animate([{ opacity: el.style.opacity }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
     el.style.transform = ''; el.style.opacity = ''; showDots(900); return;
   }
   const from = { transform: el.style.transform, opacity: el.style.opacity };
   el.style.transform = ''; el.style.opacity = '';
-  const out = RM.matches ? null : el.animate([from, { transform: `translate3d(${-dir * innerWidth * .32}px,0,0)`, opacity: 0, filter: 'blur(8px)' }], { duration: 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+  const to = -dir * innerWidth * .3, speed = Math.max(900, Math.abs(SWP.v));       // la page continue à la vitesse du doigt
+  SWP.v0 = Math.min(6, speed / (innerWidth * .24));
+  const out = RM.matches ? null : el.animate([from, { transform: `translate3d(${to.toFixed(1)}px,0,0)`, opacity: 0 }],
+    { duration: clamp(Math.abs(to - SWP.dx) / speed * 1000, 110, 210), easing: 'cubic-bezier(.3,.3,.6,1)', fill: 'forwards' });
   const go = () => { out?.cancel(); setView(VIEWS[j], dir); showDots(); tick(); };
   out ? (out.onfinish = go) : go();
 }
@@ -3199,7 +3303,7 @@ async function openShare(make = renderShare, base) {
     if (!blob) throw new Error('image vide');
     if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
     img.src = URL.createObjectURL(blob);
-    const name = (base || $('#ptitle').textContent || 'Paroles').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) + ' – Paroles.png';
+    const name = (base || $('#ptitle').textContent || 'Lyre').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) + ' – Lyre.png';
     shareFile = new File([blob], name, { type: 'image/png' });
     go.textContent = navigator.canShare?.({ files: [shareFile] }) ? 'Partager…' : 'Enregistrer l’image';
     go.disabled = false;
@@ -3216,19 +3320,15 @@ $('#shclose').onclick = () => closeSheet($('#share'));
 $('#share').addEventListener('click', e => { if (e.target === $('#share')) closeSheet($('#share')); });
 
 /* ================= Nouveautés (une fois, après la mise à jour) ================= */
-const NEWS_V = '13';
+const NEWS_V = '14';
 const ic = (svg, c) => `<i style="--c:${c}">${svg.replace(/#fff/g, 'currentColor')}</i>`;
+const LYRE_GLYPH = '<svg viewBox="212 193 600 600" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M318 250C372 250 400 300 372 380C330 486 322 626 404 706C458 758 566 758 620 706C702 626 694 486 652 380C624 300 652 250 706 250" stroke-width="56"/><path d="M384 372H640" stroke-width="48"/><path d="M454 372V724M570 372V724" stroke-width="30" opacity=".5"/><path d="M512 372V736" stroke-width="30"/></svg>';
 const NEWS = [
-  ['passage', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="6.5" width="17" height="11" rx="4"/><path d="M7.5 10.6h9M7.5 13.6h5.5"/><circle cx="3.5" cy="4.4" r="1.6" fill="#fff" stroke="none"/><circle cx="20.5" cy="19.6" r="1.6" fill="#fff" stroke="none"/></svg>', '#ffd60a'), 'Garde tout un passage', 'Appuie longuement sur une ligne, puis glisse vers le haut ou le bas : le verre enveloppe tout le passage. Touche Garder, et il rejoint ton Carnet en une seule citation.'],
-  ['menu', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="5"/><path d="M7.5 10h9M7.5 14h6"/></svg>', '#64d2ff'), 'Un menu en verre liquide', 'Il naît du bouton en haut. Pose le doigt sur une option et glisse : un reflet de verre te suit. Lâche pour choisir.'],
-  ['card', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="3"/><path d="M3 9.5c-1.2 1.6-1.2 3.4 0 5M21 9.5c1.2 1.6 1.2 3.4 0 5"/></svg>', '#ff9f0a'), 'La pochette tourne à nouveau', 'Fais-la pivoter du doigt, aussi loin que tu veux. Au dos, garde le doigt appuyé pour dessiner dans la buée.'],
-  ['swipe', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8l-4 4 4 4M15.5 8l4 4-4 4"/></svg>', '#ffd60a'), 'Glisse pour changer de mode', 'Fais glisser ton doigt vers la gauche ou la droite : Paroles, Pochette, Vinyle, Veille. Tout le reste est dans le bouton en haut.'],
-  ['artist', ic(ICONS.artist, '#ff375f'), 'L’artiste et l’album', 'Touche le nom de l’artiste ou le titre en haut : photo, biographie, liste des titres, l’histoire du disque.'],
-  ['journal', ic(ICONS.journal, '#32d74b'), 'Journal d’écoute', 'Trois anneaux à remplir chaque jour, les couleurs de ta journée, et ta semaine en image à partager.'],
-  ['carnet', ic(ICONS.carnet, '#ff9f0a'), 'Carnet', 'Appuie longuement sur une ligne de paroles et glisse pour choisir le passage, puis partage-le en citation.'],
-  ['trans', ic(ICONS.trans, '#0a84ff'), 'Traduction', 'Les paroles en langue étrangère, traduites en français sous chaque ligne.'],
-  ['queue', ic(ICONS.queue, '#bf5af2'), 'À suivre', 'La file d’attente et la télécommande : précédent, lecture, suivant.'],
-  ['standby', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.2A7.8 7.8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/><path d="M15.2 3.6h3.4l-3.4 3.8h3.4" stroke-width="1.5"/></svg>', '#64d2ff'), 'Veille, pour la nuit', 'La météo à côté de l’heure, et une minuterie : la musique baisse doucement, puis s’arrête.'],
+  ['lyre', ic(LYRE_GLYPH, '#bf5af2'), 'Paroles devient Lyre', 'Un nouveau nom, une nouvelle icône. Pour la voir sur ton écran d’accueil, touche ici : ton Carnet te suit.'],
+  ['play', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3.8h10a1.2 1.2 0 0 1 1.2 1.2v15.2L12 16.6l-6.2 3.6V5A1.2 1.2 0 0 1 7 3.8z"/><path d="M10.3 7.4v5.4l4.4-2.7z" fill="#fff" stroke-width="1.1"/></svg>', '#ff9f0a'), 'Écoute tes passages', 'Dans le Carnet, Écouter lance le morceau pile au passage gardé, quoi que tu écoutes, sans quitter Lyre.'],
+  ['journal', ic(ICONS.journal, '#32d74b'), 'Un Journal limpide', 'Ton temps d’écoute de la semaine, jour par jour et morceau par morceau.'],
+  ['menu', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="5"/><path d="M7.5 10h9M7.5 14h6"/></svg>', '#64d2ff'), 'Tout sous la main', 'Le style de la pochette et Recharger les paroles sont maintenant dans le menu.'],
+  ['fluid', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14.5c2.4 0 2.9-5 5.3-5s2.9 5 5.3 5 2.9-5 5.4-5"/></svg>', '#ff375f'), 'Plus fluide', 'Les pages suivent ton doigt et se posent en douceur. Sur tablette, à l’horizontale, le menu se range en haut.'],
 ];
 $('#nrows').innerHTML = NEWS.map(([k, i, b, p]) => `<div class="nrow" data-k="${k}">${i}<div><b>${b}</b><p>${p}</p></div></div>`).join('');
 function openNews() {
@@ -3248,9 +3348,13 @@ $('#nrows').querySelectorAll('.nrow').forEach(r => r.onclick = () => {
   else if (k === 'trans') closeNews(() => { if (!transOn()) setTrans(true); else toast('La traduction est déjà activée'); });
   else if (k === 'share') closeNews(openShare);
   else if (k === 'swipe') closeNews(() => showDots(2600));
+  else if (k === 'lyre') closeNews(() => openPage('transfer'));
+  else if (k === 'play') closeNews(() => openPage('carnet'));
+  else if (k === 'fluid') closeNews();
   else if (k === 'passage') closeNews(() => { const go = view !== 'lyrics'; if (go) setView('lyrics'); setTimeout(() => toast('Appuie longuement sur une ligne, puis glisse vers le bas.', 4600), go ? 650 : 0); });
   else closeNews(openMenu);
 });
+$('#xsetup').onclick = () => xPaste($('#xsarea'));
 $('#newsbtn').onclick = () => { closeSheet($('#sheet')); setTimeout(openNews, 320); };
 
 
@@ -3260,22 +3364,79 @@ const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const norm = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const PAGES = {};
 let pageKind = null, pgTok = 0;
+/* La feuille est pilotée par un seul nombre : 0 cachée, 1 présentée. Le doigt la tient, un ressort la pose,
+   et on peut la reprendre en plein mouvement (rien n'attend la fin d'une animation) */
+const appEl = $('#app'), dimEl = $('#dim'), SH = { a: [], drag: null, p: 0 };
+const sheetWide = () => innerWidth >= 700 && innerHeight >= 600;
+function sheetGeom() { return { h: pageEl.offsetHeight + 40, dy: safeArea().t * .45 + 8, k: sheetWide() ? 0 : 1 }; }
+function sheetState(p, G) {
+  const q = Math.max(0, p) * G.k;
+  return {
+    page: { transform: `translateY(${((1 - p) * G.h).toFixed(1)}px)` },
+    app: { transform: `translateY(${(q * G.dy).toFixed(2)}px) scale(${(1 - .08 * q).toFixed(4)})`, borderRadius: (q > .002 ? 40 : 0) + 'px' },
+    dim: { opacity: clamp(.42 * p, 0, .5).toFixed(3) },
+  };
+}
+function sheetNow(G) {
+  try { const m = new DOMMatrixReadOnly(getComputedStyle(pageEl).transform); return clamp(1 - m.m42 / G.h, 0, 1.1); } catch (e) { return pageEl.classList.contains('open') ? 1 : 0; }
+}
+function sheetApply(p, G) {
+  const S = sheetState(p, G);
+  pageEl.style.transform = S.page.transform; appEl.style.transform = S.app.transform; appEl.style.borderRadius = S.app.borderRadius; dimEl.style.opacity = S.dim.opacity;
+}
+function sheetClear() { pageEl.style.transform = appEl.style.transform = appEl.style.borderRadius = dimEl.style.opacity = ''; }
+function sheetTo(target, v = 0) {             // v : vitesse du doigt en px/s, vers le bas = positif
+  const G = sheetGeom(), p0 = sheetNow(G);
+  SH.a.forEach(x => x.cancel()); SH.a = []; SH.drag = null;
+  pageEl.classList.toggle('open', !!target); pageEl.classList.toggle('closing', !target);
+  document.body.classList.toggle('sheeted', !!target);
+  sheetClear();
+  const end = () => { if (!target) pageEl.classList.remove('closing'); SH.a = []; };
+  if (RM.matches) {                            // mouvements réduits : un simple fondu, sans glissement
+    SH.a = [pageEl.animate([{ opacity: target ? 0 : 1 }, { opacity: target ? 1 : 0 }], { duration: 220, easing: 'ease-out' })];
+    SH.a[0].onfinish = end; return;
+  }
+  const dist = Math.abs(target - p0) * G.h, v0 = dist > 2 ? (target > p0 ? -v : v) / dist : 0;
+  const sp = springCurve(.5, 0, v0), A = sheetState(p0, G), B = sheetState(target, G);
+  SH.a = [pageEl.animate([A.page, B.page], sp), appEl.animate([A.app, B.app], sp), dimEl.animate([A.dim, B.dim], { ...sp, easing: 'cubic-bezier(.2,.7,.3,1)' })];
+  SH.a[0].onfinish = end;
+}
+function sheetDragStart() {                    // le doigt attrape la feuille, même au milieu d'une animation
+  const G = sheetGeom(), p = sheetNow(G);
+  SH.a.forEach(x => x.cancel()); SH.a = [];
+  SH.drag = { G, p0: p }; SH.p = p; sheetApply(p, G);
+  document.body.classList.add('sheetdrag'); try { getSelection()?.removeAllRanges(); } catch (e) {}
+}
+function sheetDragMove(dy) {
+  const d = SH.drag; if (!d) return;
+  let p = d.p0 - dy / d.G.h;
+  if (p > 1) p = 1 + 22 * Math.tanh((p - 1) * d.G.h / 90) / d.G.h;      // vers le haut, elle résiste comme un élastique
+  SH.p = p; sheetApply(p, d.G);
+}
+function sheetDragEnd(v) {
+  const d = SH.drag; document.body.classList.remove('sheetdrag'); if (!d) return;
+  const moved = (1 - SH.p) * d.G.h;
+  const close = moved > Math.min(150, d.G.h * .28) || (v > 650 && moved > 16);
+  if (close && v < 0 && moved < d.G.h * .5) return sheetTo(1, v);        // relancée vers le haut : elle revient
+  if (close) closePage(v); else sheetTo(1, v);
+}
 function openPage(kind, arg) {
   if (!PAGES[kind]) return;
   if (SEL.on) selEnd();
   closeTray();
-  const again = pageKind === kind;
+  const again = pageKind === kind && pageEl.classList.contains('open');
   pageKind = kind; pgTok++;
   pgBody.textContent = ''; pgScroll.scrollTop = 0;
   PAGES[kind](arg);
-  if (!again) { document.body.classList.add('sheeted'); pageEl.classList.add('open'); tick(); }
-  if (!RM.matches) [...pgBody.querySelectorAll(':scope > *, .pgin > *')].slice(0, 9).forEach((el, i) =>   // le contenu arrive en cascade
-    el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: (again ? 0 : 140) + i * 45, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  if (!again) { sheetTo(1); tick(); }
+  if (!RM.matches) { const sp = springCurve(.6, 0);                       // le contenu arrive en cascade, sans traîner
+    [...pgBody.querySelectorAll(':scope > *, .pgin > *')].slice(0, 8).forEach((el, i) =>
+      el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { ...sp, delay: (again ? 0 : 70) + i * 32, fill: 'backwards' })); }
   pokeUI();
 }
-function closePage() {
+function closePage(v) {
   if (!pageKind) return;
-  document.body.classList.remove('sheeted'); pageEl.classList.remove('open');
+  sheetTo(0, typeof v === 'number' ? v : 0);
   pageKind = null; pgTok++; pokeUI();
 }
 function refreshPage() { if (pageKind) { const y = pgScroll.scrollTop; pgTok++; pgBody.textContent = ''; PAGES[pageKind](); pgScroll.scrollTop = y; } }
@@ -3286,23 +3447,21 @@ $('#dim').onclick = closePage;
 {
   const head = $('.pghead'); let d = null;
   head.addEventListener('pointerdown', e => {
-    if (e.target.closest('.pgx')) return;
-    d = { y0: e.clientY, dy: 0, lt: performance.now(), ly: e.clientY, v: 0 };
-    pageEl.style.transition = 'none';
+    if (e.target.closest('.pgx') || !pageKind) return;
+    d = { y0: e.clientY, lt: performance.now(), ly: e.clientY, v: 0, on: false };
     try { head.setPointerCapture(e.pointerId); } catch (_) {}
   });
   head.addEventListener('pointermove', e => {
     if (!d) return;
-    const dy = e.clientY - d.y0, now = performance.now();
-    d.v = (e.clientY - d.ly) / Math.max(8, now - d.lt) * 1000; d.ly = e.clientY; d.lt = now;
-    d.dy = dy > 0 ? dy : -18 * Math.tanh(-dy / 60);
-    pageEl.style.transform = `translateY(${d.dy.toFixed(1)}px)`;
+    const now = performance.now();
+    if (!d.on) { if (Math.abs(e.clientY - d.y0) < 3) return; d.on = true; d.y0 = e.clientY; d.ly = e.clientY; d.lt = now; sheetDragStart(); }
+    d.v = d.v * .35 + (e.clientY - d.ly) / Math.max(8, now - d.lt) * 1000 * .65; d.ly = e.clientY; d.lt = now;
+    sheetDragMove(e.clientY - d.y0);
   });
   const end = () => {
     if (!d) return;
-    const close = d.dy > 130 || (d.v > 700 && d.dy > 20);
-    d = null; pageEl.style.transition = ''; pageEl.style.transform = '';
-    if (close) closePage();
+    const x = d; d = null;
+    if (x.on) sheetDragEnd(performance.now() - x.lt > 90 ? 0 : x.v);
   };
   head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
 }
@@ -3312,17 +3471,15 @@ $('#dim').onclick = closePage;
   pgScroll.addEventListener('touchmove', e => {
     if (!t0) return;
     const y = e.touches[0].clientY, dy = y - t0.y, now = performance.now();
-    if (!t0.on) { if (dy > 6 && pgScroll.scrollTop <= 0) { t0.on = true; t0.y = y; pageEl.style.transition = 'none'; } else if (dy < 0) { t0 = null; return; } else return; }
+    if (!t0.on) { if (dy > 6 && pgScroll.scrollTop <= 0) { t0.on = true; t0.y = y; t0.ly = y; t0.lt = now; sheetDragStart(); } else if (dy < 0) { t0 = null; return; } else return; }
     e.preventDefault();
-    t0.v = (y - t0.ly) / Math.max(8, now - t0.lt) * 1000; t0.ly = y; t0.lt = now;
-    t0.dy = Math.max(0, y - t0.y);
-    pageEl.style.transform = `translateY(${t0.dy.toFixed(1)}px)`;
+    t0.v = t0.v * .35 + (y - t0.ly) / Math.max(8, now - t0.lt) * 1000 * .65; t0.ly = y; t0.lt = now;
+    sheetDragMove(Math.max(0, y - t0.y));
   }, { passive: false });
   const end = () => {
     if (!t0?.on) { t0 = null; return; }
-    const close = t0.dy > 140 || (t0.v > 800 && t0.dy > 24);
-    t0 = null; pageEl.style.transition = ''; pageEl.style.transform = '';
-    if (close) closePage();
+    const x = t0; t0 = null;
+    sheetDragEnd(performance.now() - x.lt > 90 ? 0 : x.v);
   };
   pgScroll.addEventListener('touchend', end); pgScroll.addEventListener('touchcancel', end);
 }
@@ -3448,9 +3605,9 @@ async function spotifyAlbum(id) {
   return a;
 }
 function demoAlbum() {
-  const J = demoJournal(), ts = [{ id: 'demo', name: 'Démo', artists: [{ name: 'Paroles' }], duration_ms: 46000, track_number: 1 }]
-    .concat(Object.values(J.t).slice(0, 9).map((x, i) => ({ id: 'x' + i, name: x.n, artists: [{ name: 'Paroles' }], duration_ms: (160 + i * 17) * 1000, track_number: i + 2 })));
-  return { name: 'Démo', album_type: 'album', release_date: '2026-12-10', label: 'Paroles', total_tracks: ts.length, artists: [{ name: 'Paroles' }], images: curItem.album.images, tracks: { items: ts }, copyrights: [{ type: 'P', text: '2026 Paroles' }] };
+  const J = demoJournal(), ts = [{ id: 'demo', name: 'Démo', artists: [{ name: 'Lyre' }], duration_ms: 46000, track_number: 1 }]
+    .concat(Object.values(J.t).slice(0, 9).map((x, i) => ({ id: 'x' + i, name: x.n, artists: [{ name: 'Lyre' }], duration_ms: (160 + i * 17) * 1000, track_number: i + 2 })));
+  return { name: 'Démo', album_type: 'album', release_date: '2026-12-10', label: 'Lyre', total_tracks: ts.length, artists: [{ name: 'Lyre' }], images: curItem.album.images, tracks: { items: ts }, copyrights: [{ type: 'P', text: '2026 Lyre' }] };
 }
 async function playFrom(albumUri, i) {
   tick();
@@ -3507,7 +3664,7 @@ $('#vartist').onclick = () => { tick(); openPage('artist'); };
 /* ================= Journal d'écoute : il se remplit tout seul, et reste sur l'appareil ================= */
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const keyDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
-function jLoad() { try { const j = JSON.parse(LS.getItem('journal') || 'null'); if (j && j.d && j.t) { j.known ||= []; return j; } } catch (e) {} return { d: {}, t: {}, known: [], since: dayKey() }; }
+function jLoad() { try { const j = JSON.parse(LS.getItem('journal') || 'null'); if (j && j.d && j.t) { j.known ||= []; Object.values(j.d).forEach(D => delete D.s); return j; } } catch (e) {} return { d: {}, t: {}, known: [], since: dayKey() }; }
 let jr = jLoad();
 function jSave() {
   if (DEMO) return;
@@ -3529,11 +3686,9 @@ setInterval(() => {
   const an = curItem.artists?.[0]?.name || curItem.show?.name || '';
   day.ms += dt; day.h[d.getHours()] += dt; day.t[id] = (day.t[id] || 0) + dt;
   if (an) day.a[an] = (day.a[an] || 0) + dt;
-  if (!jr.t[id]) jr.t[id] = { n: curItem.name, a: an, ai: curItem.artists?.[0]?.id || '', c: smallCover(curItem) };
+  if (!jr.t[id]) jr.t[id] = { n: curItem.name, a: an, ai: curItem.artists?.[0]?.id || '', c: smallCover(curItem), ...(curItem.type === 'episode' ? { k: 'episode' } : {}) };
   const big0 = curItem.album?.images?.[0]?.url || curItem.images?.[0]?.url;
   if (big0 && BG.url === big0 && BG.palette.length) jr.t[id].col = BG.auto;          // la couleur de la pochette
-  day.s ||= [];
-  if (day.s[day.s.length - 1]?.[1] !== id) day.s.push([d.getHours() * 60 + d.getMinutes(), id]);
   if (day.t[id] >= 30000 && !jr.known.includes(id)) { jr.known.push(id); day.n.push(id); if (jr.known.length > 6000) jr.known.splice(0, 1000); }
   if ((jDirty += dt) > 15000) { jDirty = 0; jSave(); }
 }, 1000);
@@ -3541,83 +3696,232 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) jSave
 addEventListener('pagehide', jSave);
 
 
-// Le nom d'une couleur, à la française
-function colorName(hex) {
-  const [h, sa, l] = hexHsl(hex);
-  if (sa < .12) return l < .3 ? 'Anthracite' : l > .7 ? 'Perle' : 'Gris tourterelle';
-  const N = [[12, 'Rouge cerise', 'Corail'], [35, 'Ambre', 'Pêche'], [55, 'Or', 'Champagne'], [75, 'Olive', 'Citron'], [150, 'Émeraude', 'Menthe'],
-    [190, 'Canard', 'Lagon'], [215, 'Bleu nuit', 'Azur'], [250, 'Indigo', 'Lavande'], [290, 'Violet', 'Lilas'], [330, 'Prune', 'Rose poudré'], [361, 'Rouge cerise', 'Corail']];
-  const e = N.find(x => h < x[0]);
-  return l < .42 ? e[1] : e[2];
+/* La semaine, du lundi au dimanche, comme « Temps d'écran » : un total, sept barres, et le temps passé sur chaque morceau */
+const JW = { wk: 0, day: null, all: false };
+const DLET = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const CHEV_L = '<svg viewBox="0 0 9 15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 1.5l-6 6 6 6"/></svg>';
+const CHEV_R = '<svg viewBox="0 0 9 15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>';
+function weekDays(wk = 0) {
+  const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7 * wk);
+  return Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return dayKey(x); });
 }
-const RING = [
-  { k: 'min', name: 'Écoute', unit: 'min', c1: '#ff2d55', c2: '#ff8fb0', steps: [15, 30, 45, 60, 90, 120, 180] },
-  { k: 'songs', name: 'Morceaux', unit: '', c1: '#32d74b', c2: '#c4f25e', steps: [5, 10, 15, 20, 30, 50] },
-  { k: 'disc', name: 'Découvertes', unit: '', c1: '#0a84ff', c2: '#70d7ff', steps: [1, 2, 3, 5, 8, 12] },
-];
-function goals() { let g = {}; try { g = JSON.parse(LS.getItem('goals') || '{}'); } catch (e) {} return { min: 60, songs: 15, disc: 3, ...g }; }
-function dayStats(D) { return D ? { min: D.ms / 60000, songs: Object.values(D.t).filter(ms => ms >= 30000).length, disc: D.n.length } : { min: 0, songs: 0, disc: 0 }; }
-function ringsSVG(sv, g, pfx, anim) {
-  let defs = '', body = '';
-  RING.forEach((R, i) => {
-    const r = 44 - i * 12.5, C = 2 * Math.PI * r, p = clamp(sv[R.k] / g[R.k]), o = (C * (1 - p)).toFixed(2);
-    defs += `<linearGradient id="${pfx}${i}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${R.c1}"/><stop offset="1" stop-color="${R.c2}"/></linearGradient>`;
-    body += `<circle class="rg-bg" cx="50" cy="50" r="${r}" stroke="${R.c1}" stroke-width="11"/>`;
-    if (p > 0.004) body += `<circle class="rg" cx="50" cy="50" r="${r}" stroke="url(#${pfx}${i})" stroke-width="11" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${anim ? C.toFixed(2) : o}" data-o="${o}"/>`;
-  });
-  return `<svg class="rsvg" viewBox="0 0 100 100" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
+function sumDays(J, keys, f) {
+  const m = {}; keys.forEach(k => { const E = J.d[k]; if (E) for (const [id, ms] of Object.entries(E[f] || {})) m[id] = (m[id] || 0) + ms; });
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
 }
-const LETTERS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
-const hm = m => String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-function ribbon(J, D) {
-  const seq = (D?.s || []).map(([m, id]) => [m, J.t[id]?.col, D.t[id] || 0]).filter(x => x[1]);
-  if (seq.length < 2) return '';
-  const stops = seq.map((x, i) => `${x[1]} ${(i / (seq.length - 1) * 100).toFixed(1)}%`).join(',');
-  const w = {}; seq.forEach(([, c, ms]) => w[c] = (w[c] || 0) + ms);
-  const top = Object.entries(w).sort((a, b) => b[1] - a[1])[0][0];
-  return `<div class="sec"><div class="sh">Les couleurs de ta journée</div>
-    <div class="ribbon"><i style="background:linear-gradient(90deg,${stops})"></i></div>
-    <div class="rbl"><span>${hm(seq[0][0])}</span><span>${hm(seq[seq.length - 1][0])}</span></div>
-    <div class="mycol"><i style="background:${top};--c:${top}88"></i><span>Ta couleur du jour : <b>${colorName(top)}</b></span></div></div>`;
+const durL = ms => ms <= 0 ? '0 min' : ms < 60000 ? 'moins d’1 min' : fmtDur(ms);
+const durA = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60), r = m % 60;     // pour VoiceOver : en toutes lettres
+  return m < 1 ? (ms > 0 ? 'moins d’une minute' : 'aucune écoute') : (h ? h + (h > 1 ? ' heures' : ' heure') : '') + (h && r ? ' ' : '') + (r ? r + (r > 1 ? ' minutes' : ' minute') : ''); };
+const dayLong = k => cap(keyDate(k).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
+function weekRange(days) {
+  const a = keyDate(days[0]), b = keyDate(days[6]);
+  return a.getMonth() === b.getMonth() ? `${a.getDate()} – ${b.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`
+    : `${a.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} – ${b.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`;
 }
-PAGES.journal = (sel) => {
-  const J = DEMO ? demoJournal() : jr, g = goals(), today = dayKey(), k = typeof sel === 'string' ? sel : today, D = J.d[k], sv = dayStats(D);
-  const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(dayKey(d)); }
-  const sum = field => { const m = {}; days.forEach(x => { const E = J.d[x]; if (E) for (const [id, ms] of Object.entries(E[field])) m[id] = (m[id] || 0) + ms; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
-  const tracks = sum('t'), arts = sum('a').slice(0, 5), weekMs = days.reduce((a, x) => a + (J.d[x]?.ms || 0), 0);
-  let streak = 0;
-  for (let d = new Date(), i = 0; i < 400; i++, d.setDate(d.getDate() - 1)) { const E = J.d[dayKey(d)]; if (E && E.ms >= 60000) streak++; else if (i > 0) break; }
-  const h = D?.h || Array(24).fill(0), hmax = Math.max(...h, 1);
-  const title = k === today ? 'Aujourd’hui' : cap(keyDate(k).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
-  const statTxt = (R, v) => R.k === 'min' ? Math.floor(v) : v;
-  const row = (img, round, b, sm, tr, attrs) => `<button class="rw" ${attrs}>${img ? `<img class="ph${round ? ' r' : ''}" src="${esc(img)}" alt="" loading="lazy">` : `<span class="ph${round ? ' r' : ''}"></span>`}<span class="tx"><b>${esc(b)}</b><small>${esc(sm)}</small></span><span class="tr">${tr}</span></button>`;
-  const coverOf = name => { for (const [id] of tracks) if (J.t[id]?.a === name && J.t[id]?.c) return J.t[id].c; return ''; };
-  const empty = !Object.keys(J.d).length;
-  pgBody.innerHTML = `<div class="pgin">
-    <div class="kick">Journal d’écoute</div><div class="lt">${esc(title)}</div>
-    <div class="rings">${ringsSVG(sv, g, 'rb', true)}<div class="legend">${RING.map(R => `<button class="lg" data-k="${R.k}"><span>${R.name}</span><b style="color:${R.c1}">${statTxt(R, sv[R.k])}<small>/${g[R.k]}${R.unit ? ' ' + R.unit : ''}</small></b></button>`).join('')}</div></div>
-    <div class="src">${empty ? 'Ton journal se remplit tout seul quand tu écoutes avec Paroles ouverte.' : 'Touche un objectif pour le changer.'}</div>
-    <div class="sec"><div class="sh">Au fil de la journée <small>${fmtDur(D?.ms || 0)}</small></div>
-      <div class="hours">${h.map((x, i) => `<i class="${x ? '' : 'z'}" style="height:${x ? 6 + 80 * x / hmax : 3}px;animation-delay:${i * 18}ms"></i>`).join('')}</div>
-      <div class="hl"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div></div>
-    ${ribbon(J, D)}
-    <div class="sec"><div class="sh">7 derniers jours <small>${fmtDur(weekMs)}</small></div>
-      <div class="week">${days.map(x => `<button class="wd${x === k ? ' on' : ''}${x === today ? ' today' : ''}" data-d="${x}">${ringsSVG(dayStats(J.d[x]), g, 'w' + x.replace(/-/g, ''), false)}<span>${LETTERS[keyDate(x).getDay()]}</span></button>`).join('')}</div></div>
-    <div class="sec"><div class="stat"><div class="st"><span>Série</span><b>${streak}<small> jour${streak > 1 ? 's' : ''}</small></b></div><div class="st"><span>Morceaux découverts</span><b>${J.known.length}</b></div></div></div>
-    ${arts.length ? `<div class="sec"><div class="sh">Tes artistes <small>7 jours</small></div><div class="grp">${arts.map(([n, ms], i) => row(coverOf(n), true, n, fmtDur(ms), '', `data-an="${esc(n)}" data-ai="${esc(Object.values(J.t).find(t => t.a === n)?.ai || '')}"`)).join('')}</div></div>` : ''}
-    ${tracks.length ? `<div class="sec"><div class="sh">Tes morceaux <small>7 jours</small></div><div class="grp">${tracks.slice(0, 6).map(([id, ms]) => { const t = J.t[id] || {}; return row(t.c, false, t.n || '—', t.a || '', fmtDur(ms), `data-an="${esc(t.a || '')}" data-ai="${esc(t.ai || '')}"`); }).join('')}</div></div>` : ''}
-    ${weekMs > 60000 ? `<button class="pbtn" id="jshare" style="margin-top:26px">${SHARE_ICON}Partager ma semaine</button>` : ''}
-    <div class="src" style="text-align:center;margin-top:26px">Ton journal reste sur cet appareil.<br>Il se remplit quand Paroles est ouverte pendant l’écoute.</div>
+function niceScale(maxMs) {                        // des graduations familières : 15 min, 30 min, 1 h, 2 h…
+  const m = maxMs / 60000, steps = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720];
+  const st = steps.find(x => m / x <= 3) || 720;
+  return { step: st, top: Math.max(st, Math.ceil(m / st) * st) * 60000 };
+}
+const scaleLab = m => m < 60 ? m + ' min' : m % 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m / 60 + ' h';
+function jMaxWeek(J) {                              // la plus ancienne semaine qui a des écoutes
+  const ks = Object.keys(J.d).sort(); if (!ks.length) return 0;
+  return Math.max(0, Math.ceil(Math.round((keyDate(weekDays(0)[0]) - keyDate(ks[0])) / 864e5) / 7));
+}
+PAGES.journal = arg => {
+  if (arg !== 'keep') Object.assign(JW, { wk: 0, day: null, all: false });
+  const J = DEMO ? demoJournal() : jr, empty = !Object.keys(J.d).length;
+  pgBody.innerHTML = `<div class="pgin jrn">
+    <div class="kick">Journal d’écoute</div>
+    <div class="jhead"><div class="jht"><div class="lt" id="jtitle"></div><div class="sub" id="jrange"></div></div>
+      <div class="jnav"><button class="jnb" id="jprev" aria-label="Semaine précédente">${CHEV_L}</button><button class="jnb" id="jnext" aria-label="Semaine suivante">${CHEV_R}</button></div></div>
+    <div class="jsum" aria-live="polite"><span id="jlabel"></span><b id="jtotal"></b><small id="jsub"></small></div>
+    <div class="jchart" id="jchart"><div class="jplot"><div id="jgrid"></div><div class="javg off" id="javg"><span>moy.</span></div></div>
+      <div class="jcols">${DLET.map((l, i) => `<button class="jc" data-i="${i}"><i></i><span aria-hidden="true">${l}</span></button>`).join('')}</div></div>
+    <div id="jlists"></div>
+    ${empty ? '' : `<button class="pbtn" id="jshare" style="margin-top:28px">${SHARE_ICON}Partager ma semaine</button>`}
+    <div class="src jfoot">Ton journal reste sur cet appareil.<br>Il se remplit quand Lyre est ouverte pendant l’écoute.</div>
   </div>`;
-  requestAnimationFrame(() => requestAnimationFrame(() => pgBody.querySelectorAll('.rings .rg').forEach((c, i) => { c.style.transitionDelay = i * 120 + 'ms'; c.setAttribute('stroke-dashoffset', c.dataset.o); })));
-  pgBody.querySelectorAll('.lg').forEach(b => b.onclick = () => {
-    const R = RING.find(x => x.k === b.dataset.k), G = goals(), i = R.steps.indexOf(G[R.k]);
-    G[R.k] = R.steps[(i + 1) % R.steps.length]; LS.setItem('goals', JSON.stringify(G)); tick();
-    const y = pgScroll.scrollTop; PAGES.journal(k); pgScroll.scrollTop = y;
+  jPaint(0, true);
+  $('#jprev').onclick = () => jWeek(1);
+  $('#jnext').onclick = () => jWeek(-1);
+  $('#jshare') && ($('#jshare').onclick = () => { const w = JW.wk; openShare(() => renderWeek(w), 'Ma semaine en musique'); });
+  // toucher un jour : la liste montre ce jour-là ; glisser sur le graphique : semaine précédente ou suivante
+  const ch = $('#jchart'); let g = null;
+  ch.addEventListener('pointerdown', e => { g = { x: e.clientX, y: e.clientY, id: e.pointerId, sw: false }; });
+  ch.addEventListener('pointermove', e => {
+    if (!g || g.id !== e.pointerId || g.sw) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.4) { g.sw = true; jWeek(dx > 0 ? 1 : -1); }
   });
-  $('#jshare') && ($('#jshare').onclick = () => openShare(renderWeek, 'Ma semaine en musique'));
-  pgBody.querySelectorAll('.wd').forEach(b => b.onclick = () => { tick(); const y = pgScroll.scrollTop; PAGES.journal(b.dataset.d); pgScroll.scrollTop = y; });
-  pgBody.querySelectorAll('[data-an]').forEach(b => b.onclick = () => { if (b.dataset.an) { tick(); openPage('artist', { name: b.dataset.an, id: b.dataset.ai || null, c: b.querySelector('img')?.src || '' }); } });
+  ch.addEventListener('pointerup', e => {
+    if (g && g.id === e.pointerId && !g.sw && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 12) { const b = e.target.closest('.jc'); if (b && !b.classList.contains('fut')) jPick(+b.dataset.i); }
+    g = null;
+  });
+  ch.addEventListener('pointercancel', () => g = null);
+  ch.addEventListener('click', e => { if (e.detail === 0) { const b = e.target.closest('.jc'); if (b && !b.classList.contains('fut')) jPick(+b.dataset.i); } });   // clavier
+};
+function jWeek(dw) {
+  const J = DEMO ? demoJournal() : jr, nw = JW.wk + dw;
+  if (nw < 0 || nw > jMaxWeek(J)) {                 // au bout : le graphique résiste, comme un élastique
+    if (!RM.matches) $('#jchart').animate([{ transform: 'none' }, { transform: `translateX(${dw * 12}px)` }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    return;
+  }
+  Object.assign(JW, { wk: nw, day: null, all: false }); tick();
+  jPaint(dw);
+}
+function jPick(i) {
+  const k = weekDays(JW.wk)[i];
+  JW.day = JW.day === k ? null : k; JW.all = false; tick();
+  jPaint(0);
+}
+function jPaint(dir = 0, first = false) {
+  if (!$('#jchart')) return;
+  const J = DEMO ? demoJournal() : jr, days = weekDays(JW.wk), today = dayKey();
+  const ms = days.map(k => J.d[k]?.ms || 0), total = ms.reduce((a, b) => a + b, 0);
+  const elapsed = JW.wk ? 7 : days.indexOf(today) + 1, avg = total / Math.max(1, elapsed);
+  const prev = weekDays(JW.wk + 1).reduce((a, k) => a + (J.d[k]?.ms || 0), 0) / 7;
+  const di = JW.day ? days.indexOf(JW.day) : -1;
+  // l'en-tête
+  $('#jtitle').textContent = JW.wk === 0 ? 'Cette semaine' : JW.wk === 1 ? 'Semaine dernière' : 'Semaine du ' + keyDate(days[0]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  $('#jrange').textContent = weekRange(days);
+  $('#jprev').disabled = JW.wk >= jMaxWeek(J); $('#jnext').disabled = JW.wk === 0;
+  // le résumé : la semaine entière, ou le jour touché
+  if (di >= 0) {
+    const n = sumDays(J, [JW.day], 't').filter(([, v]) => v >= 20000).length;
+    $('#jlabel').textContent = dayLong(JW.day);
+    $('#jtotal').textContent = durL(ms[di]);
+    $('#jsub').textContent = n ? `${n} morceau${n > 1 ? 'x' : ''} écouté${n > 1 ? 's' : ''}` : 'Aucune écoute ce jour-là';
+  } else {
+    let sub = total ? `Soit ${durL(avg)} par jour en moyenne` : JW.wk ? 'Aucune écoute cette semaine' : 'Rien pour l’instant cette semaine';
+    if (total && prev >= 60000) { const d = Math.round((avg / prev - 1) * 100); if (d) sub += `\n${d > 0 ? '↑' : '↓'} ${Math.abs(d)} % par rapport à la semaine ${JW.wk ? 'd’avant' : 'dernière'}`; }
+    $('#jlabel').textContent = 'Temps d’écoute';
+    $('#jtotal').textContent = durL(total);
+    $('#jsub').textContent = sub;
+  }
+  // le graphique : des barres qui partent de zéro, une ligne pour la moyenne, les graduations à droite
+  const { step, top } = niceScale(Math.max(...ms, 60000)), PH = 164;
+  let gl = '<div class="jgl z" style="bottom:0"></div>';
+  const ay = di < 0 && avg ? Math.min(avg, top) / top * PH : -99;           // une graduation trop proche de « moy. » s'efface
+  for (let v = step; v * 60000 <= top + 1; v += step) { const y = v * 60000 / top * PH; gl += `<div class="jgl" style="bottom:${y.toFixed(1)}px">${Math.abs(y - ay) < 15 ? '' : `<span>${scaleLab(v)}</span>`}</div>`; }
+  const grid = $('#jgrid'), avgEl = $('#javg');
+  if (grid.innerHTML !== gl) { grid.innerHTML = gl; if (!first && !RM.matches) grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); }
+  avgEl.style.bottom = (Math.min(avg, top) / top * PH).toFixed(1) + 'px';
+  avgEl.classList.toggle('off', di >= 0 || !avg);
+  const ease = springCurve(.6, .06);
+  $('#jchart').classList.toggle('sel', di >= 0);
+  $('#jchart').setAttribute('aria-label', `Graphique en barres : temps d’écoute de chaque jour, du lundi au dimanche. Total : ${durA(total)}.`);
+  document.querySelectorAll('#jchart .jc').forEach((c, i) => {
+    const k = days[i], fut = k > today, h = ms[i] ? Math.max(4, ms[i] / top * PH) : 0, bar = c.firstElementChild;
+    c.classList.toggle('fut', fut); c.classList.toggle('today', k === today); c.classList.toggle('on', i === di);
+    c.setAttribute('aria-label', `${dayLong(k)} : ${fut ? 'à venir' : durA(ms[i])}`); c.setAttribute('aria-pressed', i === di);
+    if (RM.matches) { bar.style.transition = 'none'; bar.style.height = h + 'px'; return; }
+    bar.style.transitionTimingFunction = ease.easing; bar.style.transitionDuration = ease.duration + 'ms, 300ms';
+    bar.style.transitionDelay = first ? `${120 + i * 26}ms, 0ms` : '0ms';
+    if (first) { bar.style.height = '0px'; requestAnimationFrame(() => requestAnimationFrame(() => bar.style.height = h.toFixed(1) + 'px')); }
+    else bar.style.height = h.toFixed(1) + 'px';
+  });
+  // les morceaux, puis les artistes : le temps passé sur chacun
+  const keys = di >= 0 ? [JW.day] : days;
+  const tracks = sumDays(J, keys, 't').filter(([, v]) => v >= 20000), arts = sumDays(J, keys, 'a').filter(([, v]) => v >= 20000).slice(0, 5);
+  const tmax = tracks[0]?.[1] || 1, amax = arts[0]?.[1] || 1, N = 8, shown = JW.all ? tracks : tracks.slice(0, N);
+  const coverOf = name => { for (const [id] of tracks) if (J.t[id]?.a === name && J.t[id]?.c) return J.t[id].c; for (const id in J.t) if (J.t[id].a === name && J.t[id].c) return J.t[id].c; return ''; };
+  const scope = di >= 0 ? cap(keyDate(JW.day).toLocaleDateString('fr-FR', { weekday: 'long' })) : JW.wk ? weekRange(days) : 'Cette semaine';
+  const img = (src, r) => src ? `<img class="ph${r ? ' r' : ''}" src="${esc(src)}" alt="" loading="lazy">` : `<span class="ph${r ? ' r' : ''}"></span>`;
+  const playing = id => id === curId ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '';
+  $('#jlists').innerHTML = tracks.length ? `
+    <div class="sec"><div class="sh">Morceaux <small>${esc(scope)}</small></div><div class="grp">${shown.map(([id, v]) => { const t = J.t[id] || {};
+      return `<button class="rw jr" data-id="${esc(id)}" data-kind="${t.k || 'track'}" aria-label="${esc((t.n || '') + ', ' + (t.a || '') + ' : ' + durA(v))}">${img(t.c)}<span class="tx"><b>${esc(t.n || '—')}</b><small>${esc(t.a || '')}</small><i class="jbar"><i style="width:${(v / tmax * 100).toFixed(1)}%"></i></i></span>${playing(id)}<span class="tr">${durL(v)}</span></button>`; }).join('')}
+      ${tracks.length > N ? `<button class="rw jmore" id="jmore">${JW.all ? 'Afficher moins' : `Afficher les ${tracks.length} morceaux`}</button>` : ''}</div></div>
+    ${arts.length ? `<div class="sec"><div class="sh">Artistes <small>${esc(scope)}</small></div><div class="grp">${arts.map(([n, v]) => `<button class="rw ja" data-an="${esc(n)}" data-ai="${esc(Object.values(J.t).find(t => t.a === n)?.ai || '')}" aria-label="${esc(n + ' : ' + durA(v))}">${img(coverOf(n), true)}<span class="tx"><b>${esc(n)}</b><i class="jbar"><i style="width:${(v / amax * 100).toFixed(1)}%"></i></i></span><span class="tr">${durL(v)}</span></button>`).join('')}</div></div>` : ''}`
+    : `<div class="empty jempty">${ICONS.journal.replace('stroke-width="2"', 'stroke-width="1.4"')}${Object.keys(J.d).length ? (di >= 0 ? 'Aucune écoute ce jour-là.' : 'Aucune écoute cette semaine.') : 'Ton temps d’écoute s’affichera ici, morceau par morceau.<br>Il suffit d’écouter avec Lyre ouverte.'}</div>`;
+  if (!first && !RM.matches) $('#jlists').animate(dir ? [{ opacity: 0, transform: `translateX(${-dir * 28}px)` }, { opacity: 1, transform: 'none' }] : [{ opacity: .2 }, { opacity: 1 }],
+    dir ? springCurve(.5, 0) : { duration: 240, easing: 'ease-out' });
+  $('#jlists').querySelectorAll('.jr').forEach(b => b.onclick = () => {    // toucher un morceau : il démarre
+    tick();
+    playTrack(b.dataset.id, null, b.dataset.kind).then(ok => { if (ok === true) { toast(`Lecture de « ${J.t[b.dataset.id]?.n || ''} »`, 2600); setTimeout(() => pageKind === 'journal' && jPaint(0), 2400); } });
+  });
+  $('#jmore') && ($('#jmore').onclick = () => { JW.all = !JW.all; tick(); jPaint(0); });
+  $('#jlists').querySelectorAll('.ja').forEach(b => b.onclick = () => { tick(); openPage('artist', { name: b.dataset.an, id: b.dataset.ai || null, c: b.querySelector('img')?.src || '' }); });
+}
+
+/* ================= Transférer ses données : la nouvelle icône Lyre (ou un autre appareil) repart avec tout ================= */
+const XSKIP = /^(at|rt|exp|pkce|cacheV|updTry|wxdata)$/;        // jamais la connexion Spotify, ni les caches
+async function xExport() {
+  jSave();
+  const ls = {}; for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k && !XSKIP.test(k)) ls[k] = LS.getItem(k); }
+  let bytes = new TextEncoder().encode(JSON.stringify({ app: 'lyre', v: 1, d: Date.now(), ls })), z = '0';
+  try { if ('CompressionStream' in window) { bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); z = '1'; } } catch (e) {}
+  let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return 'LYRE' + z + ':' + btoa(bin);
+}
+async function xImport(text) {
+  const m = String(text || '').replace(/\s+/g, '').match(/LYRE([01]):([A-Za-z0-9+/]+={0,2})/); if (!m) throw new Error('format');
+  const raw = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+  const json = m[1] === '1' ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(raw);
+  const o = JSON.parse(json); if (o?.app !== 'lyre' || !o.ls) throw new Error('format');
+  const ls = o.ls, n = { q: 0, d: 0 };
+  if (ls.carnet) {                                  // le Carnet : on réunit les deux, sans doublon
+    const a = carnet(), seen = new Set(a.map(q => q.id + '|' + q.text));
+    (JSON.parse(ls.carnet) || []).forEach(q => { if (q?.text && !seen.has(q.id + '|' + q.text)) { a.push(q); seen.add(q.id + '|' + q.text); n.q++; } });
+    a.sort((x, y) => (y.d || 0) - (x.d || 0)); saveCarnet(a);
+  }
+  if (ls.journal) {                                 // le Journal : jour par jour, on garde le plus complet
+    const b = JSON.parse(ls.journal);
+    if (b?.d) {
+      const j = jLoad();
+      for (const [k, D] of Object.entries(b.d)) if (!j.d[k] || (D.ms || 0) > (j.d[k].ms || 0)) { j.d[k] = D; n.d++; }
+      for (const [id, t] of Object.entries(b.t || {})) j.t[id] ||= t;
+      j.known = [...new Set([...(j.known || []), ...(b.known || [])])].slice(-6000);
+      if (b.since && b.since < j.since) j.since = b.since;
+      LS.setItem('journal', JSON.stringify(j)); jr = j;
+    }
+  }
+  for (const [k, v] of Object.entries(ls)) {         // les réglages : ceux qu'on récupère l'emportent sur ceux d'une icône neuve
+    if (k === 'carnet' || k === 'journal' || XSKIP.test(k) || (k === 'cid' && LS.getItem(k))) continue;
+    if (k === 'bgsong') { try { LS.setItem(k, JSON.stringify({ ...bgMap(), ...JSON.parse(v) })); continue; } catch (e) {} }
+    LS.setItem(k, v);
+  }
+  return n;
+}
+function xCopy(text) {
+  const done = () => { tick(); toast('Données copiées. Ouvre maintenant Lyre depuis la nouvelle icône.', 5200); };
+  const old = () => { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.append(t); t.select(); t.setSelectionRange(0, text.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); return ok; };
+  try { navigator.clipboard.writeText(text).then(done, () => old() ? done() : toast('La copie n’a pas marché, réessaie')); }
+  catch (e) { old() ? done() : toast('La copie n’a pas marché, réessaie'); }
+}
+async function xPaste(area) {
+  try { const t = await navigator.clipboard.readText(); if (/LYRE[01]:/.test(t || '')) return xApply(t); } catch (e) {}
+  if (!area) { toast('Rien à récupérer : copie d’abord tes données depuis l’ancienne icône', 5200); return; }
+  area.hidden = false; area.value = ''; area.focus();                 // sinon, on colle à la main
+  area.oninput = () => { if (/LYRE[01]:/.test(area.value)) xApply(area.value); };
+  toast('Touche le champ, puis choisis Coller', 4200);
+}
+async function xApply(text) {
+  try { const n = await xImport(text); sessionStorage.setItem('xdone', JSON.stringify(n)); tick(); setTimeout(() => location.reload(), 250); }
+  catch (e) { toast('Ces données ne sont pas lisibles. Copie-les à nouveau depuis l’ancienne icône.', 5200); }
+}
+PAGES.transfer = () => {
+  pgBody.innerHTML = `<div class="pgin">
+    <div class="xhero">${$('#setup .appicon')?.outerHTML || ''}</div>
+    <div class="lt" style="text-align:center">Transférer<br>mes données</div>
+    <div class="sub" style="text-align:center">Ton Carnet, ton Journal et tes réglages, vers la nouvelle icône Lyre ou un autre appareil.</div>
+    <div class="grp xsteps">
+      <div class="xs"><b>1</b><p>Ici, touche <strong>Copier mes données</strong>.</p></div>
+      <div class="xs"><b>2</b><p>Dans Safari, ouvre <strong>${esc(location.host + location.pathname.replace(/index\.html$/, ''))}</strong>, touche <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>.</p></div>
+      <div class="xs"><b>3</b><p>Ouvre Lyre depuis la nouvelle icône et touche <strong>Récupérer mes données</strong>.</p></div>
+      <div class="xs"><b>4</b><p>Tout est là ? Tu peux supprimer l’ancienne icône.</p></div>
+    </div>
+    <button class="pbtn pri" id="xcopy" disabled>Copier mes données</button>
+    <button class="pbtn" id="xpaste">Récupérer mes données</button>
+    <textarea id="xarea" class="xarea" hidden placeholder="Touche ici, puis Coller" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="src" style="text-align:center;margin-top:18px">Tout passe par le presse-papiers : rien ne quitte ton appareil.<br>La connexion à Spotify ne se copie pas, tu te reconnecteras d’un geste.</div>
+  </div>`;
+  const tk = pgTok; let payload = null;
+  xExport().then(p => { if (tk !== pgTok) return; payload = p; $('#xcopy').disabled = false; }).catch(() => toast('Impossible de préparer tes données'));
+  $('#xcopy').onclick = () => payload && xCopy(payload);
+  $('#xpaste').onclick = () => xPaste($('#xarea'));
 };
 
 /* ================= Carnet : les lignes qu'on garde ================= */
@@ -3848,7 +4152,7 @@ function selAct(a) {
   else if (a === 'keep') { keepQuote(p, els); selEnd(); }
   else if (a === 'share') {
     const q = quoteOf(p); selEnd();
-    if (q) openShare(() => renderQuote(q), (q.tr || 'Paroles') + ' – Passage'); else toast('Lance un morceau pour partager ses paroles');
+    if (q) openShare(() => renderQuote(q), (q.tr || 'Lyre') + ' – Passage'); else toast('Lance un morceau pour partager ses paroles');
   }
 }
 selbar.addEventListener('pointerdown', e => {
@@ -3955,10 +4259,13 @@ PAGES.carnet = () => {
     if (!a) { tick(); const was = c.classList.contains('open'); pgBody.querySelectorAll('.qcard.open').forEach(x => x.classList.remove('open')); c.classList.toggle('open', !was); return; }
     if (!q) return;
     if (a === 'share') openShare(() => renderQuote(q), q.tr + ' – Carnet');
-    else if (a === 'play') {
-      if (q.id === curId && q.at != null) { seek(q.at); closePage(); }
-      else if (/^[A-Za-z0-9]{22}$/.test(q.id)) window.open('https://open.spotify.com/track/' + q.id, '_blank', 'noopener');
-      else toast('Morceau introuvable');
+    else if (a === 'play') {                      // le passage gardé, tout de suite, sans passer par Spotify
+      tick();
+      playTrack(q.id, q.at).then(ok => {
+        if (!ok) return;
+        closePage();
+        if (ok === true) setTimeout(() => toast(`Lecture du passage de « ${q.tr} »`, 3200), 380);
+      });
     } else if (a === 'del') {
       const b = e.target.closest('[data-a]');
       if (!b.classList.contains('warn')) { tick(); b.classList.add('warn'); b.textContent = 'Confirmer'; setTimeout(() => { b.classList.remove('warn'); b.textContent = 'Supprimer'; }, 3000); return; }
@@ -4025,7 +4332,7 @@ async function renderQuote(q) {
   }
   g.fillStyle = '#fff'; g.font = `700 38px ${SANS}`; g.fillText(ellipsize(g, q.tr, W - tx - X), tx, by - 4);
   g.fillStyle = 'rgba(255,255,255,.7)'; g.font = `500 32px ${SANS}`; g.fillText(ellipsize(g, q.ar, W - tx - X), tx, by + 38);
-  g.fillStyle = 'rgba(255,255,255,.45)'; g.font = `700 26px ${SANS}`; g.textAlign = 'right'; g.fillText('Paroles', W - X, 112); g.textAlign = 'left';
+  g.fillStyle = 'rgba(255,255,255,.45)'; g.font = `700 26px ${SANS}`; g.textAlign = 'right'; g.fillText('Lyre', W - X, 112); g.textAlign = 'left';
   return cv;
 }
 
@@ -4236,75 +4543,66 @@ if (view === 'standby') setTimeout(() => { if (wxOn()) wxFetch(); }, 800);
 
 
 /* ================= Ma semaine en musique (image à partager) ================= */
-function weekData() {
-  const J = DEMO ? demoJournal() : jr, days = [];
-  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(dayKey(d)); }
-  const tm = {}, am = {}, cols = [];
-  let ms = 0, disc = 0;
-  days.forEach(k => { const D = J.d[k]; if (!D) return; ms += D.ms; disc += D.n.length;
-    for (const [id, v] of Object.entries(D.t)) tm[id] = (tm[id] || 0) + v;
-    for (const [a, v] of Object.entries(D.a)) am[a] = (am[a] || 0) + v;
-    (D.s || []).forEach(([, id]) => { const c = J.t[id]?.col; if (c && cols[cols.length - 1] !== c) cols.push(c); }); });
-  const songs = Object.values(tm).filter(v => v >= 30000).length;
-  return { J, days, ms, disc, songs, cols, tracks: Object.entries(tm).sort((a, b) => b[1] - a[1]).slice(0, 3), arts: Object.entries(am).sort((a, b) => b[1] - a[1]).slice(0, 3) };
+const LYRE_D = ['M318 250C372 250 400 300 372 380C330 486 322 626 404 706C458 758 566 758 620 706C702 626 694 486 652 380C624 300 652 250 706 250', 'M384 372H640'];
+function drawLyre(g, x, y, s, c = '#fff') {        // la lyre de l'icône, dans une case de s pixels
+  g.save(); g.translate(x, y); g.scale(s / 1024, s / 1024); g.strokeStyle = c; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.lineWidth = 60; g.stroke(new Path2D(LYRE_D[0])); g.lineWidth = 50; g.stroke(new Path2D(LYRE_D[1]));
+  g.lineWidth = 30; [['M454 372V724', .5], ['M512 372V736', 1], ['M570 372V724', .5]].forEach(([p, a]) => { g.globalAlpha = a; g.stroke(new Path2D(p)); });
+  g.restore();
 }
-async function renderWeek() {
+async function renderWeek(wk = 0) {
+  const J = DEMO ? demoJournal() : jr, days = weekDays(wk), dayMs = days.map(k => J.d[k]?.ms || 0), total = dayMs.reduce((a, b) => a + b, 0);
+  const tracks = sumDays(J, days, 't').filter(([, v]) => v >= 20000).slice(0, 4);
   const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), w = weekData(), G = goals();
-  const SANS = '-apple-system, "SF Pro Display", system-ui, "Helvetica Neue", sans-serif', ROUND = 'ui-rounded, "SF Pro Rounded", ' + SANS;
-  // Le fond : les couleurs de la semaine, fondues
-  g.fillStyle = '#0b0b0f'; g.fillRect(0, 0, W, H);
-  const cols = w.cols.length ? w.cols : [BG.auto, '#333344'];
-  cols.slice(0, 7).forEach((c, i, a) => {
-    const x = W * (.15 + .7 * (a.length > 1 ? i / (a.length - 1) : .5)), y = H * (.18 + .64 * ((i * 37) % 10) / 10);
-    const q = g.createRadialGradient(x, y, 0, x, y, W * .75); q.addColorStop(0, deep(c, .45) + 'cc'); q.addColorStop(1, deep(c, .45) + '00');
-    g.fillStyle = q; g.fillRect(0, 0, W, H);
+  const g = cv.getContext('2d'), SANS = '-apple-system, "SF Pro Display", system-ui, "Helvetica Neue", sans-serif', ROUND = 'ui-rounded, "SF Pro Rounded", ' + SANS;
+  // le fond : les couleurs des pochettes les plus écoutées, fondues
+  g.fillStyle = '#0b0b10'; g.fillRect(0, 0, W, H);
+  const cols = tracks.map(([id]) => J.t[id]?.col).filter(Boolean);
+  if (!cols.length) cols.push(BG.auto || '#7b3fe4', '#24177a');
+  [[.18, .1], [.9, .36], [.2, .66], [.82, .92]].slice(0, Math.max(2, cols.length)).forEach(([px, py], i) => {
+    const c = deep(cols[i % cols.length], .45), x = W * px, y = H * py, q = g.createRadialGradient(x, y, 0, x, y, W * .8);
+    q.addColorStop(0, c + 'dd'); q.addColorStop(1, c + '00'); g.fillStyle = q; g.fillRect(0, 0, W, H);
   });
-  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,.15)'); gr.addColorStop(.55, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,.7)');
+  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,.12)'); gr.addColorStop(.5, 'rgba(0,0,0,.3)'); gr.addColorStop(1, 'rgba(0,0,0,.66)');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   const X = 96;
-  g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `700 34px ${SANS}`;
-  const d0 = keyDate(w.days[0]), d1 = keyDate(w.days[6]);
-  const range = d0.getMonth() === d1.getMonth() ? `${d0.getDate()} – ${d1.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : `${d0.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} – ${d1.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`;
-  g.fillText(range.toUpperCase(), X, 190);
-  g.fillStyle = '#fff'; g.font = `800 92px ${SANS}`; g.fillText('Ma semaine', X, 300); g.fillText('en musique', X, 400);
-  // Les anneaux des 7 jours
-  const ring = (cx, cy, R, sw, sv) => RING.forEach((Rg, i) => {
-    const r = R - i * (sw + sw * .14), p = clamp(sv[Rg.k] / G[Rg.k]);
-    g.lineWidth = sw; g.lineCap = 'round';
-    g.strokeStyle = Rg.c1 + '38'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
-    if (p > .004) { g.strokeStyle = Rg.c1; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); g.stroke(); }
+  g.fillStyle = 'rgba(255,255,255,.62)'; g.font = `700 32px ${SANS}`; g.fillText(weekRange(days).toUpperCase(), X, 176);
+  g.fillStyle = '#fff'; g.font = `800 92px ${SANS}`; g.fillText('Ma semaine', X, 288); g.fillText('en musique', X, 388);
+  // le temps d'écoute, en grand
+  let fs = 168; g.font = `700 ${fs}px ${ROUND}`;
+  while (fs > 90 && g.measureText(durL(total)).width > W - 2 * X) { fs -= 8; g.font = `700 ${fs}px ${ROUND}`; }
+  g.fillText(durL(total), X, 610);
+  g.fillStyle = 'rgba(255,255,255,.62)'; g.font = `600 36px ${SANS}`; g.fillText('d’écoute', X, 668);
+  // les sept jours
+  const top = 760, ph = 300, step = (W - 2 * X) / 7, bw = 66, mx = Math.max(...dayMs, 1), today = dayKey();
+  days.forEach((k, i) => {
+    const x = X + step * i + (step - bw) / 2, h = dayMs[i] ? Math.max(14, dayMs[i] / mx * ph) : 0;
+    g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); rrect(g, x, top, bw, ph, 18); g.fill();
+    if (h) { g.fillStyle = '#fff'; g.beginPath(); rrect(g, x, top + ph - h, bw, h, Math.min(18, h / 2)); g.fill(); }
+    g.fillStyle = k === today && !wk ? '#fff' : 'rgba(255,255,255,.6)'; g.font = `700 30px ${SANS}`; g.textAlign = 'center';
+    g.fillText(DLET[i], x + bw / 2, top + ph + 54); g.textAlign = 'left';
   });
-  const step = (W - 2 * X) / 7;
-  w.days.forEach((k, i) => {
-    const cx = X + step * (i + .5), cy = 560;
-    ring(cx, cy, step * .42, step * .105, dayStats(w.J.d[k]));
-    g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `700 28px ${SANS}`; g.textAlign = 'center'; g.fillText(LETTERS[keyDate(k).getDay()], cx, cy + step * .5 + 44); g.textAlign = 'left';
-  });
-  // Les chiffres
-  const stat = (x, y, big, small) => { g.fillStyle = '#fff'; g.font = `700 84px ${ROUND}`; g.fillText(big, x, y); g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `600 30px ${SANS}`; g.fillText(small, x, y + 46); };
-  stat(X, 820, fmtDur(w.ms).replace(' min', ' min'), 'd’écoute');
-  stat(X + 470, 820, String(w.songs), w.songs > 1 ? 'morceaux' : 'morceau');
-  // Top artistes et morceaux
-  let y = 1010;
-  if (w.arts.length) {
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `700 30px ${SANS}`; g.fillText('MES ARTISTES', X, y); y += 64;
-    w.arts.forEach(([n], i) => { g.fillStyle = 'rgba(255,255,255,.45)'; g.font = `700 46px ${ROUND}`; g.fillText(String(i + 1), X, y); g.fillStyle = '#fff'; g.font = `700 50px ${SANS}`; g.fillText(ellipsize(g, n, W - 2 * X - 70), X + 64, y); y += 74; });
-    y += 40;
-  }
-  if (w.tracks.length) {
+  // les morceaux les plus écoutés, avec leur temps
+  let y = 1206;
+  if (tracks.length) {
     g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `700 30px ${SANS}`; g.fillText('MES MORCEAUX', X, y); y += 34;
-    for (const [id] of w.tracks) {
-      const t = w.J.t[id] || {}, img = await loadImg(t.c).catch(() => null);
-      g.save(); g.beginPath(); rrect(g, X, y, 116, 116, 16); g.clip();
-      if (img) g.drawImage(img, X, y, 116, 116); else { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(X, y, 116, 116); }
+    for (const [id, v] of tracks) {
+      const t = J.t[id] || {}, img = await loadImg(t.c).catch(() => null);
+      g.save(); g.beginPath(); rrect(g, X, y, 104, 104, 16); g.clip();
+      if (img) g.drawImage(img, X, y, 104, 104); else { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(X, y, 104, 104); }
       g.restore();
-      g.fillStyle = '#fff'; g.font = `700 42px ${SANS}`; g.fillText(ellipsize(g, t.n || '—', W - 2 * X - 150), X + 146, y + 52);
-      g.fillStyle = 'rgba(255,255,255,.62)'; g.font = `500 34px ${SANS}`; g.fillText(ellipsize(g, t.a || '', W - 2 * X - 150), X + 146, y + 98);
-      y += 146;
+      g.font = `600 34px ${SANS}`; const tt = durL(v), tw = g.measureText(tt).width;
+      g.fillStyle = 'rgba(255,255,255,.8)'; g.textAlign = 'right'; g.fillText(tt, W - X, y + 66); g.textAlign = 'left';
+      const mw = W - 2 * X - 134 - tw - 28;
+      g.fillStyle = '#fff'; g.font = `700 40px ${SANS}`; g.fillText(ellipsize(g, t.n || '—', mw), X + 134, y + 46);
+      g.fillStyle = 'rgba(255,255,255,.62)'; g.font = `500 32px ${SANS}`; g.fillText(ellipsize(g, t.a || '', mw), X + 134, y + 88);
+      y += 124;
     }
   }
-  g.fillStyle = 'rgba(255,255,255,.45)'; g.font = `700 30px ${SANS}`; g.textAlign = 'center'; g.fillText('Paroles', W / 2, H - 90); g.textAlign = 'left';
+  // la signature : la lyre, puis le nom
+  g.font = `700 40px ${SANS}`; const nw = g.measureText('Lyre').width, gw = 50, x0 = (W - (gw + 14 + nw)) / 2;
+  drawLyre(g, x0 - gw * .52, H - 152, gw * 2.1, 'rgba(255,255,255,.85)');
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('Lyre', x0 + gw + 14, H - 84);
   return cv;
 }
 
@@ -4371,7 +4669,7 @@ function demoCover() {
 }
 
 function startDemo() {
-  const it = { id: 'demo', name: 'Démo', artists: [{ name: 'Paroles' }], album: { name: 'Démo', release_date: '2026-12-10', total_tracks: 1, images: [{ url: demoCover() }] }, track_number: 1, duration_ms: 46000 };
+  const it = { id: 'demo', name: 'Démo', artists: [{ name: 'Lyre' }], album: { name: 'Démo', release_date: '2026-12-10', total_tracks: 1, images: [{ url: demoCover() }] }, track_number: 1, duration_ms: 46000 };
   st.duration = it.duration_ms; st.playing = true; st.progress = 0; st.at = performance.now();
   document.body.classList.add('playing');
   setTrack(it);
@@ -4383,6 +4681,8 @@ function startDemo() {
   if (!new URLSearchParams(location.search).has('code')) setTimeout(checkUpdate, 1500);
   setTimeout(freshenCache, 5000);
   requestAnimationFrame(frame);
+  { const xd = sessionStorage.getItem('xdone'); if (xd) { sessionStorage.removeItem('xdone');
+    try { const n = JSON.parse(xd); setTimeout(() => toast(`Tes données sont là${n.q || n.d ? ' : ' + [n.q ? n.q + (n.q > 1 ? ' passages' : ' passage') : '', n.d ? n.d + (n.d > 1 ? ' jours d’écoute' : ' jour d’écoute') : ''].filter(Boolean).join(', ') : ''}.`, 5200), 1300); } catch (e) {} } }
   const swipeTip = () => setTimeout(() => { if (!document.querySelector('.overlay.open') && !pageKind && !LS.getItem('hint_swipe')) { showDots(2600); hint('swipe', 'Astuce : glisse vers la gauche ou la droite pour changer de mode', 0); } }, 5200);
   if (view === 'card') setTimeout(wetWarm, 2500);
   if (DEMO) { startDemo(); wake(); maybeNews(); swipeTip(); return; }
