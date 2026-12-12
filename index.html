@@ -455,7 +455,8 @@ body.night #sbnight{opacity:1}
 
 /* ---------- L'app recule quand une page monte (comme les feuilles d'iOS) ---------- */
 #app{position:fixed;inset:0;overflow:hidden}
-body.sheeted #app{transform:translateY(calc(env(safe-area-inset-top) * .45 + 8px)) scale(.92);border-radius:40px}
+body.sheeted #app{transform:translateY(calc(env(safe-area-inset-top) * .45 + 8px)) scale(.92)}
+body.sheetround #app{border-radius:40px}
 #dim{position:fixed;inset:0;z-index:8;background:#000;opacity:0;pointer-events:none}
 body.sheeted #dim{opacity:.42;pointer-events:auto}
 #page,#app{will-change:transform}
@@ -468,7 +469,7 @@ body.sheeted #dim{opacity:.42;pointer-events:auto}
 body.sheetdrag #page{-webkit-user-select:none;user-select:none}
 @media (min-width:700px) and (min-height:600px){
   #page{left:50%;right:auto;width:min(640px,92vw);margin-left:calc(min(640px,92vw) / -2);top:6vh;bottom:5vh;border-radius:36px}
-  body.sheeted #app{transform:none;border-radius:0}     /* sur tablette, comme une feuille d'iPadOS : le fond s'assombrit sans reculer */
+  body.sheeted #app{transform:none} body.sheetround #app{border-radius:0}     /* sur tablette, comme une feuille d'iPadOS : le fond s'assombrit sans reculer */
 }
 .pghead{position:absolute;top:0;left:0;right:0;height:58px;z-index:5;display:flex;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .pghead .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.38);margin-top:7px}
@@ -966,7 +967,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '14'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '15'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -1948,7 +1949,31 @@ function releaseManual() {
 /* Lancer un morceau depuis l'app, pile au bon endroit, quoi qu'on écoute à ce moment-là.
    at : le moment de la ligne gardée (comme dans les paroles) ; on démarre une demi-seconde avant, pour l'entrée */
 const LEAD = .6;
+/* Certains appareils (l'app Spotify sur iPhone notamment) ignorent la position demandée et démarrent au début.
+   On attend que le morceau soit bien chargé sur l'appareil, on regarde où il en est, et on le recale au passage si besoin. */
+let landTok = 0;
+async function landAt(id, ms, dev, tok) {
+  if (ms < 1500) return;                                       // passage tout au début : rien à recaler
+  const q = dev ? '&device_id=' + encodeURIComponent(dev) : '', wait = t => new Promise(r => setTimeout(r, t));
+  let seeks = 0;
+  for (let i = 0; i < 18; i++) {
+    await wait(i ? 350 : 220);
+    if (tok !== landTok) return;                               // un autre morceau, ou un geste de ta part entre-temps : on n'insiste pas
+    let d = null;
+    try { const r = await api('/me/player/currently-playing?additional_types=track,episode'); if (r.status === 200) d = await r.json(); } catch (e) { return; }
+    const it = d?.item;
+    if (!it || (it.id !== id && it.linked_from?.id !== id)) continue;   // l'appareil n'a pas encore chargé le morceau
+    if ((d.progress_ms || 0) >= ms - 1200) return;              // on est bien au passage
+    if (tok !== landTok || seeks++ >= 2) return;
+    try { await api('/me/player/seek?position_ms=' + ms + q, { method: 'PUT' }); } catch (e) {}
+    if (tok !== landTok) return;
+    st.progress = ms; st.at = performance.now(); manual = 0;
+    setTimeout(poll, 450);
+    await wait(500);                                           // on laisse le recalage se faire, puis on vérifie encore
+  }
+}
 async function playTrack(id, at = null, kind = 'track') {
+  landTok++;
   if (id && id === curId) {
     if (at != null) seek(Math.max(0, at - LEAD));
     if (!st.playing && !DEMO) try { await api('/me/player/play', { method: 'PUT' }); setTimeout(poll, 400); } catch (e) {}
@@ -1960,15 +1985,16 @@ async function playTrack(id, at = null, kind = 'track') {
   const body = JSON.stringify({ uris: [`spotify:${kind === 'episode' ? 'episode' : 'track'}:${id}`], position_ms: ms });
   const put = dev => api('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
   try {
-    let r = await put();
+    let r = await put(), dev = null;
     if (r.status === 404) {                    // aucun appareil actif : on reprend le dernier appareil Spotify disponible
       const dv = await api('/me/player/devices').then(x => x.ok ? x.json() : null).catch(() => null);
       const d = dv?.devices?.find(x => x.is_active && !x.is_restricted) || dv?.devices?.find(x => !x.is_restricted);
-      if (d) r = await put(d.id);
+      if (d) { dev = d.id; r = await put(dev); }
     }
     if (r.ok) {
       st.progress = ms; st.at = performance.now(); st.playing = true; manual = 0;
       [350, 1100, 2200].forEach(t => setTimeout(poll, t));
+      landAt(id, ms, dev, landTok);
       return true;
     }
     if (r.status === 403) toast('Lancer un morceau depuis Lyre demande Spotify Premium', 4600);
@@ -1980,6 +2006,7 @@ async function playTrack(id, at = null, kind = 'track') {
 }
 
 async function seek(t) {
+  landTok++;
   const ms = Math.max(0, Math.round((t - offset) * 1000));
   st.progress = ms; st.at = performance.now(); manual = 0;
   if (DEMO) return;
@@ -2192,8 +2219,8 @@ menuEl.querySelectorAll('.mt[data-v]').forEach(b => b.onclick = () => {
   setTimeout(closeMenu, 160);
   if (v !== view) setTimeout(() => setView(v), 200);
 });
-menuEl.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { closeMenu(); openPage(b.dataset.p); });
-$('#sharebtn').onclick = () => { closeMenu(); openShare(); };
+menuEl.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { closeMenu(true); openPage(b.dataset.p); });
+$('#sharebtn').onclick = () => { closeMenu(true); openShare(); };
 $('#transbtn').onclick = () => { tick(); lens($('#transbtn')); setTrans(!transOn()); $('#transbtn').classList.toggle('on', transOn()); };
 function lens(row) { const k = row.querySelector('.msw'); if (!k || RM.matches) return; k.classList.add('lens'); clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove('lens'), 300); }
 $('#mcolor').onclick = () => { closeMenu(); setTimeout(openTray, 120); };
@@ -2251,8 +2278,8 @@ mset.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {        // on
   const box = $('#' + b.dataset.sw); box.checked = !b.classList.contains('on'); box.dispatchEvent(new Event('change')); lens(b);
   b.classList.toggle('on', box.checked); tick();
 });
-$('#mnews').onclick = () => { closeMenu(); setTimeout(openNews, 250); };
-$('#mxfer').onclick = () => { closeMenu(); setTimeout(() => openPage('transfer'), 140); };
+$('#mnews').onclick = () => { closeMenu(true); setTimeout(openNews, 250); };
+$('#mxfer').onclick = () => { closeMenu(true); setTimeout(() => openPage('transfer'), 140); };
 $('#mrelyr').onclick = () => { closeMenu(); if (curItem) loadLyrics(curItem, true); toast('Paroles rechargées'); };
 const twoStep = (b, label, sure, act) => {
   if (!b.dataset.sure) { tick(); b.dataset.sure = '1'; b.classList.add('warn'); b.querySelector('span').textContent = sure; clearTimeout(b._t);
@@ -2263,9 +2290,44 @@ $('#mjclear').onclick = () => twoStep($('#mjclear'), 'Effacer le journal', 'Touc
   jr = { d: {}, t: {}, known: [], since: dayKey() }; LS.removeItem('journal'); tick(); closeMenu(); toast('Journal effacé');
 });
 $('#mlogout').onclick = () => DEMO ? (location.href = REDIRECT) : twoStep($('#mlogout'), 'Se déconnecter', 'Toucher encore pour te déconnecter', logout);
-/* Ressorts « à la Apple » : une durée perçue et un rebond (comme Spring(duration:bounce:) de SwiftUI),
-   traduits en courbe CSS linear() pour que le navigateur les joue tout seul, sans à-coup */
-const LIN = (() => { try { return CSS.supports('animation-timing-function', 'linear(0, 1)'); } catch (e) { return false; } })();
+/* Ressorts « à la Apple » : une durée perçue et un rebond (comme Spring(duration:bounce:) de SwiftUI).
+   Ils sont traduits en courbe de Bézier, et non en linear() : Safari confie les Bézier à la puce graphique,
+   si bien que l'animation reste fluide même quand l'app travaille (une page qui se construit, une image qui se décode).
+   La courbe épouse le ressort à 1–3 % près, part à la vitesse du doigt et, sans rebond, ne dépasse jamais l'arrivée. */
+function bezY(x1, y1, x2, y2, u) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  let t = u;
+  for (let i = 0; i < 8; i++) {
+    const f = ((ax * t + bx) * t + cx) * t - u, d = (3 * ax * t + 2 * bx) * t + cx;
+    if (Math.abs(f) < 1e-6) break;
+    if (Math.abs(d) < 1e-6) { t = -1; break; }
+    t -= f / d;
+  }
+  if (!(t >= 0 && t <= 1) || Math.abs(((ax * t + bx) * t + cx) * t - u) > 1e-4) {
+    let lo = 0, hi = 1; t = u;
+    for (let i = 0; i < 30; i++) { if (((ax * t + bx) * t + cx) * t < u) lo = t; else hi = t; t = (lo + hi) / 2; }
+  }
+  return ((ay * t + by) * t + cy) * t;
+}
+function nelderMead(f, x0, step, iters) {
+  const n = x0.length;
+  let P = [x0, ...x0.map((_, j) => x0.map((v, k) => v + (k === j ? step : 0)))], F = P.map(f);
+  for (let it = 0; it < iters; it++) {
+    const o = F.map((_, i) => i).sort((a, b) => F[a] - F[b]); P = o.map(i => P[i]); F = o.map(i => F[i]);
+    const c = x0.map((_, j) => { let s = 0; for (let i = 0; i < n; i++) s += P[i][j]; return s / n; }), w = P[n];
+    const at = s => c.map((v, j) => v + s * (w[j] - v));
+    const r = at(-1), fr = f(r);
+    if (fr < F[0]) { const e = at(-2), fe = f(e); if (fe < fr) { P[n] = e; F[n] = fe; } else { P[n] = r; F[n] = fr; } }
+    else if (fr < F[n - 1]) { P[n] = r; F[n] = fr; }
+    else {
+      const q = at(.5), fq = f(q);
+      if (fq < F[n]) { P[n] = q; F[n] = fq; }
+      else for (let i = 1; i <= n; i++) { P[i] = P[i].map((v, j) => P[0][j] + .5 * (v - P[0][j])); F[i] = f(P[i]); }
+    }
+  }
+  let b = 0; for (let i = 1; i <= n; i++) if (F[i] < F[b]) b = i;
+  return [P[b], F[b]];
+}
 function springCurve(duration = .5, bounce = 0, v0 = 0) {
   v0 = Math.round(clamp(+v0 || 0, -40, 40) * 10) / 10;        // vitesse de départ, en « trajets par seconde » : le mouvement prolonge le geste
   const key = duration + '|' + bounce + '|' + v0; if (springCurve[key]) return springCurve[key];
@@ -2276,9 +2338,25 @@ function springCurve(duration = .5, bounce = 0, v0 = 0) {
   };
   let T = duration;
   for (let t = 3 * duration; t > 0; t -= .004) if (Math.abs(1 - x(t)) > .0015) { T = t + .004; break; }
-  const n = Math.min(90, Math.max(24, Math.round(T * 80))), pts = [];
-  for (let i = 0; i <= n; i++) pts.push(i === n ? 1 : +x(T * i / n).toFixed(4));
-  return springCurve[key] = LIN ? { easing: `linear(${pts.join(',')})`, duration: Math.round(T * 1000) }
+  const N = 32, ts = [], xs = [];
+  for (let i = 0; i <= N; i++) { const t = 1.25 * T * i / N; ts.push(t); xs.push(t <= T ? x(t) : 1); }
+  const flat = bounce <= 0;                                    // sans rebond : on arrive à plat, sans jamais dépasser
+  const full = p => flat ? [p[0], p[1], 1, p[2]] : p;           // [x1, x2, y2, durée relative]
+  const err = p => {
+    const [a, b, c, r] = full(p);
+    if (!(a >= .005 && a <= .99 && b >= 0 && b <= .995 && r >= .45 && r <= 1.25 && c >= .3 && c <= 2.5)) return 9;
+    const Tb = T * r, y1 = v0 * Tb * a; let e = 0;
+    for (let i = 0; i <= N; i++) { const d = Math.abs((ts[i] < Tb ? bezY(a, y1, b, c, ts[i] / Tb) : 1) - xs[i]); if (d > e) e = d; }
+    return e;
+  };
+  let best = null;
+  for (const st of flat ? [[.15, .25, .7], [.3, .1, .95]] : [[.18, .25, 1 + bounce, .75], [.3, .1, 1 + .6 * bounce, .95]]) {
+    const r = nelderMead(err, st, .08, 160); if (!best || r[1] < best[1]) best = r;
+  }
+  const [a, b, c, r] = full(best[0]), Tb = T * r, y1 = v0 * Tb * a;
+  const ok = best[1] < .2 && [a, b, c, y1, Tb].every(Number.isFinite);
+  return springCurve[key] = ok
+    ? { easing: `cubic-bezier(${a.toFixed(3)},${y1.toFixed(3)},${b.toFixed(3)},${c.toFixed(3)})`, duration: Math.round(Tb * 1000) }
     : { easing: bounce > .05 ? 'cubic-bezier(.34,1.32,.64,1)' : 'cubic-bezier(.32,.72,0,1)', duration: Math.round(duration * 1150) };
 }
 const M = { a: [], pane: null };
@@ -2320,7 +2398,7 @@ function openMenu() {
     mscroll.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 230, delay: 50, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' }),
   ];
 }
-function closeMenu() {
+function closeMenu(quick) {
   if (!menuEl.classList.contains('open')) return;
   menuEl.classList.remove('open'); menuEl.classList.add('closing');
   hlTarget(null, true); SC.id = null;
@@ -2336,6 +2414,13 @@ function closeMenu() {
   };
   pokeUI();
   if (RM.matches) { M.a = [menuEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' })]; M.a[0].onfinish = done; ctrlsEl.classList.remove('hide'); return; }
+  if (quick) {                                                 // une option choisie : le menu s'efface sur place pendant que la suite arrive
+    menuEl.style.transformOrigin = `${Math.round(b.left + b.width / 2 - r.left)}px ${Math.round(b.top + b.height / 2 - r.top)}px`;
+    M.a = [menuEl.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }], { duration: 200, easing: 'cubic-bezier(.25,.1,.25,1)', fill: 'forwards' })];
+    M.a[0].onfinish = done;
+    setTimeout(() => { if (!menuEl.classList.contains('open')) ctrlsEl.classList.remove('hide'); }, 90);
+    return;
+  }
   const sp = springCurve(.36, 0);
   mscroll.style.transformOrigin = `${Math.round(b.left + b.width / 2 - r.left)}px ${Math.round(b.top + b.height / 2 - r.top)}px`;
   M.a = [
@@ -3373,25 +3458,28 @@ function sheetState(p, G) {
   const q = Math.max(0, p) * G.k;
   return {
     page: { transform: `translateY(${((1 - p) * G.h).toFixed(1)}px)` },
-    app: { transform: `translateY(${(q * G.dy).toFixed(2)}px) scale(${(1 - .08 * q).toFixed(4)})`, borderRadius: (q > .002 ? 40 : 0) + 'px' },
+    app: { transform: `translateY(${(q * G.dy).toFixed(2)}px) scale(${(1 - .08 * q).toFixed(4)})` },
     dim: { opacity: clamp(.42 * p, 0, .5).toFixed(3) },
   };
 }
 function sheetNow(G) {
   try { const m = new DOMMatrixReadOnly(getComputedStyle(pageEl).transform); return clamp(1 - m.m42 / G.h, 0, 1.1); } catch (e) { return pageEl.classList.contains('open') ? 1 : 0; }
 }
+const sheetRound = on => document.body.classList.toggle('sheetround', !!on && !sheetWide());
 function sheetApply(p, G) {
   const S = sheetState(p, G);
-  pageEl.style.transform = S.page.transform; appEl.style.transform = S.app.transform; appEl.style.borderRadius = S.app.borderRadius; dimEl.style.opacity = S.dim.opacity;
+  pageEl.style.transform = S.page.transform; appEl.style.transform = S.app.transform; dimEl.style.opacity = S.dim.opacity;
+  sheetRound(p > .002);
 }
-function sheetClear() { pageEl.style.transform = appEl.style.transform = appEl.style.borderRadius = dimEl.style.opacity = ''; }
+function sheetClear() { pageEl.style.transform = appEl.style.transform = dimEl.style.opacity = ''; }
 function sheetTo(target, v = 0) {             // v : vitesse du doigt en px/s, vers le bas = positif
   const G = sheetGeom(), p0 = sheetNow(G);
   SH.a.forEach(x => x.cancel()); SH.a = []; SH.drag = null;
   pageEl.classList.toggle('open', !!target); pageEl.classList.toggle('closing', !target);
   document.body.classList.toggle('sheeted', !!target);
+  if (target || RM.matches) sheetRound(target);     // à l'ouverture tout de suite ; à la fermeture, une fois l'app revenue en plein écran
   sheetClear();
-  const end = () => { if (!target) pageEl.classList.remove('closing'); SH.a = []; };
+  const end = () => { if (!target) { pageEl.classList.remove('closing'); sheetRound(false); } SH.a = []; };
   if (RM.matches) {                            // mouvements réduits : un simple fondu, sans glissement
     SH.a = [pageEl.animate([{ opacity: target ? 0 : 1 }, { opacity: target ? 1 : 0 }], { duration: 220, easing: 'ease-out' })];
     SH.a[0].onfinish = end; return;
@@ -3623,7 +3711,7 @@ PAGES.album = async () => {
   const tk = pgTok, it = curItem && curId !== 'none' ? curItem : null;
   if (!it?.album) { pgBody.innerHTML = `<div class="pgin"><div class="lt">Album</div><div class="empty">${EMPTY_ICON}Lance un morceau sur Spotify pour voir son album.</div></div>`; return; }
   const al0 = it.album, cover = al0.images?.[0]?.url || '';
-  pgBody.innerHTML = `<div class="ahero">${cover ? `<div class="aglow" style="background:url('${esc(cover)}') center/cover"></div><img src="${esc(cover)}" alt="">` : ''}</div>
+  pgBody.innerHTML = `<div class="ahero">${cover ? `<div class="aglow" style="background:url('${esc(cover)}') center/cover"></div><img src="${esc(cover)}" alt="" decoding="async">` : ''}</div>
     <div class="acenter"><div class="lt">${esc(al0.name)}</div><button class="alink" id="aart">${esc((al0.artists || it.artists || []).map(a => a.name).join(', '))}</button><div class="sub" id="ainfo">&nbsp;</div></div>
     <div class="pgin" style="padding-top:22px"><div class="grp" id="atracks"><div class="rw"><span class="tx"><span class="skel" style="width:70%"></span><span class="skel" style="width:40%"></span></span></div></div>
       <div id="astory"></div><div class="credits" id="acred"></div></div>`;
@@ -4259,12 +4347,12 @@ PAGES.carnet = () => {
     if (!a) { tick(); const was = c.classList.contains('open'); pgBody.querySelectorAll('.qcard.open').forEach(x => x.classList.remove('open')); c.classList.toggle('open', !was); return; }
     if (!q) return;
     if (a === 'share') openShare(() => renderQuote(q), q.tr + ' – Carnet');
-    else if (a === 'play') {                      // le passage gardé, tout de suite, sans passer par Spotify
+    else if (a === 'play') {                      // le passage gardé, tout de suite, sans quitter Lyre
       tick();
       playTrack(q.id, q.at).then(ok => {
         if (!ok) return;
         closePage();
-        if (ok === true) setTimeout(() => toast(`Lecture du passage de « ${q.tr} »`, 3200), 380);
+        if (ok === true) setTimeout(() => toast(q.at == null ? `« ${q.tr} » démarre au début : ce passage n’a pas de repère de temps` : `Lecture du passage de « ${q.tr} »`, 3200), 380);
       });
     } else if (a === 'del') {
       const b = e.target.closest('[data-a]');
@@ -4681,6 +4769,8 @@ function startDemo() {
   if (!new URLSearchParams(location.search).has('code')) setTimeout(checkUpdate, 1500);
   setTimeout(freshenCache, 5000);
   requestAnimationFrame(frame);
+  [[.5, 0], [.6, 0], [.55, 0], [.36, 0], [.5, .14], [.55, .12], [.45, .12], [.42, .1], [.44, .08], [.5, .2], [.5, .16], [.6, .06], [.42, .24]]
+    .forEach(([d, b], i) => setTimeout(() => springCurve(d, b), 1500 + i * 90));
   { const xd = sessionStorage.getItem('xdone'); if (xd) { sessionStorage.removeItem('xdone');
     try { const n = JSON.parse(xd); setTimeout(() => toast(`Tes données sont là${n.q || n.d ? ' : ' + [n.q ? n.q + (n.q > 1 ? ' passages' : ' passage') : '', n.d ? n.d + (n.d > 1 ? ' jours d’écoute' : ' jour d’écoute') : ''].filter(Boolean).join(', ') : ''}.`, 5200), 1300); } catch (e) {} } }
   const swipeTip = () => setTimeout(() => { if (!document.querySelector('.overlay.open') && !pageKind && !LS.getItem('hint_swipe')) { showDots(2600); hint('swipe', 'Astuce : glisse vers la gauche ou la droite pour changer de mode', 0); } }, 5200);
