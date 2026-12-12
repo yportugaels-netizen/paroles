@@ -967,7 +967,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '15'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '16'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -1052,6 +1052,10 @@ async function poll() {
 }
 
 function onState(d, now = performance.now(), half = 0) {
+  if (LAND) {
+    if (now > LAND.until) LAND = null;
+    else if (!d?.item || !sameItem(d.item, LAND.id) || (d.progress_ms || 0) < LAND.ms - 1200) return;
+  }
   if (!d || !d.item) {
     st.playing = false;
     if (curId !== 'none') { curId = 'none'; curItem = null; setHeader('Rien en lecture', 'Lance un morceau sur Spotify', null); clearLyrics(); showMessage('Rien en lecture', 'Lance un morceau dans Spotify, les paroles apparaîtront ici.'); }
@@ -1949,31 +1953,76 @@ function releaseManual() {
 /* Lancer un morceau depuis l'app, pile au bon endroit, quoi qu'on écoute à ce moment-là.
    at : le moment de la ligne gardée (comme dans les paroles) ; on démarre une demi-seconde avant, pour l'entrée */
 const LEAD = .6;
-/* Certains appareils (l'app Spotify sur iPhone notamment) ignorent la position demandée et démarrent au début.
-   On attend que le morceau soit bien chargé sur l'appareil, on regarde où il en est, et on le recale au passage si besoin. */
-let landTok = 0;
-async function landAt(id, ms, dev, tok) {
-  if (ms < 1500) return;                                       // passage tout au début : rien à recaler
-  const q = dev ? '&device_id=' + encodeURIComponent(dev) : '', wait = t => new Promise(r => setTimeout(r, t));
-  let seeks = 0;
-  for (let i = 0; i < 18; i++) {
-    await wait(i ? 350 : 220);
-    if (tok !== landTok) return;                               // un autre morceau, ou un geste de ta part entre-temps : on n'insiste pas
-    let d = null;
-    try { const r = await api('/me/player/currently-playing?additional_types=track,episode'); if (r.status === 200) d = await r.json(); } catch (e) { return; }
-    const it = d?.item;
-    if (!it || (it.id !== id && it.linked_from?.id !== id)) continue;   // l'appareil n'a pas encore chargé le morceau
-    if ((d.progress_ms || 0) >= ms - 1200) return;              // on est bien au passage
-    if (tok !== landTok || seeks++ >= 2) return;
-    try { await api('/me/player/seek?position_ms=' + ms + q, { method: 'PUT' }); } catch (e) {}
-    if (tok !== landTok) return;
-    st.progress = ms; st.at = performance.now(); manual = 0;
-    setTimeout(poll, 450);
-    await wait(500);                                           // on laisse le recalage se faire, puis on vérifie encore
+/* Lancer un autre morceau depuis Lyre (un passage du Carnet, un titre du Journal), « comme si de rien n'était ».
+   – Il se glisse dans la file d'attente de Spotify, juste devant ce qui devait suivre, et on passe dessus :
+     une fois fini, Spotify reprend tout seul la suite prévue (playlist, album…), même si Lyre est en veille.
+   – Pour un passage, on coupe d'abord le son (pause), puis on donne à Spotify la position du passage pendant qu'il charge
+     le morceau : il démarre directement au bon endroit, sans faire entendre son début. On vérifie ensuite, et on corrige si besoin.
+   – L'écran montre tout de suite le nouveau morceau, arrêté sur le passage, le temps que Spotify suive. */
+let landTok = 0, LAND = null;
+const sleep = t => new Promise(r => setTimeout(r, t));
+const sameItem = (it, id) => !!it && (it.id === id || it.linked_from?.id === id);
+const keyOf = x => x ? x.id || x.uri : '';
+function landStop() { landTok++; LAND = null; }
+async function spQueue() {
+  try { const r = await api('/me/player/queue'); return r.ok ? ((await r.json()).queue || []).filter(Boolean) : null; } catch (e) { return null; }
+}
+async function nowPlaying() {
+  try { const r = await api('/me/player/currently-playing?additional_types=track,episode'); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
+}
+// Glisse le morceau dans la file de Spotify. Renvoie ce qui le précède dans la file (des morceaux que tu y avais ajoutés), ou null si impossible.
+async function queueUp(uri, id) {
+  const before = await spQueue();
+  if (!before) return null;
+  if (sameItem(before[0], id)) return [];                       // c'était déjà le prochain
+  const r = await api('/me/player/queue?uri=' + encodeURIComponent(uri), { method: 'POST' });
+  if (!r.ok) return null;
+  for (let i = 0; i < 12; i++) {                                // la liste de Spotify met parfois une seconde à se mettre à jour
+    await sleep(i ? 200 : 120);
+    const after = await spQueue();
+    if (after) {
+      let k = 0; while (k < before.length && keyOf(after[k]) === keyOf(before[k])) k++;
+      if (sameItem(after[k], id)) return after.slice(0, k);
+    }
   }
+  return [];                                                    // pas encore visible dans la liste : le cas courant, une file sans ajout
+}
+// Amène Spotify au passage et s'assure que ça joue ; s'arrête dès que tu fais autre chose
+async function land(id, ms, dev, tok) {
+  const q = dev ? '&device_id=' + encodeURIComponent(dev) : '', far = ms >= 1500;
+  const seekTo = p => api('/me/player/seek?position_ms=' + p + q, { method: 'PUT' }).catch(() => null);
+  // pendant que Spotify charge le morceau ; les dernières demandes visent un poil plus loin (on démarre 0,6 s avant la ligne),
+  // pour ne jamais faire répéter un bout du passage si le morceau a déjà démarré
+  if (far) { seekTo(ms); [[170, 80], [400, 200]].forEach(([t, d]) => setTimeout(() => tok === landTok && seekTo(ms + d), t)); }
+  // certains appareils restent en pause en changeant de morceau : on relance la lecture, une fois la position donnée
+  setTimeout(() => {
+    if (tok !== landTok) return;
+    api('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method: 'PUT' }).catch(() => null);
+    if (LAND) { LAND.run = true; st.progress = ms; st.at = performance.now(); st.playing = true; manual = 0; document.body.classList.add('playing'); }   // les paroles repartent avec la musique
+  }, far ? 650 : 250);
+  let seeks = 0, plays = 0, pause = 240;
+  for (let i = 0; i < 22; i++) {
+    await sleep(pause); pause = 300;
+    if (tok !== landTok) return;
+    const d = await nowPlaying();
+    if (tok !== landTok) return;
+    if (!d || !sameItem(d.item, id)) continue;                  // Spotify n'a pas encore chargé le morceau
+    if (far && (d.progress_ms || 0) < ms - 1200) {             // parti du début malgré tout : on le ramène au passage
+      if (seeks++ >= 3) break;
+      await seekTo(ms); pause = 700; continue;
+    }
+    if (!d.is_playing) {                                       // arrivé en pause : on lance la lecture, pile au passage
+      if (plays++ >= 2) break;
+      await api('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method: 'PUT' }).catch(() => null);
+      pause = 700; continue;
+    }
+    LAND = null; onState(d); return;                           // on y est
+  }
+  if (tok === landTok) { LAND = null; poll(); }
 }
 async function playTrack(id, at = null, kind = 'track') {
-  landTok++;
+  landStop();
+  const tok = landTok;
   if (id && id === curId) {
     if (at != null) seek(Math.max(0, at - LEAD));
     if (!st.playing && !DEMO) try { await api('/me/player/play', { method: 'PUT' }); setTimeout(poll, 400); } catch (e) {}
@@ -1982,31 +2031,56 @@ async function playTrack(id, at = null, kind = 'track') {
   if (DEMO) { toast('Dans la démo, Lyre ne peut pas lancer d’autres morceaux'); return false; }
   if (!/^[A-Za-z0-9]{22}$/.test(id || '')) { toast('Morceau introuvable'); return false; }
   const ms = at == null ? 0 : Math.max(0, Math.round((at - LEAD - offset) * 1000));
-  const body = JSON.stringify({ uris: [`spotify:${kind === 'episode' ? 'episode' : 'track'}:${id}`], position_ms: ms });
-  const put = dev => api('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
+  const ep = kind === 'episode', uri = `spotify:${ep ? 'episode' : 'track'}:${id}`;
+  const loaded = curId && curId !== 'none', hushIt = ms >= 1500 && st.playing && loaded;
+  LAND = { id, ms, until: performance.now() + 13000 };
+  const info = api('/' + (ep ? 'episodes' : 'tracks') + '/' + id).then(r => r.ok ? r.json() : null).catch(() => null);
+  let paused = false;
+  const switchNow = async () => {                              // le son s'arrête, et l'écran passe au nouveau morceau, arrêté sur le passage
+    if (hushIt && !paused) { paused = true; await api('/me/player/pause', { method: 'PUT' }).catch(() => null); }
+    info.then(it => {
+      if (!it || tok !== landTok || !LAND || curId === id) return;
+      setTrack(it); st.duration = it.duration_ms || st.duration;
+      if (!LAND.run) { st.progress = ms; st.at = performance.now(); st.playing = false; manual = 0; document.body.classList.remove('playing'); }
+    });
+  };
+  const fail = () => { if (tok !== landTok) return; LAND = null; if (paused) api('/me/player/play', { method: 'PUT' }).catch(() => null); setTimeout(poll, 300); };
   try {
+    // 1) Dans la file d'attente de Spotify, devant la suite prévue : la musique continuera après, comme si de rien n'était
+    const front = loaded ? await queueUp(uri, id) : null;
+    if (tok !== landTok) return false;
+    if (front) {
+      for (const x of front) await api('/me/player/queue?uri=' + encodeURIComponent(x.uri), { method: 'POST' }).catch(() => null);   // ils gardent leur tour, juste après
+      await switchNow();
+      let r = null;
+      for (let i = 0; i <= front.length; i++) { r = await api('/me/player/next', { method: 'POST' }).catch(() => null); if (!r?.ok) break; }
+      if (r?.ok) { land(id, ms, null, tok); return true; }
+    }
+    // 2) Sinon (rien en lecture, file indisponible…) : on lance le morceau directement
+    await switchNow();
+    const body = JSON.stringify({ uris: [uri], position_ms: ms });
+    const put = dev => api('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
     let r = await put(), dev = null;
     if (r.status === 404) {                    // aucun appareil actif : on reprend le dernier appareil Spotify disponible
       const dv = await api('/me/player/devices').then(x => x.ok ? x.json() : null).catch(() => null);
       const d = dv?.devices?.find(x => x.is_active && !x.is_restricted) || dv?.devices?.find(x => !x.is_restricted);
       if (d) { dev = d.id; r = await put(dev); }
     }
-    if (r.ok) {
-      st.progress = ms; st.at = performance.now(); st.playing = true; manual = 0;
-      [350, 1100, 2200].forEach(t => setTimeout(poll, t));
-      landAt(id, ms, dev, landTok);
-      return true;
-    }
+    if (r.ok) { land(id, ms, dev, tok); return true; }
+    fail();                                    // rien n'a pu partir : on rend la musique d'avant
     if (r.status === 403) toast('Lancer un morceau depuis Lyre demande Spotify Premium', 4600);
     else if (r.status === 404) toast('Ouvre Spotify sur ton téléphone, puis réessaie', 4600);
     else if (r.status === 429) toast('Spotify est très sollicité : réessaie dans un instant');
     else toast('Spotify n’a pas pu lancer le morceau');
-  } catch (e) { if (e?.auth) showSetup('Session expirée, reconnecte-toi.'); else toast('Pas de connexion à Spotify'); }
+  } catch (e) {
+    fail();
+    if (e?.auth) showSetup('Session expirée, reconnecte-toi.'); else toast('Pas de connexion à Spotify');
+  }
   return false;
 }
 
 async function seek(t) {
-  landTok++;
+  landStop();
   const ms = Math.max(0, Math.round((t - offset) * 1000));
   st.progress = ms; st.at = performance.now(); manual = 0;
   if (DEMO) return;
@@ -2955,6 +3029,7 @@ function wetFrame(t, dt) {
 /* ================= Lecture / pause (le bras du tourne-disque, une touche sur le disque) ================= */
 async function setPlaying(play) {
   if (!st.duration || play === st.playing) return;
+  landStop();
   const now = performance.now();
   st.progress += st.playing ? now - st.at : 0; st.at = now; st.playing = play;   // tout de suite à l'écran
   document.body.classList.toggle('playing', play);
@@ -4344,15 +4419,18 @@ PAGES.carnet = () => {
   $('#keepnow') && ($('#keepnow').onclick = () => { const it = currentLine(); if (keepLine(it, it?.el)) {} });
   pgBody.querySelectorAll('.qcard').forEach(c => c.onclick = e => {
     const a = e.target.closest('[data-a]')?.dataset.a, q = carnet()[+c.dataset.i];
-    if (!a) { tick(); const was = c.classList.contains('open'); pgBody.querySelectorAll('.qcard.open').forEach(x => x.classList.remove('open')); c.classList.toggle('open', !was); return; }
+    if (!a) { tick(); const was = c.classList.contains('open'); pgBody.querySelectorAll('.qcard.open').forEach(x => x.classList.remove('open')); c.classList.toggle('open', !was); if (!was) revealCard(c); return; }
     if (!q) return;
     if (a === 'share') openShare(() => renderQuote(q), q.tr + ' – Carnet');
     else if (a === 'play') {                      // le passage gardé, tout de suite, sans quitter Lyre
       tick();
-      playTrack(q.id, q.at).then(ok => {
-        if (!ok) return;
+      const other = q.id !== curId && !DEMO;
+      if (other) {                                 // on retrouve tout de suite les paroles : le morceau arrive dessus
         closePage();
-        if (ok === true) setTimeout(() => toast(q.at == null ? `« ${q.tr} » démarre au début : ce passage n’a pas de repère de temps` : `Lecture du passage de « ${q.tr} »`, 3200), 380);
+        setTimeout(() => toast(q.at == null ? `« ${q.tr} » démarre au début : ce passage n’a pas de repère de temps` : `Lecture du passage de « ${q.tr} »`, 3200), 60);
+      }
+      playTrack(q.id, q.at).then(ok => {
+        if (ok && !other) closePage();
       });
     } else if (a === 'del') {
       const b = e.target.closest('[data-a]');
@@ -4363,6 +4441,24 @@ PAGES.carnet = () => {
     }
   });
 };
+/* En ouvrant une carte du Carnet, la page défile toute seule, en suivant la carte qui s'agrandit,
+   jusqu'à ce que Partager · Écouter · Supprimer soient bien visibles. Un geste du doigt reprend la main. */
+const REV = { tok: 0, sb: null };
+pgScroll.addEventListener('touchstart', () => REV.tok++, { passive: true });
+pgScroll.addEventListener('wheel', () => REV.tok++, { passive: true });
+function revealCard(c) {
+  if (REV.sb == null) { const p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-bottom)'; document.body.append(p); REV.sb = p.offsetHeight; p.remove(); }
+  const tok = ++REV.tok, t0 = performance.now(); let last = t0;
+  const step = now => {
+    if (tok !== REV.tok || !c.isConnected || !c.classList.contains('open')) return;
+    const box = pgScroll.getBoundingClientRect(), r = c.getBoundingClientRect();
+    const over = Math.min(r.bottom - (box.bottom - REV.sb - 18), r.top - (box.top + 14));   // montrer le bas de la carte, sans en cacher le haut
+    const k = RM.matches ? 1 : 1 - Math.exp(-(now - last) / 75); last = now;
+    if (over > .5) pgScroll.scrollTop += over * k;
+    if (now - t0 < 900) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 // Une citation en image (format 4:5)
 const loadImg = src => new Promise((ok, ko) => { if (!src) return ko(); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = ko; i.src = src; });
 function wrapText(g, text, maxW) {
