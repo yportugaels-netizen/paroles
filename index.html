@@ -69,7 +69,7 @@ header{grid-area:head;display:flex;align-items:center;gap:12px;padding:14px 20px
   transition:transform .75s cubic-bezier(.22,.9,.25,1),filter .6s ease,opacity .6s ease}
 .line.nodelay{transition:none}
 .w{display:inline-block;--p:0;
-  background-image:linear-gradient(90deg,#fff calc(var(--p)*135% - 35%),rgba(255,255,255,.32) calc(var(--p)*135%));
+  background-image:linear-gradient(90deg,#fff calc(var(--p)*135% - 35%),var(--dim) calc(var(--p)*135%));
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
   transition:transform .7s cubic-bezier(.22,.9,.25,1)}
 .w.sung{transform:translateY(-.045em)}
@@ -628,6 +628,47 @@ a.pbtn{color:#fff;text-decoration:none}
 .line.kept{animation:kept 1.3s cubic-bezier(.22,1,.36,1)}
 @keyframes kept{25%{filter:drop-shadow(0 0 16px rgba(255,255,255,.75)) brightness(1.25)}}
 .qcard q,.qcard .qtl{white-space:pre-line}
+/* Carnet : chercher, ranger, se souvenir */
+.csearch{position:relative;margin:18px 0 12px}
+.csearch>svg{position:absolute;left:11px;top:50%;width:17px;height:17px;margin-top:-8.5px;opacity:.5;pointer-events:none}
+.csearch input{display:block;width:100%;height:40px;border:0;outline:0;border-radius:12px;padding:0 38px 0 35px;font:inherit;font-size:17px;color:#fff;
+  background:rgba(118,118,128,.24);-webkit-appearance:none;appearance:none;caret-color:#fff}
+.csearch input::placeholder{color:rgba(235,235,245,.5)}
+.csearch input::-webkit-search-cancel-button,.csearch input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.csearch button{position:absolute;right:5px;top:5px;width:30px;height:30px;display:grid;place-items:center;opacity:0;transform:scale(.6);pointer-events:none;
+  transition:opacity .2s ease,transform .4s cubic-bezier(.3,1.4,.5,1)}
+.csearch.has button{opacity:1;transform:none;pointer-events:auto}
+.csearch button i{width:17px;height:17px;border-radius:50%;background:rgba(235,235,245,.55);display:grid;place-items:center}
+.csearch button svg{width:8px;height:8px}
+.seg.s3{margin:0 0 20px}
+.seg.s3 button{flex:1;min-width:0;padding:7px 6px}
+.seg.s3 i{width:calc((100% - 4px) / 3)}
+.seg.s3[data-k="1"] i{transform:translateX(100%)}
+.seg.s3[data-k="2"] i{transform:translateX(200%)}
+.cgh{display:flex;align-items:center;gap:12px;margin:26px 2px 12px}
+#clist>.cgh:first-child{margin-top:6px}
+.cgh img,.cgh .mono{width:42px;height:42px;border-radius:9px;object-fit:cover;flex:none;background:rgba(255,255,255,.12)}
+.cgh .mono{display:grid;place-items:center;border-radius:50%;font-size:18px;font-weight:700;color:rgba(255,255,255,.9);
+  background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.1));box-shadow:inset 0 .5px 0 rgba(255,255,255,.35)}
+.cgh div{flex:1;min-width:0}
+.cgh b{display:block;font-size:19px;font-weight:750;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cgh small{display:block;font-size:14px;color:rgba(255,255,255,.55);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qsouv{display:flex;align-items:center;gap:6px;margin:-9px 0 13px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.85}
+.qsouv svg{width:14px;height:14px;flex:none}
+.qcard.souv{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45),inset 0 .5px 0 rgba(255,255,255,.3),0 14px 40px rgba(0,0,0,.26)}
+.cnone{padding:44px 16px;text-align:center;color:rgba(255,255,255,.58);font-size:16px;line-height:1.45}
+.cnone b{display:block;color:#fff;font-size:20px;font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
+/* Signets : les lignes gardées dans le Carnet, et leur halo quand la chanson y arrive */
+.line.mk0::before{content:'';position:absolute;left:-15px;top:calc(12px + .585em - 6px);width:9px;height:12px;background:rgba(255,255,255,.42);
+  transition:background-color 1.2s ease;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M1.3 0h6.4C8.4 0 9 .6 9 1.3V12L4.5 9.1 0 12V1.3C0 .6.6 0 1.3 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M1.3 0h6.4C8.4 0 9 .6 9 1.3V12L4.5 9.1 0 12V1.3C0 .6.6 0 1.3 0z'/%3E%3C/svg%3E") center/contain no-repeat}
+.line.lit.mk0::before{background:#fff}
+@property --dim{syntax:'<color>';inherits:false;initial-value:rgba(255,255,255,.32)}
+.line.lit .w{--dim:rgba(255,255,255,.64)}
+.line.glow .w{animation:wglow 2.6s cubic-bezier(.22,1,.36,1)}
+@keyframes wglow{28%{text-shadow:0 0 16px rgba(255,255,255,.6)}}
+@media (prefers-reduced-motion:reduce){.line.glow .w{animation:none}}
+.syncst{font-size:13px!important;line-height:1.4!important;color:rgba(255,255,255,.55)!important;margin:-6px 0 14px}
+#syncrow[hidden],#syncst[hidden]{display:none}
 
 /* ---------- Choisir un passage : un verre enveloppe les lignes, deux poignées, et une barre d'actions ---------- */
 @property --vm0{syntax:'<percentage>';inherits:false;initial-value:7%}
@@ -637,7 +678,7 @@ a.pbtn{color:#fff;text-decoration:none}
 #selp{position:absolute;left:0;top:0;z-index:0;width:0;height:0;border-radius:22px;opacity:0;pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity;
   background:radial-gradient(240px 130px at var(--gx,50%) var(--gy,0px),rgba(255,255,255,.17),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.07));
   box-shadow:inset 0 .5px 0 rgba(255,255,255,.5),inset 0 -.5px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.14)}
-.w{transition:transform .7s cubic-bezier(.22,.9,.25,1),-webkit-text-fill-color .3s ease,color .3s ease}
+.w{transition:transform .7s cubic-bezier(.22,.9,.25,1),-webkit-text-fill-color .3s ease,color .3s ease,--dim 1.4s ease}
 .line.sel .w{color:#fff;-webkit-text-fill-color:#fff}
 .line.sel .tl{color:rgba(255,255,255,.85);-webkit-text-fill-color:rgba(255,255,255,.85)}
 #viewport.selecting .dots .din{opacity:0}
@@ -952,6 +993,8 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
     <div class="row"><label for="plogo">Logo Spotify sur la pochette</label><input type="checkbox" id="plogo"></div>
     <div class="row"><label>Écran toujours allumé</label><input type="checkbox" id="wake"></div>
     <div class="row"><label for="wx">Météo sur l’écran Veille</label><input type="checkbox" id="wx"></div>
+    <div class="row" id="syncrow"><label for="sync">Synchroniser le Carnet</label><input type="checkbox" id="sync"></div>
+    <p class="syncst" id="syncst"></p>
     <button class="btn ghost" id="bgbtn">Couleur du fond…</button>
     <button class="btn ghost" id="newsbtn">Nouveautés</button>
     <button class="btn ghost" id="relyr">Recharger les paroles</button>
@@ -967,7 +1010,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '16'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '17'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -1062,6 +1105,10 @@ function onState(d, now = performance.now(), half = 0) {
     return;
   }
   const it = d.item, id = it.id || it.uri;
+  const cx = d.context?.uri || '';
+  if (DEMO || !cx) CTX.seen = cx;
+  else if (cx !== CTX.seen) { CTX.seen = cx; setTimeout(() => CTX.seen === cx && ctxTracks(cx, 8 * 60e3), 2500); }
+  else if (CTX.uri === cx && !CTX.busy && Date.now() - CTX.at > 8 * 60e3) ctxTracks(cx, 8 * 60e3);
   const changed = id !== curId;
   if (changed) setTrack(it);
   const est = d.progress_ms + half;
@@ -1784,9 +1831,10 @@ const linesEl = $('#lines'), vp = $('#viewport');
 let items = [], heights = [], active = -2, mode = 'none';
 let manual = 0, dragging = false, moved = false, manualTimer = null;
 const SEL = { on: false, a: -1, b: -1, anchor: -1, act: -1, drag: null, bar: false, raf: 0, last: 0, T: null };   // le passage choisi
-const LAY = { ys: [], scroll: 0, hold: -1 };                                                                                  // la dernière mise en page
+const LAY = { ys: [], scroll: 0, hold: -1 };
+const MKS = { list: [], lit: null };                                                                                          // les passages gardés de ce morceau                                                                                  // la dernière mise en page
 
-function clearLyrics() { if (SEL.on) selEnd(true); items = []; linesEl.innerHTML = ''; active = -2; mode = 'none'; manual = 0; vp.classList.remove('plain'); resetCard(); }
+function clearLyrics() { if (SEL.on) selEnd(true); MKS.list = []; MKS.lit = null; items = []; linesEl.innerHTML = ''; active = -2; mode = 'none'; manual = 0; vp.classList.remove('plain'); resetCard(); }
 function msgTitle(a) { const s = document.createElement('span'); s.textContent = a; if (a.endsWith('…')) s.className = 'shim'; return s; }
 function showMessage(a, b) { $('#msg').innerHTML = ''; $('#msg').append(msgTitle(a)); if (b) { const s = document.createElement('small'); s.textContent = b; $('#msg').append(s); } vp.classList.add('showmsg'); cardMsg(a, b); }
 function hideMessage() { vp.classList.remove('showmsg'); cardMsg(null); }
@@ -1811,13 +1859,14 @@ function renderSynced(list) {
   });
   measure(); setActive(-1, true);
   pc.dirty = true;
+  markKept();
 }
 
 function renderPlain(txt) {
   clearLyrics(); mode = 'plain'; vp.classList.add('plain');
   items = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => ({ words: l.split(/\s+/).map(text => ({ text })) }));
   items.forEach(buildLine);
-  measure(); place(true);
+  measure(); place(true); markKept();
   cardMsg('Paroles non synchronisées', 'Le mode pochette a besoin de paroles synchronisées, et ce morceau n’en a pas.');
 }
 
@@ -1855,6 +1904,7 @@ function setActive(i, instant) {
   if (prev) prev.el.classList.remove('active');
   active = i;
   if (items[i]) items[i].el.classList.add('active');
+  litUpdate();
   place(instant);
 }
 
@@ -1954,77 +2004,84 @@ function releaseManual() {
    at : le moment de la ligne gardée (comme dans les paroles) ; on démarre une demi-seconde avant, pour l'entrée */
 const LEAD = .6;
 /* Lancer un autre morceau depuis Lyre (un passage du Carnet, un titre du Journal), « comme si de rien n'était ».
-   – Il se glisse dans la file d'attente de Spotify, juste devant ce qui devait suivre, et on passe dessus :
-     une fois fini, Spotify reprend tout seul la suite prévue (playlist, album…), même si Lyre est en veille.
-   – Pour un passage, on coupe d'abord le son (pause), puis on donne à Spotify la position du passage pendant qu'il charge
-     le morceau : il démarre directement au bon endroit, sans faire entendre son début. On vérifie ensuite, et on corrige si besoin.
-   – L'écran montre tout de suite le nouveau morceau, arrêté sur le passage, le temps que Spotify suive. */
+   – Le son s'arrête aussitôt, et l'écran passe au nouveau morceau, arrêté sur le passage.
+   – Spotify reçoit tout en une seule commande : le morceau, le moment exact où démarrer, et la suite prévue
+     (ce qui devait suivre dans ta playlist ou ton album). Il démarre directement au passage : pas une note de son début.
+     Mesuré sur l'iPhone : avec un « offset », il respecte la position ; sans, il repart du début.
+   – Les morceaux ajoutés à la main dans la file d'attente gardent leur tour (Spotify les conserve) ;
+     en lecture aléatoire, le titre qui devait suivre passe quand même juste après.
+   – Ensuite on vérifie, et on ne corrige que si l'appareil n'a pas suivi. */
 let landTok = 0, LAND = null;
 const sleep = t => new Promise(r => setTimeout(r, t));
 const sameItem = (it, id) => !!it && (it.id === id || it.linked_from?.id === id);
 const keyOf = x => x ? x.id || x.uri : '';
+const jsonOf = r => r && r.status === 200 ? r.json().catch(() => null) : null;
+const PLAYABLE = /^spotify:(track|episode):[A-Za-z0-9]{22}$/;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function landStop() { landTok++; LAND = null; }
+// La dernière suite donnée à Spotify par Lyre : si on l'écoute encore, c'est elle « la playlist en cours »
+const mineList = () => { try { const m = JSON.parse(LS.getItem('mylist') || 'null'); return m && Date.now() - m.at < 12 * 36e5 && Array.isArray(m.list) ? m.list : null; } catch (e) { return null; } };
 async function spQueue() {
   try { const r = await api('/me/player/queue'); return r.ok ? ((await r.json()).queue || []).filter(Boolean) : null; } catch (e) { return null; }
 }
 async function nowPlaying() {
   try { const r = await api('/me/player/currently-playing?additional_types=track,episode'); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
 }
-// Glisse le morceau dans la file de Spotify. Renvoie ce qui le précède dans la file (des morceaux que tu y avais ajoutés), ou null si impossible.
-async function queueUp(uri, id) {
-  const before = await spQueue();
-  if (!before) return null;
-  if (sameItem(before[0], id)) return [];                       // c'était déjà le prochain
-  const r = await api('/me/player/queue?uri=' + encodeURIComponent(uri), { method: 'POST' });
-  if (!r.ok) return null;
-  for (let i = 0; i < 12; i++) {                                // la liste de Spotify met parfois une seconde à se mettre à jour
-    await sleep(i ? 200 : 120);
-    const after = await spQueue();
-    if (after) {
-      let k = 0; while (k < before.length && keyOf(after[k]) === keyOf(before[k])) k++;
-      if (sameItem(after[k], id)) return after.slice(0, k);
+// Les titres de la playlist ou de l'album en cours, dans l'ordre : préparés à l'avance, gardés quelques minutes
+const CTX = { uri: '', list: null, at: 0, busy: null, seen: '' };
+function ctxTracks(uri, maxAge = 10 * 60e3) {
+  const m = /^spotify:(playlist|album):([A-Za-z0-9]{22})$/.exec(uri || '');
+  if (!m) return Promise.resolve(null);
+  if (CTX.uri === uri && Date.now() - CTX.at < maxAge) return Promise.resolve(CTX.list);
+  if (CTX.busy?.uri === uri) return CTX.busy.p;
+  const pl = m[1] === 'playlist', per = pl ? 100 : 50, max = pl ? 10 : 4;
+  const page = o => api(pl ? `/playlists/${m[2]}/items?fields=total,items(item(uri))&additional_types=track,episode&limit=${per}&offset=${o}`
+                           : `/albums/${m[2]}/tracks?limit=${per}&offset=${o}`).then(jsonOf).catch(() => null);
+  const p = (async () => {
+    const first = await page(0);
+    let list = null;
+    if (first?.items) {
+      const rest = [];
+      for (let o = per; o < Math.min(first.total || 0, per * max); o += per) rest.push(page(o));
+      list = [];
+      for (const j of [first, ...await Promise.all(rest)]) for (const x of j?.items || []) { const u = pl ? x?.item?.uri : x?.uri; if (PLAYABLE.test(u || '')) list.push(u); }
     }
-  }
-  return [];                                                    // pas encore visible dans la liste : le cas courant, une file sans ajout
+    Object.assign(CTX, { uri, list, at: Date.now() });
+    return list;
+  })().catch(() => null).finally(() => { if (CTX.busy?.uri === uri) CTX.busy = null; });
+  CTX.busy = { uri, p };
+  return p;
 }
-// Amène Spotify au passage et s'assure que ça joue ; s'arrête dès que tu fais autre chose
+// On vérifie que Spotify joue bien le passage ; les paroles partent avec la musique
 async function land(id, ms, dev, tok) {
-  const q = dev ? '&device_id=' + encodeURIComponent(dev) : '', far = ms >= 1500;
-  const seekTo = p => api('/me/player/seek?position_ms=' + p + q, { method: 'PUT' }).catch(() => null);
-  // pendant que Spotify charge le morceau ; les dernières demandes visent un poil plus loin (on démarre 0,6 s avant la ligne),
-  // pour ne jamais faire répéter un bout du passage si le morceau a déjà démarré
-  if (far) { seekTo(ms); [[170, 80], [400, 200]].forEach(([t, d]) => setTimeout(() => tok === landTok && seekTo(ms + d), t)); }
-  // certains appareils restent en pause en changeant de morceau : on relance la lecture, une fois la position donnée
-  setTimeout(() => {
+  const dq = dev ? 'device_id=' + encodeURIComponent(dev) : '';
+  let seeks = 0, plays = 0, wait = 140;
+  for (let i = 0; i < 40; i++) {
+    await sleep(wait); wait = i < 12 ? 150 : 400;
     if (tok !== landTok) return;
-    api('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method: 'PUT' }).catch(() => null);
-    if (LAND) { LAND.run = true; st.progress = ms; st.at = performance.now(); st.playing = true; manual = 0; document.body.classList.add('playing'); }   // les paroles repartent avec la musique
-  }, far ? 650 : 250);
-  let seeks = 0, plays = 0, pause = 240;
-  for (let i = 0; i < 22; i++) {
-    await sleep(pause); pause = 300;
+    const t0 = performance.now(), d = await nowPlaying(), t1 = performance.now();
     if (tok !== landTok) return;
-    const d = await nowPlaying();
-    if (tok !== landTok) return;
-    if (!d || !sameItem(d.item, id)) continue;                  // Spotify n'a pas encore chargé le morceau
-    if (far && (d.progress_ms || 0) < ms - 1200) {             // parti du début malgré tout : on le ramène au passage
-      if (seeks++ >= 3) break;
-      await seekTo(ms); pause = 700; continue;
+    if (!d || !sameItem(d.item, id)) continue;                  // Spotify n'a pas encore pris le morceau
+    if (ms >= 1500 && (d.progress_ms || 0) < ms - 1500) {        // cet appareil n'a pas tenu compte du moment : on l'y amène
+      if (seeks++ >= 2) break;
+      await api('/me/player/seek?position_ms=' + ms + (dq ? '&' + dq : ''), { method: 'PUT' }).catch(() => null);
+      wait = 500; continue;
     }
-    if (!d.is_playing) {                                       // arrivé en pause : on lance la lecture, pile au passage
+    if (!d.is_playing) {                                         // arrivé en pause : on lance la lecture
+      if (i < 4) continue;                                       // le plus souvent, il démarre tout seul, juste après
       if (plays++ >= 2) break;
-      await api('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method: 'PUT' }).catch(() => null);
-      pause = 700; continue;
+      await api('/me/player/play' + (dq ? '?' + dq : ''), { method: 'PUT' }).catch(() => null);
+      wait = 500; continue;
     }
-    LAND = null; onState(d); return;                           // on y est
+    LAND = null; onState(d, t1, (t1 - t0) / 2); return;          // on y est
   }
   if (tok === landTok) { LAND = null; poll(); }
 }
 async function playTrack(id, at = null, kind = 'track') {
   landStop();
   const tok = landTok;
-  if (id && id === curId) {
-    if (at != null) seek(Math.max(0, at - LEAD));
+  if (id && id === curId) {                                     // le même morceau : on va simplement au passage, puis on joue
+    if (at != null) await seek(Math.max(0, at - LEAD));
     if (!st.playing && !DEMO) try { await api('/me/player/play', { method: 'PUT' }); setTimeout(poll, 400); } catch (e) {}
     return 'same';
   }
@@ -2032,41 +2089,54 @@ async function playTrack(id, at = null, kind = 'track') {
   if (!/^[A-Za-z0-9]{22}$/.test(id || '')) { toast('Morceau introuvable'); return false; }
   const ms = at == null ? 0 : Math.max(0, Math.round((at - LEAD - offset) * 1000));
   const ep = kind === 'episode', uri = `spotify:${ep ? 'episode' : 'track'}:${id}`;
-  const loaded = curId && curId !== 'none', hushIt = ms >= 1500 && st.playing && loaded;
+  const loaded = !!curId && curId !== 'none';
   LAND = { id, ms, until: performance.now() + 13000 };
-  const info = api('/' + (ep ? 'episodes' : 'tracks') + '/' + id).then(r => r.ok ? r.json() : null).catch(() => null);
-  let paused = false;
-  const switchNow = async () => {                              // le son s'arrête, et l'écran passe au nouveau morceau, arrêté sur le passage
-    if (hushIt && !paused) { paused = true; await api('/me/player/pause', { method: 'PUT' }).catch(() => null); }
-    info.then(it => {
-      if (!it || tok !== landTok || !LAND || curId === id) return;
-      setTrack(it); st.duration = it.duration_ms || st.duration;
-      if (!LAND.run) { st.progress = ms; st.at = performance.now(); st.playing = false; manual = 0; document.body.classList.remove('playing'); }
-    });
-  };
-  const fail = () => { if (tok !== landTok) return; LAND = null; if (paused) api('/me/player/play', { method: 'PUT' }).catch(() => null); setTimeout(poll, 300); };
+  // 1) le son s'arrête tout de suite, et l'écran passe au nouveau morceau, arrêté sur le passage
+  const hushed = st.playing && loaded ? api('/me/player/pause', { method: 'PUT' }).then(r => r.ok, () => false) : Promise.resolve(false);
+  api('/' + (ep ? 'episodes' : 'tracks') + '/' + id).then(jsonOf).catch(() => null).then(it => {
+    if (!it || tok !== landTok || !LAND || curId === id) return;
+    setTrack(it); st.duration = it.duration_ms || st.duration;
+    st.progress = ms; st.at = performance.now(); st.playing = false; manual = 0; document.body.classList.remove('playing');
+  });
+  const fail = async () => { if (tok !== landTok) return; LAND = null; if (await hushed) api('/me/player/play', { method: 'PUT' }).catch(() => null); setTimeout(poll, 300); };
   try {
-    // 1) Dans la file d'attente de Spotify, devant la suite prévue : la musique continuera après, comme si de rien n'était
-    const front = loaded ? await queueUp(uri, id) : null;
+    // 2) ce qui joue, et ce qui devait suivre
+    const [pl, queue] = await Promise.all([api('/me/player?additional_types=track,episode').then(jsonOf).catch(() => null), loaded ? spQueue() : null]);
     if (tok !== landTok) return false;
-    if (front) {
-      for (const x of front) await api('/me/player/queue?uri=' + encodeURIComponent(x.uri), { method: 'POST' }).catch(() => null);   // ils gardent leur tour, juste après
-      await switchNow();
-      let r = null;
-      for (let i = 0; i <= front.length; i++) { r = await api('/me/player/next', { method: 'POST' }).catch(() => null); if (!r?.ok) break; }
-      if (r?.ok) { land(id, ms, null, tok); return true; }
+    const shuf = !!pl?.shuffle_state, cur = pl?.item?.uri;
+    let A = await ctxTracks(pl?.context?.uri);                  // la playlist ou l'album en cours, dans l'ordre
+    if (tok !== landTok) return false;
+    if (!A && !pl?.context && cur) { const m = mineList(); if (m?.includes(cur)) A = m; }   // on écoute encore une suite lancée par Lyre
+    const Q = (queue || []).filter(x => PLAYABLE.test(x?.uri || '') && !x.is_local && x.uri !== uri);
+    // en tête de file : les morceaux ajoutés à la main (absents de la playlist). Spotify les garde de lui-même, ils passeront juste après
+    let k = 0; if (A) { const S = new Set(A); while (k < Q.length && !S.has(Q[k].uri)) k++; }
+    const C = Q.slice(k).map(x => x.uri), skip = new Set([uri, cur, ...Q.map(x => x.uri)]);
+    let more = [];
+    if (A && shuf) more = shuffle(A.filter(u => !skip.has(u)));
+    else if (A) {                                                // la suite de la playlist, après le dernier titre prévu
+      let i = -1; for (let j = C.length - 1; j >= 0 && i < 0; j--) i = A.lastIndexOf(C[j]);
+      if (i < 0) i = A.indexOf(cur);
+      more = A.slice(i + 1).filter(u => !skip.has(u));
+      if (pl?.repeat_state === 'context') more = more.concat(A.slice(0, i + 1).filter(u => !skip.has(u)));
     }
-    // 2) Sinon (rien en lecture, file indisponible…) : on lance le morceau directement
-    await switchNow();
-    const body = JSON.stringify({ uris: [uri], position_ms: ms });
-    const put = dev => api('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
-    let r = await put(), dev = null;
+    const first = shuf && A ? C[0] : null;                       // en aléatoire, Spotify rebat la suite : le titre attendu passe par la file
+    const list = [...new Set([uri, ...(first ? C.slice(1) : C), ...more])].slice(0, 100);
+    // 3) une seule commande : le morceau, le moment exact, et la suite
+    const put = (uris, d) => api('/me/player/play' + (d ? '?device_id=' + encodeURIComponent(d) : ''), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uris, offset: { uri }, position_ms: ms }) });
+    let sent = list, r = await put(list), dev = null;
+    if (r.status === 400 && list.length > 1) r = await put(sent = [uri]);       // la suite n'est pas passée : le morceau seul
     if (r.status === 404) {                    // aucun appareil actif : on reprend le dernier appareil Spotify disponible
-      const dv = await api('/me/player/devices').then(x => x.ok ? x.json() : null).catch(() => null);
+      const dv = await api('/me/player/devices').then(jsonOf).catch(() => null);
       const d = dv?.devices?.find(x => x.is_active && !x.is_restricted) || dv?.devices?.find(x => !x.is_restricted);
-      if (d) { dev = d.id; r = await put(dev); }
+      if (d) { dev = d.id; r = await put(sent, dev); }
     }
-    if (r.ok) { land(id, ms, dev, tok); return true; }
+    if (tok !== landTok) return false;
+    if (r.ok) {
+      try { LS.setItem('mylist', JSON.stringify({ at: Date.now(), list: sent })); } catch (e) {}
+      if (first) api('/me/player/queue?uri=' + encodeURIComponent(first) + (dev ? '&device_id=' + encodeURIComponent(dev) : ''), { method: 'POST' }).catch(() => null);
+      land(id, ms, dev, tok);
+      return true;
+    }
     fail();                                    // rien n'a pu partir : on rend la musique d'avant
     if (r.status === 403) toast('Lancer un morceau depuis Lyre demande Spotify Premium', 4600);
     else if (r.status === 404) toast('Ouvre Spotify sur ton téléphone, puis réessaie', 4600);
@@ -2181,6 +2251,7 @@ $('#demo').onclick = () => location.href = REDIRECT + '?demo';
 $('#gear').onclick = () => {
   $('#off').value = offset; $('#offv').textContent = (offset > 0 ? '+' : '') + offset.toFixed(2) + ' s';
   $('#anim').checked = LS.getItem('anim') !== '0'; $('#plogo').checked = LS.getItem('plogo') !== '0'; $('#wake').checked = LS.getItem('wake') !== '0';
+  syncUI();
   openSheet($('#sheet'));
   const probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;top:0;height:100lvh;width:1px;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
@@ -2196,6 +2267,8 @@ $('#bgbtn').onclick = () => { closeSheet($('#sheet')); setTimeout(openTray, 320)
 $('#off').oninput = e => { offset = parseFloat(e.target.value); LS.setItem('offset', offset); $('#offv').textContent = (offset > 0 ? '+' : '') + offset.toFixed(2) + ' s'; };
 $('#anim').onchange = e => { LS.setItem('anim', e.target.checked ? '1' : '0'); document.body.classList.toggle('still', !e.target.checked); };
 $('#wx').checked = LS.getItem('wx') === '1';
+if (DEMO) { $('#syncrow').hidden = true; $('#syncst').hidden = true; }
+$('#sync').onchange = e => { LS.setItem('sync', e.target.checked ? '1' : '0'); SY.err = ''; syncUI(); if (e.target.checked) syncNow(); };
 $('#jclear').onclick = e => {
   const b = e.currentTarget;
   clearTimeout(b._t);
@@ -3480,15 +3553,15 @@ $('#shclose').onclick = () => closeSheet($('#share'));
 $('#share').addEventListener('click', e => { if (e.target === $('#share')) closeSheet($('#share')); });
 
 /* ================= Nouveautés (une fois, après la mise à jour) ================= */
-const NEWS_V = '14';
+const NEWS_V = '17';
 const ic = (svg, c) => `<i style="--c:${c}">${svg.replace(/#fff/g, 'currentColor')}</i>`;
 const LYRE_GLYPH = '<svg viewBox="212 193 600 600" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M318 250C372 250 400 300 372 380C330 486 322 626 404 706C458 758 566 758 620 706C702 626 694 486 652 380C624 300 652 250 706 250" stroke-width="56"/><path d="M384 372H640" stroke-width="48"/><path d="M454 372V724M570 372V724" stroke-width="30" opacity=".5"/><path d="M512 372V736" stroke-width="30"/></svg>';
 const NEWS = [
-  ['lyre', ic(LYRE_GLYPH, '#bf5af2'), 'Paroles devient Lyre', 'Un nouveau nom, une nouvelle icône. Pour la voir sur ton écran d’accueil, touche ici : ton Carnet te suit.'],
-  ['play', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3.8h10a1.2 1.2 0 0 1 1.2 1.2v15.2L12 16.6l-6.2 3.6V5A1.2 1.2 0 0 1 7 3.8z"/><path d="M10.3 7.4v5.4l4.4-2.7z" fill="#fff" stroke-width="1.1"/></svg>', '#ff9f0a'), 'Écoute tes passages', 'Dans le Carnet, Écouter lance le morceau pile au passage gardé, quoi que tu écoutes, sans quitter Lyre.'],
-  ['journal', ic(ICONS.journal, '#32d74b'), 'Un Journal limpide', 'Ton temps d’écoute de la semaine, jour par jour et morceau par morceau.'],
-  ['menu', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="5"/><path d="M7.5 10h9M7.5 14h6"/></svg>', '#64d2ff'), 'Tout sous la main', 'Le style de la pochette et Recharger les paroles sont maintenant dans le menu.'],
-  ['fluid', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14.5c2.4 0 2.9-5 5.3-5s2.9 5 5.3 5 2.9-5 5.4-5"/></svg>', '#ff375f'), 'Plus fluide', 'Les pages suivent ton doigt et se posent en douceur. Sur tablette, à l’horizontale, le menu se range en haut.'],
+  ['sync', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.6h10.1a4.3 4.3 0 0 0 .7-8.55A6 6 0 0 0 6.3 9.3a4.7 4.7 0 0 0 .7 9.3z"/><path d="m9.4 13.8 2 2 3.6-3.9"/></svg>', '#0a84ff'), 'Ton Carnet sur tous tes appareils', 'Garde un passage sur ton iPhone : il t’attend sur ton iPad. Il suffit d’ouvrir Lyre avec ton compte Spotify.'],
+  ['carnet', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.3 15.3 4.7 4.7"/></svg>', '#ff9f0a'), 'Retrouve chaque passage', 'Dans le Carnet, cherche un mot, une chanson ou un artiste, ou range tes passages par chanson.'],
+  ['souv', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 12a8.2 8.2 0 1 0 2.4-5.8"/><path d="M3.6 4.4v4.1h4.1"/><path d="M12 7.6V12l2.9 1.9"/></svg>', '#bf5af2'), 'Souvenirs', 'De temps en temps, un passage gardé il y a un mois ou un an remonte en haut du Carnet.'],
+  ['lyrics', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.8h10a1.2 1.2 0 0 1 1.2 1.2v15.2L12 16.6l-6.2 3.6V5A1.2 1.2 0 0 1 7 3.8z"/><path d="M9.6 8.3h4.8M9.6 11.3h3.2"/></svg>', '#ff375f'), 'Des signets dans les paroles', 'Les lignes que tu as gardées portent un petit signet, et s’illuminent doucement quand la chanson y arrive.'],
+  ['play', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3.8h10a1.2 1.2 0 0 1 1.2 1.2v15.2L12 16.6l-6.2 3.6V5A1.2 1.2 0 0 1 7 3.8z"/><path d="M10.3 7.4v5.4l4.4-2.7z" fill="#fff" stroke-width="1.1"/></svg>', '#32d74b'), 'Pile au passage', 'Écouter un passage du Carnet le lance au bon endroit, sans une note de trop. Puis ta musique reprend son cours.'],
 ];
 $('#nrows').innerHTML = NEWS.map(([k, i, b, p]) => `<div class="nrow" data-k="${k}">${i}<div><b>${b}</b><p>${p}</p></div></div>`).join('');
 function openNews() {
@@ -3509,7 +3582,8 @@ $('#nrows').querySelectorAll('.nrow').forEach(r => r.onclick = () => {
   else if (k === 'share') closeNews(openShare);
   else if (k === 'swipe') closeNews(() => showDots(2600));
   else if (k === 'lyre') closeNews(() => openPage('transfer'));
-  else if (k === 'play') closeNews(() => openPage('carnet'));
+  else if (k === 'play' || k === 'souv') closeNews(() => openPage('carnet'));
+  else if (k === 'sync') closeNews(() => $('#gear').onclick());
   else if (k === 'fluid') closeNews();
   else if (k === 'passage') closeNews(() => { const go = view !== 'lyrics'; if (go) setView('lyrics'); setTimeout(() => toast('Appuie longuement sur une ligne, puis glisse vers le bas.', 4600), go ? 650 : 0); });
   else closeNews(openMenu);
@@ -4009,7 +4083,7 @@ function jPaint(dir = 0, first = false) {
 }
 
 /* ================= Transférer ses données : la nouvelle icône Lyre (ou un autre appareil) repart avec tout ================= */
-const XSKIP = /^(at|rt|exp|pkce|cacheV|updTry|wxdata)$/;        // jamais la connexion Spotify, ni les caches
+const XSKIP = /^(at|rt|exp|pkce|cacheV|updTry|wxdata|syncAt|mylist)$/;        // jamais la connexion Spotify, ni les caches
 async function xExport() {
   jSave();
   const ls = {}; for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k && !XSKIP.test(k)) ls[k] = LS.getItem(k); }
@@ -4104,13 +4178,65 @@ function keepQuote(p, els = []) {
   l.unshift(q); saveCarnet(l); tick();
   if (!RM.matches) els.forEach(el => { if (!el) return; el.classList.remove('kept'); void el.offsetWidth; el.classList.add('kept'); setTimeout(() => el.classList.remove('kept'), 1400); });
   toast(p.n > 1 ? 'Passage gardé dans ton Carnet' : 'Gardé dans ton Carnet');
-  if (pageKind === 'carnet') refreshPage();
+  carnetChanged();
   return true;
 }
 function keepLine(it, el) {
   const t = lineText(it); if (!t) return false;
   return keepQuote({ text: t, tl: it.tl || '', at: it.t ?? null, n: 1 }, [el]);
 }
+// Le Carnet a changé (ici, ou sur un autre appareil) : la page, les signets et les autres appareils suivent
+function carnetChanged(local = true) { if (pageKind === 'carnet') carnetList(); markKept(); if (local) syncSoon(); }
+const qKey = q => (q?.id || '') + '|' + (q?.text || '');
+const fold = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const lnorm = x => fold(x).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/* Signets : dans les paroles, les lignes gardées portent un petit signet, et s'illuminent doucement quand la chanson y arrive */
+function findPassage(q) {
+  const L = String(q.text || '').split('\n').map(lnorm).filter(Boolean);
+  if (!L.length) return null;
+  let a = -1, best = Infinity;
+  items.forEach((it, k) => {
+    if (it.dots || lnorm(lineText(it)) !== L[0]) return;
+    const d = q.at == null || it.t == null ? k : Math.abs(it.t - q.at);
+    if (d < best) { best = d; a = k; }
+  });
+  if (a < 0) return null;
+  let b = a, j = 0;
+  for (let k = a; k < items.length && j < L.length; k++) {
+    if (items[k].dots) continue;
+    if (lnorm(lineText(items[k])) !== L[j]) break;
+    b = k; j++;
+  }
+  return [a, b];
+}
+function markKept() {
+  const was = MKS.lit?.join();
+  items.forEach(it => it.el?.classList.remove('mk', 'mk0', 'mkz', 'lit'));
+  MKS.list = []; MKS.lit = null;
+  if (!items.length || !curId || curId === 'none' || (mode !== 'synced' && mode !== 'plain')) return;
+  const R = [];
+  for (const q of carnet()) if (q.id === curId) { const r = findPassage(q); if (r) R.push(r); }
+  R.sort((x, y) => x[0] - y[0]);
+  for (const r of R) { const z = MKS.list[MKS.list.length - 1]; if (z && r[0] <= z[1] + 1) z[1] = Math.max(z[1], r[1]); else MKS.list.push([...r]); }
+  for (const [a, b] of MKS.list) {
+    for (let k = a; k <= b; k++) if (!items[k].dots) items[k].el.classList.add('mk');
+    items[a].el.classList.add('mk0'); items[b].el.classList.add('mkz');
+  }
+  litUpdate(was);
+}
+function litUpdate(was) {
+  const r = mode === 'synced' && MKS.list.find(([a, b]) => active >= a && active <= b) || null;
+  if (r === MKS.lit) return;
+  const glow = !RM.matches && !!r && r.join() !== was;
+  const set = (g, on) => { if (g) for (let k = g[0]; k <= g[1]; k++) {
+    const el = items[k]?.el; if (!el) continue;
+    el.classList.toggle('lit', on);
+    if (on && glow && !items[k].dots) { el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow'); clearTimeout(el._gl); el._gl = setTimeout(() => el.classList.remove('glow'), 2700); }
+  } };
+  set(MKS.lit, false); set(r, true); MKS.lit = r;
+}
+
 function passage(a, b) {
   const L = [], T = []; let at = null;
   for (let k = a; k <= b; k++) { const it = items[k], t = lineText(it); if (!t) continue; L.push(t); if (it.tl) T.push(it.tl); if (at == null && it.t != null) at = it.t; }
@@ -4405,22 +4531,90 @@ longPress($('#vlyr'), () => { const it = currentLine(); keepLine(it, null); });
 longPress($('#sblyr'), () => { const it = currentLine(); keepLine(it, null); });
 const BOOK = '<svg class="qmark" viewBox="0 0 24 24" fill="#fff"><path d="M7 3h10a1.5 1.5 0 0 1 1.5 1.5V21L12 17.2 5.5 21V4.5A1.5 1.5 0 0 1 7 3z"/></svg>';
 function currentLine() { return mode === 'synced' && items.length ? items[findIndex(pos())] : null; }
-PAGES.carnet = () => {
-  const l = carnet(), cl = currentLine();
+const SEARCH_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.3 15.3 4.7 4.7"/></svg>';
+const SOUV_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 12a8.2 8.2 0 1 0 2.4-5.8"/><path d="M3.6 4.4v4.1h4.1"/><path d="M12 7.6V12l2.9 1.9"/></svg>';
+const CQ = { q: '', vis: [] };                                    // la recherche en cours, et les cartes affichées
+const initial = x => ((String(x || '').trim().match(/[\p{L}\p{N}]/u) || ['♪'])[0]).toUpperCase();
+/* Souvenir : de temps en temps, un passage gardé il y a un mois, six mois, un an… remonte en haut du Carnet.
+   Le choix change chaque jour, et ne bouge pas de la journée. Les anniversaires passent en premier. */
+function souvenir(l) {
+  const DAY = 864e5, n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+  const ageOf = q => { const d = new Date(q.d); return Math.round((today - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / DAY); };
+  const old = l.filter(q => q.d && ageOf(q) >= 28);
+  if (!old.length) return null;
+  const day = Math.round(today / DAY);
+  const hash = x => { x = Math.imul(x ^ (x >>> 16), 0x45d9f3b) >>> 0; x = Math.imul(x ^ (x >>> 16), 0x45d9f3b) >>> 0; return (x ^ (x >>> 16)) >>> 0; };
+  const isAnn = a => [1, 3, 6].some(m => Math.abs(a - m * 30.44) <= 2) || (a >= 363 && Math.abs(a - Math.round(a / 365.25) * 365.25) <= 2);
+  const ann = old.filter(q => isAnn(ageOf(q)));
+  const q = ann.length ? ann[hash(day) % ann.length] : hash(day + 7) % 3 === 0 ? old[hash(day + 13) % old.length] : null;
+  if (!q) return null;
+  const a = ageOf(q), y = Math.round(a / 365.25), m = Math.max(1, Math.round(a / 30.44));
+  return { q, label: a >= 350 ? (y <= 1 ? 'il y a un an' : `il y a ${y} ans`) : m === 1 ? 'il y a un mois' : `il y a ${m} mois` };
+}
+function carnetList() {
+  const box = $('#clist'); if (!box || pageKind !== 'carnet') return;
+  const op = box.querySelector('.qcard.open'), opKey = op ? qKey(CQ.vis[+op.dataset.i]) : null;
+  const l = carnet(), k = +($('#csort')?.dataset.k || 0) || 0, words = fold(CQ.q).trim().split(/\s+/).filter(Boolean);
+  $('#csub').textContent = l.length ? l.length + (l.length > 1 ? ' paroles gardées' : ' parole gardée') : 'Les lignes qui te touchent, gardées pour toi.';
+  const hit = q => words.every(w => fold(`${q.text} ${q.tl || ''} ${q.tr || ''} ${q.ar || ''}`).includes(w));
+  const S = !words.length && !k ? souvenir(l) : null;
+  const shown = l.filter(q => q !== S?.q && hit(q)), vis = CQ.vis = [];
   const bg = q => { const a = q.col?.[0] || '#555555', b = q.col?.[1] || a; return `background:radial-gradient(120% 90% at 0% 0%,${deep(a, .52)}cc,transparent 62%),linear-gradient(160deg,${deep(a, .34)},${deep(b, .17)})`; };
+  const when = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  const card = (q, souv) => `<div class="qcard${souv ? ' souv' : ''}" data-i="${vis.push(q) - 1}" style="${bg(q)}" role="button" tabindex="0">${souv ? `<span class="qsouv">${SOUV_IC}Souvenir · ${souv}</span>` : BOOK}<q>${esc(q.text)}</q>${q.tl ? `<span class="qtl">${esc(q.tl)}</span>` : ''}
+      <div class="qmeta">${k === 1 ? `<div><small>${when(q.d)}</small></div>` : `${q.c ? `<img src="${esc(q.c)}" alt="" loading="lazy">` : ''}<div><b>${esc(q.tr)}</b><small>${k === 2 ? '' : esc(q.ar) + ' · '}${when(q.d)}</small></div>`}</div>
+      <div class="qact"><span data-a="share">Partager</span><span data-a="play">Écouter</span><span data-a="del">Supprimer</span></div></div>`;
+  const many = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  let html = S ? card(S.q, S.label) : '';
+  if (!k) html += shown.map(q => card(q)).join('');
+  else {                                                          // rangés par chanson (dans l'ordre du morceau), ou par artiste
+    const G = new Map();
+    for (const q of shown) { const g = k === 1 ? String(q.id) : (q.ar || '').trim() || '—'; if (!G.has(g)) G.set(g, []); G.get(g).push(q); }
+    const gs = [...G.values()], top = g => Math.max(...g.map(q => q.d || 0));
+    if (k === 1) { gs.sort((x, y) => top(y) - top(x)); gs.forEach(g => g.sort((x, y) => (x.at ?? 1e9) - (y.at ?? 1e9))); }
+    else gs.sort((x, y) => (x[0].ar || '').localeCompare(y[0].ar || '', 'fr', { sensitivity: 'base' }));
+    html += gs.map(g => {
+      const q = g[0], songs = new Set(g.map(x => x.id)).size;
+      return `<div class="cgh">${k === 1 ? (q.c ? `<img src="${esc(q.c)}" alt="" loading="lazy">` : '<span class="mono">♪</span>') : `<span class="mono">${esc(initial(q.ar))}</span>`}<div><b>${esc(k === 1 ? q.tr : q.ar || '—')}</b><small>${k === 1 ? esc(q.ar) + ' · ' + many(g.length, 'passage') : many(songs, 'chanson') + ' · ' + many(g.length, 'passage')}</small></div></div>`
+        + g.map(x => card(x)).join('');
+    }).join('');
+  }
+  if (!html) html = l.length ? `<div class="cnone"><b>Aucun résultat</b>Rien pour « ${esc(CQ.q.trim())} » dans ton Carnet.</div>`
+    : `<div class="empty">${ICONS.carnet.replace('stroke-width="1.8"', 'stroke-width="1.1"')}Appuie longuement sur une ligne de paroles,<br>glisse pour choisir tout le passage,<br>puis touche Garder.</div>`;
+  box.innerHTML = html;
+  if (opKey) { const i = vis.findIndex(q => qKey(q) === opKey); if (i >= 0) box.querySelector(`.qcard[data-i="${i}"]`)?.classList.add('open'); }
+}
+PAGES.carnet = () => {
+  const l = carnet(), cl = currentLine(), big = l.length >= 3, k = +(LS.getItem('csort') || 0) || 0;
+  CQ.q = ''; CQ.vis = [];
   pgBody.innerHTML = `<div class="pgin">
-    <div class="lt">Carnet</div><div class="sub">${l.length ? l.length + (l.length > 1 ? ' paroles gardées' : ' parole gardée') : 'Les lignes qui te touchent, gardées pour toi.'}</div>
-    ${cl && !cl.dots ? `<button class="pbtn" id="keepnow" style="margin:18px 0 22px">${ICONS.carnet}Garder la ligne en cours</button>` : '<div style="height:22px"></div>'}
-    ${l.length ? l.map((q, i) => `<div class="qcard" data-i="${i}" style="${bg(q)}" role="button" tabindex="0">${BOOK}<q>${esc(q.text)}</q>${q.tl ? `<span class="qtl">${esc(q.tl)}</span>` : ''}
-      <div class="qmeta">${q.c ? `<img src="${esc(q.c)}" alt="" loading="lazy">` : ''}<div><b>${esc(q.tr)}</b><small>${esc(q.ar)} · ${new Date(q.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: new Date(q.d).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })}</small></div></div>
-      <div class="qact"><span data-a="share">Partager</span><span data-a="play">Écouter</span><span data-a="del">Supprimer</span></div></div>`).join('')
-      : `<div class="empty">${ICONS.carnet.replace('stroke-width="1.8"', 'stroke-width="1.1"')}Appuie longuement sur une ligne de paroles,<br>glisse pour choisir tout le passage,<br>puis touche Garder.</div>`}
+    <div class="lt">Carnet</div><div class="sub" id="csub"></div>
+    ${cl && !cl.dots ? `<button class="pbtn" id="keepnow" style="margin:18px 0 ${big ? 0 : 22}px">${ICONS.carnet}Garder la ligne en cours</button>` : big ? '' : '<div style="height:22px"></div>'}
+    ${big ? `<div class="csearch" id="csearch">${SEARCH_IC}<input type="search" id="cq" placeholder="Mot, chanson ou artiste" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Rechercher dans le Carnet"><button type="button" id="cqx" aria-label="Effacer"><i><svg viewBox="0 0 10 10" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"><path d="M2.2 2.2l5.6 5.6M7.8 2.2 2.2 7.8"/></svg></i></button></div>
+    <div class="seg s3" id="csort" data-k="${k}"><i></i>${['Récents', 'Chansons', 'Artistes'].map((t, j) => `<button data-k="${j}"${j === k ? ' class="on"' : ''}>${t}</button>`).join('')}</div>` : ''}
+    <div id="clist"></div>
   </div>`;
-  $('#keepnow') && ($('#keepnow').onclick = () => { const it = currentLine(); if (keepLine(it, it?.el)) {} });
-  pgBody.querySelectorAll('.qcard').forEach(c => c.onclick = e => {
-    const a = e.target.closest('[data-a]')?.dataset.a, q = carnet()[+c.dataset.i];
+  carnetList();
+  syncSoon(300);                                                  // les derniers passages de tes autres appareils
+  $('#keepnow') && ($('#keepnow').onclick = () => { const it = currentLine(); keepLine(it, it?.el); });
+  const inp = $('#cq');
+  if (inp) {
+    inp.oninput = () => { CQ.q = inp.value; $('#csearch').classList.toggle('has', !!inp.value); carnetList(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
+    $('#cqx').onclick = () => { inp.value = ''; inp.oninput(); inp.focus(); };
+    $('#csort').onclick = e => {
+      const b = e.target.closest('button'); if (!b || b.classList.contains('on')) return;
+      tick(); LS.setItem('csort', b.dataset.k); $('#csort').dataset.k = b.dataset.k;
+      $('#csort').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      carnetList();
+      if (!RM.matches) $('#clist').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)' });
+    };
+  }
+  $('#clist').onclick = e => {
+    const c = e.target.closest('.qcard'); if (!c) return;
+    const a = e.target.closest('[data-a]')?.dataset.a, q0 = CQ.vis[+c.dataset.i];
     if (!a) { tick(); const was = c.classList.contains('open'); pgBody.querySelectorAll('.qcard.open').forEach(x => x.classList.remove('open')); c.classList.toggle('open', !was); if (!was) revealCard(c); return; }
-    if (!q) return;
+    const q = q0 && carnet().find(x => qKey(x) === qKey(q0)); if (!q) return;
     if (a === 'share') openShare(() => renderQuote(q), q.tr + ' – Carnet');
     else if (a === 'play') {                      // le passage gardé, tout de suite, sans quitter Lyre
       tick();
@@ -4435,12 +4629,86 @@ PAGES.carnet = () => {
     } else if (a === 'del') {
       const b = e.target.closest('[data-a]');
       if (!b.classList.contains('warn')) { tick(); b.classList.add('warn'); b.textContent = 'Confirmer'; setTimeout(() => { b.classList.remove('warn'); b.textContent = 'Supprimer'; }, 3000); return; }
-      const l2 = carnet(); l2.splice(+c.dataset.i, 1); saveCarnet(l2); tick();
+      const l2 = carnet(), j = l2.findIndex(x => qKey(x) === qKey(q));
+      if (j >= 0) { l2.splice(j, 1); saveCarnet(l2); forget(q); }
+      tick();
       const h = c.offsetHeight;
-      c.animate([{ opacity: 1, transform: 'none', height: h + 'px', marginBottom: '12px' }, { opacity: 0, transform: 'scale(.92)', height: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }).onfinish = () => refreshPage();
+      c.animate([{ opacity: 1, transform: 'none', height: h + 'px', marginBottom: '12px' }, { opacity: 0, transform: 'scale(.92)', height: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }).onfinish = () => carnetChanged();
     }
-  });
+  };
 };
+/* ================= Ton Carnet sur tous tes appareils =================
+   Un petit coffre (un Worker Cloudflare, gratuit) garde une copie du Carnet, rangée sous ton identifiant Spotify :
+   tout appareil où tu ouvres Lyre avec le même compte retrouve les mêmes passages. Le coffre vérifie auprès de Spotify
+   à qui appartient la connexion : personne d'autre ne peut lire ni écrire ton Carnet.
+   On réunit toujours les deux versions ; un passage supprimé ici disparaît aussi sur les autres appareils. */
+const SYNC_URL = 'https://lyre.yportugaels.workers.dev/carnet';
+const SY = { busy: false, again: false, wait: false, timer: 0, ok: +LS.getItem('syncAt') || 0, err: '' };
+const syncOn = () => !DEMO && LS.getItem('sync') !== '0' && !!LS.getItem('rt');
+const goneMap = () => { try { const g = JSON.parse(LS.getItem('cgone') || '{}'); return g && typeof g === 'object' ? g : {}; } catch (e) { return {}; } };
+function saveGone(g) {                                        // les traces de suppression : un peu plus d'un an, 800 au plus
+  const cut = Date.now() - 400 * 864e5;
+  const o = Object.fromEntries(Object.entries(g).filter(([, t]) => typeof t === 'number' && t > cut).sort((x, y) => y[1] - x[1]).slice(0, 800));
+  try { LS.setItem('cgone', JSON.stringify(o)); } catch (e) {}
+  return o;
+}
+function forget(q) { const g = goneMap(); g[qKey(q)] = Date.now(); saveGone(g); }
+function mergeCarnet(A, B, gA, gB) {
+  const g = { ...gA };
+  for (const [k, t] of Object.entries(gB || {})) if (typeof t === 'number' && !(g[k] >= t)) g[k] = t;
+  const m = new Map();
+  for (const q of [...A, ...B]) {
+    if (!q || typeof q.text !== 'string' || !q.text) continue;
+    const k = qKey(q);
+    if (g[k] && (q.d || 0) <= g[k]) continue;                  // supprimé depuis, sur l'un des appareils
+    const o = m.get(k);
+    if (!o || (q.d || 0) < (o.d || 0)) m.set(k, q);            // gardé sur les deux : on retient la première fois
+  }
+  return { items: [...m.values()].sort((x, y) => (y.d || 0) - (x.d || 0)).slice(0, 400), gone: g };
+}
+const sig = (l, g) => JSON.stringify([l.map(q => qKey(q) + '@' + (q.d || 0)), Object.keys(g).sort().map(k => k + '@' + g[k])]);
+async function sapi(method, body) {
+  const go = async () => fetch(SYNC_URL, { method, cache: 'no-store', body, headers: { Authorization: 'Bearer ' + await token(), ...(body ? { 'Content-Type': 'application/json' } : {}) } });
+  let r = await go();
+  if (r.status === 401) { LS.removeItem('at'); r = await go(); }
+  return r;
+}
+async function syncNow() {
+  clearTimeout(SY.timer); SY.wait = false;
+  if (!syncOn()) return;
+  if (SY.busy) { SY.again = true; return; }
+  SY.busy = true; syncUI();
+  try {
+    const r = await sapi('GET');
+    if (!r.ok) throw new Error('get ' + r.status);
+    const R = await r.json(), RI = Array.isArray(R?.items) ? R.items : [], RG = R?.gone && typeof R.gone === 'object' ? R.gone : {};
+    const L = carnet(), gL = goneMap(), M = mergeCarnet(L, RI, gL, RG);
+    M.gone = saveGone(M.gone);
+    const now = sig(M.items, M.gone);
+    if (now !== sig(L, gL)) { saveCarnet(M.items); carnetChanged(false); }
+    if (now !== sig(RI, RG)) {
+      const w = await sapi('PUT', JSON.stringify({ v: 1, items: M.items, gone: M.gone, at: Date.now() }));
+      if (!w.ok) throw new Error('put ' + w.status);
+    }
+    SY.ok = Date.now(); SY.err = ''; LS.setItem('syncAt', SY.ok);
+  } catch (e) { SY.err = e?.auth ? 'auth' : 'net'; }
+  SY.busy = false; syncUI();
+  if (SY.again) { SY.again = false; syncSoon(700); }
+}
+function syncSoon(t = 1500) { if (!syncOn()) return; clearTimeout(SY.timer); SY.wait = true; SY.timer = setTimeout(syncNow, t); }
+function syncUI() {
+  const el = $('#syncst'); if (!el) return;
+  const on = LS.getItem('sync') !== '0', ago = Date.now() - SY.ok;
+  $('#sync').checked = on;
+  el.textContent = !on ? 'Ton Carnet reste sur cet appareil.'
+    : SY.err === 'auth' ? 'Reconnecte-toi à Spotify pour retrouver ton Carnet partout.'
+    : SY.err ? 'Pas de connexion pour l’instant : Lyre réessaiera tout seul.'
+    : !SY.ok ? 'Synchronisation…'
+    : `À jour ${ago < 9e4 ? 'à l’instant' : ago < 36e5 ? 'il y a ' + Math.round(ago / 6e4) + ' min' : 'il y a ' + Math.round(ago / 36e5) + ' h'}. Tes passages te suivent partout où tu ouvres Lyre avec ton compte Spotify.`;
+}
+setInterval(() => { if (!document.hidden) syncNow(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSoon(500); else if (SY.wait) syncNow(); });
+
 /* En ouvrant une carte du Carnet, la page défile toute seule, en suivant la carte qui s'agrandit,
    jusqu'à ce que Partager · Écouter · Supprimer soient bien visibles. Un geste du doigt reprend la main. */
 const REV = { tok: 0, sb: null };
@@ -4883,7 +5151,7 @@ function startDemo() {
   }
   if (!LS.getItem('rt') || !LS.getItem('cid')) { showSetup(); return; }
   showMessage('Connexion à Spotify…');
-  wake(); poll(); maybeNews(); swipeTip();
+  wake(); poll(); maybeNews(); swipeTip(); syncSoon(1200);
 })();
 </script>
 </body>
