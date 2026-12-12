@@ -1062,7 +1062,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '18'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '18.1'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -3770,7 +3770,7 @@ function pageBack() {
   tick(); pgSnap(-1);
   pageKind = e.kind; pgArg = e.arg; pgTok++;
   pgBody.textContent = ''; PAGES[e.kind](e.arg);
-  pgScroll.scrollTop = e.y;
+  pgHold(e.y);
   pgBackUI();
   if (!RM.matches) pgBody.animate([{ opacity: 0, transform: 'translateX(-34px)' }, { opacity: 1, transform: 'none' }], springCurve(.5, 0));
   pokeUI();
@@ -3780,7 +3780,29 @@ function closePage(v) {
   sheetTo(0, typeof v === 'number' ? v : 0);
   pageKind = null; pgArg = undefined; PGS.length = 0; pgTok++; pokeUI();
 }
-function refreshPage() { if (pageKind) { const y = pgScroll.scrollTop; pgTok++; pgBody.textContent = ''; PAGES[pageKind](pgArg); pgScroll.scrollTop = y; } }
+function refreshPage() {                          // le morceau a changé : la page suit, sans clignoter ni perdre sa place
+  if (!pageKind) return;
+  let y = pgScroll.scrollTop;
+  if (pageKind === 'album') {
+    const a = curItem?.album, same = !!a && albKey(a) === albShown, al = same && (DEMO ? demoAlbum() : albCache.get(a.id));
+    if (al && $('#atracks .trk')) { albumTracks(al, curItem, false); return; }   // même album : seul le titre en cours change
+    if (!same) y = 0;                                                             // autre album : on repart du haut
+  }
+  pgTok++; pgBody.textContent = ''; PAGES[pageKind](pgArg); pgHold(y);
+}
+// Hauteur à retrouver dès que le contenu est assez long (il arrive parfois d'Internet un peu après), sauf si on a touché la page entre-temps
+let pgY = null;
+function pgHold(y) {
+  pgY = null; pgScroll.scrollTop = y;
+  if (y > 1 && pgScroll.scrollTop < y - 1) pgY = { y, tok: pgTok, until: performance.now() + 2500 };
+}
+new ResizeObserver(() => {
+  if (!pgY) return;
+  if (pgY.tok !== pgTok || performance.now() > pgY.until) { pgY = null; return; }
+  pgScroll.scrollTop = pgY.y;
+  if (pgScroll.scrollTop >= pgY.y - 1) pgY = null;
+}).observe(pgBody);
+for (const ev of ['touchstart', 'wheel', 'pointerdown']) pgScroll.addEventListener(ev, () => { pgY = null; }, { passive: true });
 $('#pgback').onclick = pageBack;
 $('#pgclose').onclick = closePage;
 pgScroll.addEventListener('scroll', () => pgScroll.classList.toggle('scrolled', pgScroll.scrollTop > 6), { passive: true });
@@ -3961,42 +3983,49 @@ async function playFrom(albumUri, i) {
   } catch (e) {}
   setTimeout(poll, 500);
 }
+function albumTracks(al, it, fade) {               // la liste des titres de l'album, le titre en cours marqué
+  const box = $('#atracks'); if (!box) return;
+  const tr = al.tracks?.items || [], main = (al.artists || []).map(a => a.name).join();
+  if (!tr.length) { box.innerHTML = `<div class="empty" style="padding:22px">Liste des titres indisponible.</div>`; return; }
+  const multi = new Set(tr.map(x => x.disc_number || 1)).size > 1;
+  box.innerHTML = tr.map((x, i) => {
+    const cur = (x.id && x.id === it.id) || x.name === it.name && x.track_number === it.track_number;
+    const feat = x.artists?.map(a => a.name).join(', ');
+    return `<button class="trk${cur ? ' cur' : ''}" data-i="${i}">${cur ? '<span class="eq"><i></i><i></i><i></i></span>' : `<span class="n">${multi ? (x.disc_number || 1) + '.' : ''}${x.track_number || i + 1}</span>`}<span class="tx"><b>${esc(x.name)}</b>${feat && feat !== main ? `<small>${esc(feat)}</small>` : ''}</span><span class="tr">${fmt((x.duration_ms || 0) / 1000)}</span></button>`;
+  }).join('');
+  if (fade) box.classList.add('fade-in');
+  box.querySelectorAll('.trk').forEach(b => b.onclick = () => { if (!b.classList.contains('cur')) playFrom(al.uri, +b.dataset.i); });
+}
+let albShown = null;                               // l'album affiché : s'il ne change pas, seul le titre en cours bouge
+const albKey = a => a?.id || a?.name || null;
 PAGES.album = async () => {
   const tk = pgTok, it = curItem && curId !== 'none' ? curItem : null;
-  if (!it?.album) { pgBody.innerHTML = `<div class="pgin"><div class="lt">Album</div><div class="empty">${EMPTY_ICON}Lance un morceau sur Spotify pour voir son album.</div></div>`; return; }
+  if (!it?.album) { albShown = null; pgBody.innerHTML = `<div class="pgin"><div class="lt">Album</div><div class="empty">${EMPTY_ICON}Lance un morceau sur Spotify pour voir son album.</div></div>`; return; }
   const al0 = it.album, cover = al0.images?.[0]?.url || '';
+  albShown = albKey(al0);
   pgBody.innerHTML = `<div class="ahero">${cover ? `<div class="aglow" style="background:url('${esc(cover)}') center/cover"></div><img src="${esc(cover)}" alt="" decoding="async">` : ''}</div>
     <div class="acenter"><div class="lt">${esc(al0.name)}</div><button class="alink" id="aart">${esc((al0.artists || it.artists || []).map(a => a.name).join(', '))}</button><div class="sub" id="ainfo">&nbsp;</div></div>
     <div class="pgin" style="padding-top:22px"><div class="grp" id="atracks"><div class="rw"><span class="tx"><span class="skel" style="width:70%"></span><span class="skel" style="width:40%"></span></span></div></div>
       <div id="astory"></div><div class="credits" id="acred"></div></div>`;
   $('#aart').onclick = () => { tick(); openPage('artist', 0, true); };
-  const al = DEMO ? demoAlbum() : (await spotifyAlbum(al0.id)) || { ...al0, tracks: { items: [] } };
+  const hit = DEMO ? demoAlbum() : albCache.get(al0.id);          // déjà connu : les titres s'affichent d'un coup, sans attendre
+  const al = hit || (await spotifyAlbum(al0.id)) || { ...al0, tracks: { items: [] } };
   if (tk !== pgTok) return;
   const tr = al.tracks?.items || [], total = tr.reduce((a, x) => a + (x.duration_ms || 0), 0);
   const kind = { album: 'Album', single: tr.length > 3 ? 'EP' : 'Single', compilation: 'Compilation' }[al.album_type] || 'Album';
   $('#ainfo').textContent = [kind, (al.release_date || '').slice(0, 4), tr.length ? `${tr.length} titre${tr.length > 1 ? 's' : ''}` : '', total ? fmtDur(total) : ''].filter(Boolean).join(' · ');
   const main = (al.artists || []).map(a => a.name).join();
-  const box = $('#atracks');
-  if (!tr.length) box.innerHTML = `<div class="empty" style="padding:22px">Liste des titres indisponible.</div>`;
-  else {
-    const multi = new Set(tr.map(x => x.disc_number || 1)).size > 1;
-    box.innerHTML = tr.map((x, i) => {
-      const cur = (x.id && x.id === it.id) || x.name === it.name && x.track_number === it.track_number;
-      const feat = x.artists?.map(a => a.name).join(', ');
-      return `<button class="trk${cur ? ' cur' : ''}" data-i="${i}">${cur ? '<span class="eq"><i></i><i></i><i></i></span>' : `<span class="n">${multi ? (x.disc_number || 1) + '.' : ''}${x.track_number || i + 1}</span>`}<span class="tx"><b>${esc(x.name)}</b>${feat && feat !== main ? `<small>${esc(feat)}</small>` : ''}</span><span class="tr">${fmt((x.duration_ms || 0) / 1000)}</span></button>`;
-    }).join('');
-    box.classList.add('fade-in');
-    box.querySelectorAll('.trk').forEach(b => b.onclick = () => { if (!b.classList.contains('cur')) playFrom(al.uri, +b.dataset.i); });
-  }
+  albumTracks(al, it, !hit);
   const c = [];
   if (al.release_date) c.push('Sortie le ' + fmtRelease(al.release_date) + '.');
   if (al.label) c.push(esc(al.label));
   (al.copyrights || []).slice(0, 2).forEach(x => c.push((x.type === 'P' ? '℗ ' : '© ') + esc(x.text.replace(/^(\(?[cp]\)?|[©℗])\s*/i, ''))));
   $('#acred').innerHTML = c.join('<br>');
   if (DEMO) return;
-  const wk = await wikiFind(`${cleanTitle(al.name)} ${main}`, 'album', cleanTitle(al.name));
+  const wq = `${cleanTitle(al.name)} ${main}`, seen = wikiCache.has('album|' + wq);   // déjà lue : elle apparaît sans fondu
+  const wk = await wikiFind(wq, 'album', cleanTitle(al.name));
   if (tk !== pgTok || !wk?.extract) return;
-  $('#astory').innerHTML = `<div class="sec"><div class="sh">L’histoire de l’album</div><div class="para fade-in"><p>${esc(wk.extract)}</p></div><div class="src">Source : Wikipédia${wk.lang === 'en' ? ' (en anglais)' : ''}</div></div>`;
+  $('#astory').innerHTML = `<div class="sec"><div class="sh">L’histoire de l’album</div><div class="para${seen ? '' : ' fade-in'}"><p>${esc(wk.extract)}</p></div><div class="src">Source : Wikipédia${wk.lang === 'en' ? ' (en anglais)' : ''}</div></div>`;
 };
 $('#thumb').onclick = $('#title').onclick = () => { tick(); openPage('album'); };
 $('#artist').onclick = () => { tick(); openPage('artist'); };
@@ -5031,6 +5060,18 @@ async function skip(dir) {
   } catch (e) {}
   setTimeout(poll, 450);
 }
+let QC = null;                                     // dernière file reçue : « À suivre » s'affiche aussitôt, puis se met à jour sur place
+function qFill(box, list, fade) {
+  if (!box) return;
+  const html = list.length ? list.map(q => {
+    const c = smallCover(q), ly = cache.get(q.id || q.uri)?.syncedLyrics;
+    return `<button class="rw" data-an="${esc(q.artists?.[0]?.name || '')}" data-ai="${esc(q.artists?.[0]?.id || '')}" data-c="${esc(c)}">${c ? `<img class="ph" src="${esc(c)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="tx"><b>${esc(q.name)}${ly ? '<span class="lyb">PAROLES</span>' : ''}</b><small>${esc(artistsOf(q))}</small></span><span class="tr">${q.duration_ms ? fmt(q.duration_ms / 1000) : ''}</span></button>`;
+  }).join('') : `<div class="empty" style="padding:24px 16px">La file d’attente est vide.</div>`;
+  if (box._h === html) return;                     // rien n'a changé : on ne touche à rien
+  box._h = html; box.innerHTML = html;
+  if (fade) box.classList.add('fade-in');
+  box.querySelectorAll('.rw').forEach(b => b.onclick = () => { if (b.dataset.an) { tick(); openPage('artist', { name: b.dataset.an, id: b.dataset.ai || null, c: b.dataset.c }, true); } });
+}
 PAGES.queue = async () => {
   const tk = pgTok, it = curItem && curId !== 'none' ? curItem : null;
   const cov = it ? (it.album?.images?.[0]?.url || it.images?.[0]?.url || '') : '';
@@ -5044,18 +5085,17 @@ PAGES.queue = async () => {
   $('#qprev').onclick = () => skip(-1);
   $('#qnext').onclick = () => skip(1);
   $('#qplay').onclick = () => { tick(); setPlaying(!st.playing); $('#qplay').innerHTML = st.playing ? IC.pause : IC.play; };
+  let pre = null;                                  // la file gardée, sans le morceau qui vient de démarrer
+  if (QC) { if (QC.id === curId) pre = QC.list; else { const i = QC.list.findIndex(q => (q.id || q.uri) === curId); if (i >= 0) pre = QC.list.slice(i + 1); } }
+  if (pre) qFill($('#qlist'), pre, false);
   let data = null;
   if (DEMO) data = demoQueue();
   else try { const r = await api('/me/player/queue'); if (r.ok) data = await r.json(); } catch (e) {}
   if (tk !== pgTok) return;
-  const list = (data?.queue || []).filter(Boolean).slice(0, 20), box = $('#qlist');
-  if (!list.length) { box.innerHTML = `<div class="empty" style="padding:24px 16px">La file d’attente est vide.</div>`; return; }
-  box.innerHTML = list.map(q => {
-    const c = smallCover(q), ly = cache.get(q.id || q.uri)?.syncedLyrics;
-    return `<button class="rw" data-an="${esc(q.artists?.[0]?.name || '')}" data-ai="${esc(q.artists?.[0]?.id || '')}" data-c="${esc(c)}">${c ? `<img class="ph" src="${esc(c)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="tx"><b>${esc(q.name)}${ly ? '<span class="lyb">PAROLES</span>' : ''}</b><small>${esc(artistsOf(q))}</small></span><span class="tr">${q.duration_ms ? fmt(q.duration_ms / 1000) : ''}</span></button>`;
-  }).join('');
-  box.classList.add('fade-in');
-  box.querySelectorAll('.rw').forEach(b => b.onclick = () => { if (b.dataset.an) { tick(); openPage('artist', { name: b.dataset.an, id: b.dataset.ai || null, c: b.dataset.c }, true); } });
+  if (!data && pre) return;                        // pas de réseau : la liste affichée reste
+  const list = (data?.queue || []).filter(Boolean).slice(0, 20);
+  QC = { id: curId, list };
+  qFill($('#qlist'), list, !pre);
 };
 
 /* ================= Traduction des paroles (Google Traduction, gratuit, sans compte) ================= */
