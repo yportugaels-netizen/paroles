@@ -90,6 +90,25 @@ footer{grid-area:foot;padding:4px 22px 14px}
 #bar{height:4px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
 #fill{height:100%;width:0;background:rgba(255,255,255,.85);border-radius:2px}
 #times{display:flex;justify-content:space-between;font-size:11px;font-weight:600;opacity:.55;margin-top:5px;font-variant-numeric:tabular-nums}
+footer{position:relative}
+#fill{position:relative}
+#lband{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:inherit;background:rgba(255,255,255,.44);opacity:0;transition:opacity .5s ease}
+#lband.on{opacity:1}
+#loopill{position:absolute;left:50%;bottom:calc(100% + 12px);z-index:2;display:flex;align-items:center;gap:7px;height:36px;padding:0 6px 0 13px;border-radius:999px;
+  font-size:14px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;color:#fff;cursor:pointer;
+  background:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.5),inset 0 0 0 .5px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.18);
+  translate:-50% 0;scale:.6;opacity:0;visibility:hidden;pointer-events:none;
+  transition:scale .45s cubic-bezier(.3,1.5,.5,1),opacity .2s ease,visibility 0s linear .45s}
+#loopill.on{scale:1;opacity:1;visibility:visible;pointer-events:auto;transition:scale .55s cubic-bezier(.3,1.5,.5,1),opacity .25s ease,visibility 0s}
+#loopill.on:active{scale:.94;transition-duration:.15s}
+#loopill>svg{width:17px;height:17px;flex:none}
+#loopill i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.2);margin-left:2px}
+#loopill i svg{width:9px;height:9px}
+body.alt #loopill.on,#stage:has(#viewport.selecting) #loopill.on{visibility:hidden;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#loopill,#loopill.on{scale:1}}
+@media (orientation:landscape) and (min-width:700px){#loopill{position:fixed;left:69%;top:calc(env(safe-area-inset-top) + 18px);bottom:auto}}
+@media (prefers-reduced-transparency:reduce){#loopill{background:rgba(44,44,50,.95);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 @media (orientation:landscape) and (min-width:700px){
   #stage{grid-template-columns:42% 58%;grid-template-rows:1fr auto auto;
@@ -476,6 +495,13 @@ body.sheetdrag #page{-webkit-user-select:none;user-select:none}
 .pgx{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
   background:rgba(120,120,128,.32);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
 .pgx:active{transform:scale(.88)}
+.pgb{position:absolute;left:14px;top:14px;height:34px;max-width:52%;display:flex;align-items:center;gap:2px;padding:0 14px 0 7px;border-radius:999px;
+  font-size:15px;font-weight:650;letter-spacing:-.01em;color:#fff;
+  background:rgba(120,120,128,.32);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.pgb[hidden]{display:none}
+.pgb:active{transform:scale(.92)}
+.pgb svg{width:17px;height:17px;flex:none}
+.pgb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgx svg{width:15px;height:15px}
 .pgscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .pgscroll.scrolled{-webkit-mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 30px,#000 64px);mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 30px,#000 64px)}
@@ -587,6 +613,16 @@ a.pbtn{color:#fff;text-decoration:none}
 .jbar{display:block;height:3px;border-radius:2px;margin-top:7px;background:rgba(255,255,255,.1);overflow:hidden}
 .jbar i{display:block;height:100%;border-radius:inherit;background:rgba(255,255,255,.72)}
 .jr .eq{margin-right:2px}
+.jr .jhit{position:absolute;inset:0;z-index:1;width:100%;-webkit-tap-highlight-color:transparent;transition:background-color .25s}
+.jr .jhit:active{background:rgba(255,255,255,.07);transition-duration:0s}
+.jr .tx{position:relative}
+.jr.hk .tx b,.jr.hk .tx small{padding-right:62px}
+.jk{position:absolute;right:0;top:5px;z-index:2;display:flex;align-items:center;gap:5px;height:28px;padding:0 11px 0 10px;border-radius:999px;
+  background:rgba(255,255,255,.15);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;
+  transition:transform .4s cubic-bezier(.3,1.6,.5,1),background-color .2s}
+.jk::before{content:'';position:absolute;inset:-9px -5px}
+.jk:active{transform:scale(.9);background:rgba(255,255,255,.28);transition-duration:.12s}
+.jk svg{width:9px;height:12px;flex:none}
 .jmore{justify-content:center;min-height:50px;font-size:15.5px;font-weight:600;color:rgba(255,255,255,.85)}
 .jempty{padding:30px 12px 8px}
 .jfoot{text-align:center;margin-top:26px}
@@ -618,9 +654,13 @@ a.pbtn{color:#fff;text-decoration:none}
 .qmeta div{flex:1;min-width:0}
 .qmeta b{display:block;font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qmeta small{display:block;font-size:12.5px;opacity:.66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qact{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;max-height:0;opacity:0;overflow:hidden;transition:max-height .5s cubic-bezier(.32,.72,0,1),opacity .35s,margin .5s cubic-bezier(.32,.72,0,1)}
-.qcard.open .qact{max-height:60px;opacity:1;margin-top:16px}
-.qact span{display:grid;place-items:center;height:42px;border-radius:999px;background:rgba(0,0,0,.24);font-size:14px;font-weight:650;transition:background-color .25s}
+.qact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:0;opacity:0;overflow:hidden;transition:max-height .5s cubic-bezier(.32,.72,0,1),opacity .35s,margin .5s cubic-bezier(.32,.72,0,1)}
+.qcard.open .qact{max-height:80px;opacity:1;margin-top:16px}
+.qact span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:62px;border-radius:18px;background:rgba(0,0,0,.24);
+  transition:background-color .25s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.qact span:active{transform:scale(.94);transition-duration:.12s}
+.qact svg{width:21px;height:21px;flex:none}
+.qact b{font-size:12px;font-weight:650;letter-spacing:-.005em;white-space:nowrap}
 .qact span:active{background:rgba(0,0,0,.4)}
 .qact span.warn{background:#ff453a}
 .qmark{position:absolute;right:18px;top:18px;width:16px;height:16px;opacity:.45}
@@ -656,16 +696,26 @@ a.pbtn{color:#fff;text-decoration:none}
 .qsouv{display:flex;align-items:center;gap:6px;margin:-9px 0 13px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.85}
 .qsouv svg{width:14px;height:14px;flex:none}
 .qcard.souv{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45),inset 0 .5px 0 rgba(255,255,255,.3),0 14px 40px rgba(0,0,0,.26)}
+.csong{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.csong img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.csong>div{min-width:0}
+.csong .lt{font-size:27px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.csong .sub{margin-top:4px}
 .cnone{padding:44px 16px;text-align:center;color:rgba(255,255,255,.58);font-size:16px;line-height:1.45}
 .cnone b{display:block;color:#fff;font-size:20px;font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
 /* Signets : les lignes gardées dans le Carnet, et leur halo quand la chanson y arrive */
-.line.mk0::before{content:'';position:absolute;left:-15px;top:calc(12px + .585em - 6px);width:9px;height:12px;background:rgba(255,255,255,.42);
-  transition:background-color 1.2s ease;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M1.3 0h6.4C8.4 0 9 .6 9 1.3V12L4.5 9.1 0 12V1.3C0 .6.6 0 1.3 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M1.3 0h6.4C8.4 0 9 .6 9 1.3V12L4.5 9.1 0 12V1.3C0 .6.6 0 1.3 0z'/%3E%3C/svg%3E") center/contain no-repeat}
-.line.lit.mk0::before{background:#fff}
+/* Signets : les lignes gardées dans le Carnet portent un signet. Quand la chanson y arrive, tout le passage s'éclaire,
+   grandit un peu et reste net jusqu'à sa dernière ligne, puis retrouve doucement sa place */
+.line.mk0::before{content:'';position:absolute;left:-16px;top:calc(12px + .585em - 6.5px);width:10px;height:13px;opacity:.42;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath fill='%23fff' d='M1.3 0h6.4C8.4 0 9 .6 9 1.3V12L4.5 9.1 0 12V1.3C0 .6.6 0 1.3 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+  transition:opacity 1.2s ease,filter 1.2s ease}
+.line.lit.mk0::before{opacity:1;filter:drop-shadow(0 0 5px rgba(255,255,255,.9))}
 @property --dim{syntax:'<color>';inherits:false;initial-value:rgba(255,255,255,.32)}
-.line.lit .w{--dim:rgba(255,255,255,.64)}
+@property --halo{syntax:'<color>';inherits:false;initial-value:rgba(255,255,255,0)}
+.line.lit .w{--dim:rgba(255,255,255,.72);--halo:rgba(255,255,255,.36)}
+.line.lit .w,.line.unlit .w{text-shadow:0 0 24px var(--halo)}
 .line.glow .w{animation:wglow 2.6s cubic-bezier(.22,1,.36,1)}
-@keyframes wglow{28%{text-shadow:0 0 16px rgba(255,255,255,.6)}}
+@keyframes wglow{24%{text-shadow:0 0 26px rgba(255,255,255,.75)}}
 @media (prefers-reduced-motion:reduce){.line.glow .w{animation:none}}
 .syncst{font-size:13px!important;line-height:1.4!important;color:rgba(255,255,255,.55)!important;margin:-6px 0 14px}
 #syncrow[hidden],#syncst[hidden]{display:none}
@@ -678,7 +728,7 @@ a.pbtn{color:#fff;text-decoration:none}
 #selp{position:absolute;left:0;top:0;z-index:0;width:0;height:0;border-radius:22px;opacity:0;pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity;
   background:radial-gradient(240px 130px at var(--gx,50%) var(--gy,0px),rgba(255,255,255,.17),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.07));
   box-shadow:inset 0 .5px 0 rgba(255,255,255,.5),inset 0 -.5px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.14)}
-.w{transition:transform .7s cubic-bezier(.22,.9,.25,1),-webkit-text-fill-color .3s ease,color .3s ease,--dim 1.4s ease}
+.w{transition:transform .7s cubic-bezier(.22,.9,.25,1),-webkit-text-fill-color .3s ease,color .3s ease,--dim 1.4s ease,--halo 1.4s ease}
 .line.sel .w{color:#fff;-webkit-text-fill-color:#fff}
 .line.sel .tl{color:rgba(255,255,255,.85);-webkit-text-fill-color:rgba(255,255,255,.85)}
 #viewport.selecting .dots .din{opacity:0}
@@ -698,6 +748,8 @@ a.pbtn{color:#fff;text-decoration:none}
 #selbar button{position:relative;z-index:1;height:38px;padding:0 16px;border-radius:999px;font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;-webkit-touch-callout:none}
 #selbar button:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:-2px}
 #selbar .sep{flex:none;width:.5px;height:20px;background:rgba(255,255,255,.24)}
+#selbar.noloop [data-a=loop],#selbar.noloop .sl{display:none}
+#selbar.tight button{padding:0 11px}
 #selbar .sbhl{position:absolute;left:0;top:5px;z-index:0;width:0;height:38px;border-radius:999px;opacity:0;pointer-events:none;will-change:transform,opacity;
   background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.12));box-shadow:inset 0 .5px 0 rgba(255,255,255,.5),inset 0 0 0 .5px rgba(255,255,255,.1)}
 @media (prefers-reduced-transparency:reduce){ #selbar{background:rgba(44,44,50,.97);-webkit-backdrop-filter:none;backdrop-filter:none} }
@@ -909,14 +961,14 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
     <div id="ctrls" class="glass"><button id="palbtn" aria-label="Couleur du fond"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 2-.8 2-1.8 0-1.3-1.1-1.6-1.1-2.7 0-1 .8-1.6 1.9-1.6h2.3c2.2 0 3.4-1.4 3.4-3.6C20.5 6.6 16.7 3.5 12 3.5z"/><circle cx="7.6" cy="11.2" r="1.25" fill="#fff" stroke="none"/><circle cx="10.2" cy="7.4" r="1.25" fill="#fff" stroke="none"/><circle cx="14.8" cy="7.5" r="1.25" fill="#fff" stroke="none"/></svg></button><span class="gsep"></span><button id="modebtn" aria-label="Changer d'affichage"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="M7.5 11h9M7.5 14.5h6"/><rect x="7" y="7" width="2.5" height=".1" stroke-width="2.4"/></svg></button><span class="gsep"></span><button id="gear" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
   </header>
   <div id="viewport"><div id="lines"></div><div id="msg"></div></div>
-  <footer><div id="bar"><div id="fill"></div><div id="knob"></div></div><div id="times"><span id="tcur">0:00</span><span id="tdur">0:00</span></div></footer>
+  <footer><button type="button" id="loopill" aria-label="Arrêter la répétition du passage"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2.8 3.2 3.2L17 9.2"/><path d="M3.8 11.2v-.8A4.4 4.4 0 0 1 8.2 6h12"/><path d="M7 21.2 3.8 18 7 14.8"/><path d="M20.2 12.8v.8a4.4 4.4 0 0 1-4.4 4.4h-12"/></svg><span>Passage en boucle</span><i><svg viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l6 6M8 2 2 8"/></svg></i></button><div id="bar"><div id="lband"></div><div id="fill"></div><div id="knob"></div></div><div id="times"><span id="tcur">0:00</span><span id="tdur">0:00</span></div></footer>
 </div>
 </div>
 
 <!-- Pages (feuilles de verre) -->
 <div id="dim"></div>
 <div id="page" role="dialog" aria-modal="true">
-  <div class="pghead"><div class="grab"></div><button class="pgx" id="pgclose" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  <div class="pghead"><div class="grab"></div><button class="pgb" id="pgback" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span></span></button><button class="pgx" id="pgclose" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
   <div class="pgscroll" id="pgscroll"><div id="pgbody"></div></div>
 </div>
 
@@ -1010,7 +1062,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '17'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '18'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -1098,6 +1150,10 @@ function onState(d, now = performance.now(), half = 0) {
   if (LAND) {
     if (now > LAND.until) LAND = null;
     else if (!d?.item || !sameItem(d.item, LAND.id) || (d.progress_ms || 0) < LAND.ms - 1200) return;
+  }
+  if (LOOP.hold) {                                 // la boucle vient de revenir au début du passage : un état d'avant le saut ne compte pas
+    if (now > LOOP.hold.until) LOOP.hold = null;
+    else if (d?.item && sameItem(d.item, LOOP.id) && (d.progress_ms || 0) > LOOP.hold.ms + (now - LOOP.hold.t) + 1500) return;
   }
   if (!d || !d.item) {
     st.playing = false;
@@ -1263,6 +1319,7 @@ async function loadLyrics(it, force) {
   else if (res?.plainLyrics) { hideMessage(); renderPlain(res.plainLyrics); }
   else if (res?.instrumental) showMessage('Instrumental ♪');
   else showMessage('Paroles introuvables', 'Ce morceau n’a pas (encore) de paroles dans la base LRCLIB.');
+  if (LOOP.on && LOOP.id === id && !res?.syncedLyrics && !res?.plainLyrics) loopStop('Ce passage ne peut pas être répété : ce morceau n’a pas de paroles synchronisées');
   if (items.length && transOn()) translateNow();
 }
 
@@ -1832,7 +1889,8 @@ let items = [], heights = [], active = -2, mode = 'none';
 let manual = 0, dragging = false, moved = false, manualTimer = null;
 const SEL = { on: false, a: -1, b: -1, anchor: -1, act: -1, drag: null, bar: false, raf: 0, last: 0, T: null };   // le passage choisi
 const LAY = { ys: [], scroll: 0, hold: -1 };
-const MKS = { list: [], lit: null };                                                                                          // les passages gardés de ce morceau                                                                                  // la dernière mise en page
+const MKS = { list: [], lit: null };
+const LOOP = { on: false, id: null, q: null, a: -1, b: -1, r: null, s: null, e: null, n: 0, seen: false, go: false, t0: 0, wait: 0, hold: null, ui: '' };   // le passage répété                                                                                          // les passages gardés de ce morceau                                                                                  // la dernière mise en page
 
 function clearLyrics() { if (SEL.on) selEnd(true); MKS.list = []; MKS.lit = null; items = []; linesEl.innerHTML = ''; active = -2; mode = 'none'; manual = 0; vp.classList.remove('plain'); resetCard(); }
 function msgTitle(a) { const s = document.createElement('span'); s.textContent = a; if (a.endsWith('…')) s.className = 'shim'; return s; }
@@ -1881,17 +1939,18 @@ function place(instant) {
   const ref = mode === 'plain' ? 0 : ys[Math.max(A, 0)] || 0;
   const scroll = ref - (mode === 'plain' ? 24 : anchor()) - manual;
   LAY.ys = ys; LAY.scroll = scroll;
+  const grow = !SEL.on && !RM.matches;
   items.forEach((it, k) => {
-    const el = it.el;
+    const el = it.el, lit = mode === 'synced' && el.classList.contains('lit');
     el.classList.toggle('nodelay', fast);
     const d = k - Math.max(active, 0);
     el.style.transitionDelay = (fast || d < 0) ? '0ms' : Math.min(d + 1, 8) * 38 + 'ms';
-    el.style.transform = `translate3d(0,${ys[k] - scroll}px,0)`;
+    el.style.transform = `translate3d(0,${ys[k] - scroll}px,0)${lit && grow ? ' scale(1.04)' : ''}`;
     if (mode === 'synced') {
       const far = Math.abs(d);
-      const blur = (calm || k === active) ? 0 : Math.min(far * 0.5, 1.6);
+      const blur = (calm || k === active || lit) ? 0 : Math.min(far * 0.5, 1.6);
       el.style.filter = blur ? `blur(${blur}px)` : 'none';
-      el.style.opacity = (calm || far <= 2) ? 1 : Math.max(0.35, 1 - (far - 2) * 0.18);
+      el.style.opacity = (calm || far <= 2 || lit) ? 1 : Math.max(0.35, 1 - (far - 2) * 0.18);
     }
   });
   if (instant) requestAnimationFrame(() => { if (!dragging && !SEL.drag) items.forEach(it => it.el.classList.remove('nodelay')); });
@@ -1904,7 +1963,7 @@ function setActive(i, instant) {
   if (prev) prev.el.classList.remove('active');
   active = i;
   if (items[i]) items[i].el.classList.add('active');
-  litUpdate();
+  litUpdate(undefined, true);
   place(instant);
 }
 
@@ -1919,6 +1978,7 @@ let lastFrame = performance.now();
 const FR = { q: -1, a: '', b: '', fill: $('#fill'), bar: $('#bar'), cur: $('#tcur'), dur: $('#tdur') };
 function frame() {
   const t = pos(), nowF = performance.now(), dt = Math.min(0.05, (nowF - lastFrame) / 1000); lastFrame = nowF;
+  if (LOOP.on) loopFrame(t, nowF);
   if (st.duration && view === 'lyrics') {                    // la barre n'est visible qu'en mode Paroles
     const real = scrub != null ? scrub * st.duration / 1000 : t - offset;
     const q = Math.round(clamp(real * 1000 / st.duration) * 2000);
@@ -1953,7 +2013,7 @@ function frame() {
 let scrub = null;
 const scrubAt = e => { const r = $('#bar').getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width); };
 $('footer').addEventListener('pointerdown', e => {
-  if (!st.duration || view !== 'lyrics') return;
+  if (!st.duration || view !== 'lyrics' || e.target.closest('#loopill')) return;
   scrub = scrubAt(e); $('footer').classList.add('scrub');
 });
 addEventListener('pointermove', e => { if (scrub != null) scrub = scrubAt(e); });
@@ -2079,6 +2139,7 @@ async function land(id, ms, dev, tok) {
 }
 async function playTrack(id, at = null, kind = 'track') {
   landStop();
+  if (LOOP.on && id !== LOOP.id) loopStop('Répétition arrêtée');
   const tok = landTok;
   if (id && id === curId) {                                     // le même morceau : on va simplement au passage, puis on joue
     if (at != null) await seek(Math.max(0, at - LEAD));
@@ -2149,8 +2210,9 @@ async function playTrack(id, at = null, kind = 'track') {
   return false;
 }
 
-async function seek(t) {
+async function seek(t, keep) {
   landStop();
+  if (!keep && LOOP.on && LOOP.s != null && (t < LOOP.s - 1.5 || t > LOOP.e)) loopStop('Répétition arrêtée');
   const ms = Math.max(0, Math.round((t - offset) * 1000));
   st.progress = ms; st.at = performance.now(); manual = 0;
   if (DEMO) return;
@@ -3553,15 +3615,14 @@ $('#shclose').onclick = () => closeSheet($('#share'));
 $('#share').addEventListener('click', e => { if (e.target === $('#share')) closeSheet($('#share')); });
 
 /* ================= Nouveautés (une fois, après la mise à jour) ================= */
-const NEWS_V = '17';
+const NEWS_V = '18';
 const ic = (svg, c) => `<i style="--c:${c}">${svg.replace(/#fff/g, 'currentColor')}</i>`;
 const LYRE_GLYPH = '<svg viewBox="212 193 600 600" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M318 250C372 250 400 300 372 380C330 486 322 626 404 706C458 758 566 758 620 706C702 626 694 486 652 380C624 300 652 250 706 250" stroke-width="56"/><path d="M384 372H640" stroke-width="48"/><path d="M454 372V724M570 372V724" stroke-width="30" opacity=".5"/><path d="M512 372V736" stroke-width="30"/></svg>';
 const NEWS = [
-  ['sync', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.6h10.1a4.3 4.3 0 0 0 .7-8.55A6 6 0 0 0 6.3 9.3a4.7 4.7 0 0 0 .7 9.3z"/><path d="m9.4 13.8 2 2 3.6-3.9"/></svg>', '#0a84ff'), 'Ton Carnet sur tous tes appareils', 'Garde un passage sur ton iPhone : il t’attend sur ton iPad. Il suffit d’ouvrir Lyre avec ton compte Spotify.'],
-  ['carnet', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.3 15.3 4.7 4.7"/></svg>', '#ff9f0a'), 'Retrouve chaque passage', 'Dans le Carnet, cherche un mot, une chanson ou un artiste, ou range tes passages par chanson.'],
-  ['souv', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 12a8.2 8.2 0 1 0 2.4-5.8"/><path d="M3.6 4.4v4.1h4.1"/><path d="M12 7.6V12l2.9 1.9"/></svg>', '#bf5af2'), 'Souvenirs', 'De temps en temps, un passage gardé il y a un mois ou un an remonte en haut du Carnet.'],
-  ['lyrics', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.8h10a1.2 1.2 0 0 1 1.2 1.2v15.2L12 16.6l-6.2 3.6V5A1.2 1.2 0 0 1 7 3.8z"/><path d="M9.6 8.3h4.8M9.6 11.3h3.2"/></svg>', '#ff375f'), 'Des signets dans les paroles', 'Les lignes que tu as gardées portent un petit signet, et s’illuminent doucement quand la chanson y arrive.'],
-  ['play', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3.8h10a1.2 1.2 0 0 1 1.2 1.2v15.2L12 16.6l-6.2 3.6V5A1.2 1.2 0 0 1 7 3.8z"/><path d="M10.3 7.4v5.4l4.4-2.7z" fill="#fff" stroke-width="1.1"/></svg>', '#32d74b'), 'Pile au passage', 'Écouter un passage du Carnet le lance au bon endroit, sans une note de trop. Puis ta musique reprend son cours.'],
+  ['loop', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2.8 3.2 3.2L17 9.2"/><path d="M3.8 11.2v-.8A4.4 4.4 0 0 1 8.2 6h12"/><path d="M7 21.2 3.8 18 7 14.8"/><path d="M20.2 12.8v.8a4.4 4.4 0 0 1-4.4 4.4h-12"/></svg>', '#30d158'), 'Répète un passage', 'Choisis des lignes dans les paroles, ou ouvre un passage du Carnet, puis touche Répéter : la chanson y revient en boucle. Idéal pour apprendre.'],
+  ['lit', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.7"/><path d="M12 3.4v2.1M12 18.5v2.1M3.4 12h2.1M18.5 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M5.9 18.1l1.5-1.5M16.6 7.4l1.5-1.5"/></svg>', '#ff9f0a'), 'Tes passages s’illuminent', 'Quand un passage gardé arrive, il s’éclaire, grandit un peu et reste net jusqu’à sa dernière ligne.'],
+  ['jpass', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.8h10a1.2 1.2 0 0 1 1.2 1.2v15.2L12 16.6l-6.2 3.6V5A1.2 1.2 0 0 1 7 3.8z"/></svg>', '#5e5ce6'), 'Tes passages dans le Journal', 'Un signet à côté d’un morceau : touche-le pour retrouver ses passages gardés, puis reviens au Journal.'],
+  ['fluid', ic('<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 6.2 8 12l5.8 5.8"/></svg>', '#0a84ff'), 'Revenir en arrière', 'Depuis le Journal, un album ou la file d’attente, ouvre un artiste puis reviens d’une touche, là où tu étais.'],
 ];
 $('#nrows').innerHTML = NEWS.map(([k, i, b, p]) => `<div class="nrow" data-k="${k}">${i}<div><b>${b}</b><p>${p}</p></div></div>`).join('');
 function openNews() {
@@ -3583,6 +3644,9 @@ $('#nrows').querySelectorAll('.nrow').forEach(r => r.onclick = () => {
   else if (k === 'swipe') closeNews(() => showDots(2600));
   else if (k === 'lyre') closeNews(() => openPage('transfer'));
   else if (k === 'play' || k === 'souv') closeNews(() => openPage('carnet'));
+  else if (k === 'jpass') closeNews(() => openPage('journal'));
+  else if (k === 'lit') closeNews(() => { if (view !== 'lyrics') setView('lyrics'); });
+  else if (k === 'loop') closeNews(() => { const go = view !== 'lyrics'; if (go) setView('lyrics'); setTimeout(() => toast('Appuie longuement sur une ligne, glisse pour choisir le passage, puis touche Répéter.', 4800), go ? 650 : 0); });
   else if (k === 'sync') closeNews(() => $('#gear').onclick());
   else if (k === 'fluid') closeNews();
   else if (k === 'passage') closeNews(() => { const go = view !== 'lyrics'; if (go) setView('lyrics'); setTimeout(() => toast('Appuie longuement sur une ligne, puis glisse vers le bas.', 4600), go ? 650 : 0); });
@@ -3657,26 +3721,67 @@ function sheetDragEnd(v) {
   if (close && v < 0 && moved < d.G.h * .5) return sheetTo(1, v);        // relancée vers le haut : elle revient
   if (close) closePage(v); else sheetTo(1, v);
 }
-function openPage(kind, arg) {
+/* Une page ouverte depuis une autre (Journal → passages d'un morceau, Journal → artiste…) garde la précédente :
+   le bouton en haut à gauche y ramène, à la même place */
+const PGS = [], PG_NAME = { journal: 'Journal', queue: 'À suivre', album: 'Album', artist: 'Artiste', carnet: 'Carnet' };
+let pgArg;
+function pgBackUI() {
+  const b = $('#pgback'), e = PGS[PGS.length - 1], was = !b.hidden;
+  b.hidden = !e;
+  if (!e) return;
+  b.lastChild.textContent = PG_NAME[e.kind] || 'Retour'; b.setAttribute('aria-label', 'Retour : ' + (PG_NAME[e.kind] || 'page précédente'));
+  if (!was && !RM.matches) b.animate([{ opacity: 0, transform: 'translateX(12px) scale(.9)' }, { opacity: 1, transform: 'none' }], springCurve(.5, .1));
+}
+function pgSnap(dir) {                             // l'ancienne page s'efface en glissant, pendant que la nouvelle arrive
+  if (RM.matches) return;
+  const c = pgBody.cloneNode(true), w = document.createElement('div'), y = pgScroll.scrollTop;
+  c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+  w.setAttribute('aria-hidden', 'true'); w.inert = true;
+  w.style.cssText = `position:absolute;left:0;right:0;top:${pgScroll.offsetTop}px;height:${pgScroll.clientHeight}px;overflow:hidden;pointer-events:none;z-index:4`
+    + (y > 6 ? ';-webkit-mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 30px,#000 64px);mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 30px,#000 64px)' : '');
+  c.style.cssText = `position:absolute;left:0;right:0;top:${pgBody.offsetTop - y}px`;
+  w.append(c); pageEl.append(w);
+  c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 26}px)` }], { duration: 190, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).onfinish = () => w.remove();
+}
+function openPage(kind, arg, push) {
   if (!PAGES[kind]) return;
   if (SEL.on) selEnd();
   closeTray();
-  const again = pageKind === kind && pageEl.classList.contains('open');
-  pageKind = kind; pgTok++;
+  const open = !!pageKind && pageEl.classList.contains('open');
+  push = !!push && open;
+  if (push) { PGS.push({ kind: pageKind, arg: pageKind === 'journal' ? 'keep' : pgArg, y: pgScroll.scrollTop }); pgSnap(1); }
+  else PGS.length = 0;
+  const again = !push && pageKind === kind && open;
+  pageKind = kind; pgArg = arg; pgTok++;
   pgBody.textContent = ''; pgScroll.scrollTop = 0;
   PAGES[kind](arg);
-  if (!again) { sheetTo(1); tick(); }
-  if (!RM.matches) { const sp = springCurve(.6, 0);                       // le contenu arrive en cascade, sans traîner
-    [...pgBody.querySelectorAll(':scope > *, .pgin > *')].slice(0, 8).forEach((el, i) =>
-      el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { ...sp, delay: (again ? 0 : 70) + i * 32, fill: 'backwards' })); }
+  pgBackUI();
+  if (!again && !push) { sheetTo(1); tick(); }
+  if (!RM.matches) {
+    if (push) pgBody.animate([{ opacity: 0, transform: 'translateX(34px)' }, { opacity: 1, transform: 'none' }], springCurve(.5, 0));
+    else { const sp = springCurve(.6, 0);                       // le contenu arrive en cascade, sans traîner
+      [...pgBody.querySelectorAll(':scope > *, .pgin > *')].slice(0, 8).forEach((el, i) =>
+        el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { ...sp, delay: (again ? 0 : 70) + i * 32, fill: 'backwards' })); }
+  }
+  pokeUI();
+}
+function pageBack() {
+  const e = PGS.pop(); if (!e || !pageKind) return;
+  tick(); pgSnap(-1);
+  pageKind = e.kind; pgArg = e.arg; pgTok++;
+  pgBody.textContent = ''; PAGES[e.kind](e.arg);
+  pgScroll.scrollTop = e.y;
+  pgBackUI();
+  if (!RM.matches) pgBody.animate([{ opacity: 0, transform: 'translateX(-34px)' }, { opacity: 1, transform: 'none' }], springCurve(.5, 0));
   pokeUI();
 }
 function closePage(v) {
   if (!pageKind) return;
   sheetTo(0, typeof v === 'number' ? v : 0);
-  pageKind = null; pgTok++; pokeUI();
+  pageKind = null; pgArg = undefined; PGS.length = 0; pgTok++; pokeUI();
 }
-function refreshPage() { if (pageKind) { const y = pgScroll.scrollTop; pgTok++; pgBody.textContent = ''; PAGES[pageKind](); pgScroll.scrollTop = y; } }
+function refreshPage() { if (pageKind) { const y = pgScroll.scrollTop; pgTok++; pgBody.textContent = ''; PAGES[pageKind](pgArg); pgScroll.scrollTop = y; } }
+$('#pgback').onclick = pageBack;
 $('#pgclose').onclick = closePage;
 pgScroll.addEventListener('scroll', () => pgScroll.classList.toggle('scrolled', pgScroll.scrollTop > 6), { passive: true });
 $('#dim').onclick = closePage;
@@ -3684,7 +3789,7 @@ $('#dim').onclick = closePage;
 {
   const head = $('.pghead'); let d = null;
   head.addEventListener('pointerdown', e => {
-    if (e.target.closest('.pgx') || !pageKind) return;
+    if (e.target.closest('.pgx, .pgb') || !pageKind) return;
     d = { y0: e.clientY, lt: performance.now(), ly: e.clientY, v: 0, on: false };
     try { head.setPointerCapture(e.pointerId); } catch (_) {}
   });
@@ -3864,7 +3969,7 @@ PAGES.album = async () => {
     <div class="acenter"><div class="lt">${esc(al0.name)}</div><button class="alink" id="aart">${esc((al0.artists || it.artists || []).map(a => a.name).join(', '))}</button><div class="sub" id="ainfo">&nbsp;</div></div>
     <div class="pgin" style="padding-top:22px"><div class="grp" id="atracks"><div class="rw"><span class="tx"><span class="skel" style="width:70%"></span><span class="skel" style="width:40%"></span></span></div></div>
       <div id="astory"></div><div class="credits" id="acred"></div></div>`;
-  $('#aart').onclick = () => { tick(); openPage('artist', 0); };
+  $('#aart').onclick = () => { tick(); openPage('artist', 0, true); };
   const al = DEMO ? demoAlbum() : (await spotifyAlbum(al0.id)) || { ...al0, tracks: { items: [] } };
   if (tk !== pgTok) return;
   const tr = al.tracks?.items || [], total = tr.reduce((a, x) => a + (x.duration_ms || 0), 0);
@@ -3979,7 +4084,7 @@ PAGES.journal = arg => {
     ${empty ? '' : `<button class="pbtn" id="jshare" style="margin-top:28px">${SHARE_ICON}Partager ma semaine</button>`}
     <div class="src jfoot">Ton journal reste sur cet appareil.<br>Il se remplit quand Lyre est ouverte pendant l’écoute.</div>
   </div>`;
-  jPaint(0, true);
+  jPaint(0, arg !== 'keep');                       // au retour, le graphique est déjà là : il ne repousse pas
   $('#jprev').onclick = () => jWeek(1);
   $('#jnext').onclick = () => jWeek(-1);
   $('#jshare') && ($('#jshare').onclick = () => { const w = JW.wk; openShare(() => renderWeek(w), 'Ma semaine en musique'); });
@@ -4066,20 +4171,26 @@ function jPaint(dir = 0, first = false) {
   const scope = di >= 0 ? cap(keyDate(JW.day).toLocaleDateString('fr-FR', { weekday: 'long' })) : JW.wk ? weekRange(days) : 'Cette semaine';
   const img = (src, r) => src ? `<img class="ph${r ? ' r' : ''}" src="${esc(src)}" alt="" loading="lazy">` : `<span class="ph${r ? ' r' : ''}"></span>`;
   const playing = id => id === curId ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '';
+  const KC = new Map(); for (const q of carnet()) KC.set(q.id, (KC.get(q.id) || 0) + 1);      // les passages gardés de chaque morceau
   $('#jlists').innerHTML = tracks.length ? `
-    <div class="sec"><div class="sh">Morceaux <small>${esc(scope)}</small></div><div class="grp">${shown.map(([id, v]) => { const t = J.t[id] || {};
-      return `<button class="rw jr" data-id="${esc(id)}" data-kind="${t.k || 'track'}" aria-label="${esc((t.n || '') + ', ' + (t.a || '') + ' : ' + durA(v))}">${img(t.c)}<span class="tx"><b>${esc(t.n || '—')}</b><small>${esc(t.a || '')}</small><i class="jbar"><i style="width:${(v / tmax * 100).toFixed(1)}%"></i></i></span>${playing(id)}<span class="tr">${durL(v)}</span></button>`; }).join('')}
+    <div class="sec"><div class="sh">Morceaux <small>${esc(scope)}</small></div><div class="grp">${shown.map(([id, v]) => { const t = J.t[id] || {}, n = KC.get(id) || 0;
+      return `<div class="rw jr${n ? ' hk' : ''}" data-id="${esc(id)}" data-kind="${t.k || 'track'}"><button class="jhit" aria-label="${esc((t.n || '') + ', ' + (t.a || '') + ' : ' + durA(v))}"></button>${img(t.c)}<span class="tx"><b>${esc(t.n || '—')}</b><small>${esc(t.a || '')}</small>${n ? `<button class="jk" aria-label="${n > 1 ? n + ' passages gardés' : 'Un passage gardé'} : les voir">${JK_IC}<span>${n}</span></button>` : ''}<i class="jbar"><i style="width:${(v / tmax * 100).toFixed(1)}%"></i></i></span>${playing(id)}<span class="tr">${durL(v)}</span></div>`; }).join('')}
       ${tracks.length > N ? `<button class="rw jmore" id="jmore">${JW.all ? 'Afficher moins' : `Afficher les ${tracks.length} morceaux`}</button>` : ''}</div></div>
     ${arts.length ? `<div class="sec"><div class="sh">Artistes <small>${esc(scope)}</small></div><div class="grp">${arts.map(([n, v]) => `<button class="rw ja" data-an="${esc(n)}" data-ai="${esc(Object.values(J.t).find(t => t.a === n)?.ai || '')}" aria-label="${esc(n + ' : ' + durA(v))}">${img(coverOf(n), true)}<span class="tx"><b>${esc(n)}</b><i class="jbar"><i style="width:${(v / amax * 100).toFixed(1)}%"></i></i></span><span class="tr">${durL(v)}</span></button>`).join('')}</div></div>` : ''}`
     : `<div class="empty jempty">${ICONS.journal.replace('stroke-width="2"', 'stroke-width="1.4"')}${Object.keys(J.d).length ? (di >= 0 ? 'Aucune écoute ce jour-là.' : 'Aucune écoute cette semaine.') : 'Ton temps d’écoute s’affichera ici, morceau par morceau.<br>Il suffit d’écouter avec Lyre ouverte.'}</div>`;
   if (!first && !RM.matches) $('#jlists').animate(dir ? [{ opacity: 0, transform: `translateX(${-dir * 28}px)` }, { opacity: 1, transform: 'none' }] : [{ opacity: .2 }, { opacity: 1 }],
     dir ? springCurve(.5, 0) : { duration: 240, easing: 'ease-out' });
-  $('#jlists').querySelectorAll('.jr').forEach(b => b.onclick = () => {    // toucher un morceau : il démarre
-    tick();
-    playTrack(b.dataset.id, null, b.dataset.kind).then(ok => { if (ok === true) { toast(`Lecture de « ${J.t[b.dataset.id]?.n || ''} »`, 2600); setTimeout(() => pageKind === 'journal' && jPaint(0), 2400); } });
+  $('#jlists').querySelectorAll('.jr').forEach(row => {
+    const id = row.dataset.id, t = J.t[id] || {};
+    row.querySelector('.jhit').onclick = () => {                         // toucher un morceau : il démarre
+      tick();
+      playTrack(id, null, row.dataset.kind).then(ok => { if (ok === true) { toast(`Lecture de « ${t.n || ''} »`, 2600); setTimeout(() => pageKind === 'journal' && jPaint(0), 2400); } });
+    };
+    const k = row.querySelector('.jk');                                  // son signet : ses passages gardés, puis retour au Journal
+    if (k) k.onclick = () => { tick(); openPage('carnet', { id, tr: t.n || '', ar: t.a || '', c: t.c || '' }, true); };
   });
   $('#jmore') && ($('#jmore').onclick = () => { JW.all = !JW.all; tick(); jPaint(0); });
-  $('#jlists').querySelectorAll('.ja').forEach(b => b.onclick = () => { tick(); openPage('artist', { name: b.dataset.an, id: b.dataset.ai || null, c: b.querySelector('img')?.src || '' }); });
+  $('#jlists').querySelectorAll('.ja').forEach(b => b.onclick = () => { tick(); openPage('artist', { name: b.dataset.an, id: b.dataset.ai || null, c: b.querySelector('img')?.src || '' }, true); });
 }
 
 /* ================= Transférer ses données : la nouvelle icône Lyre (ou un autre appareil) repart avec tout ================= */
@@ -4223,19 +4334,110 @@ function markKept() {
     for (let k = a; k <= b; k++) if (!items[k].dots) items[k].el.classList.add('mk');
     items[a].el.classList.add('mk0'); items[b].el.classList.add('mkz');
   }
+  if (LOOP.on && LOOP.id === curId) loopRefresh();
   litUpdate(was);
 }
-function litUpdate(was) {
-  const r = mode === 'synced' && MKS.list.find(([a, b]) => active >= a && active <= b) || null;
+function litUpdate(was, quiet) {
+  const L = LOOP.on && LOOP.id === curId && LOOP.r ? LOOP.r : null;
+  const r = mode !== 'synced' ? null : L || MKS.list.find(([a, b]) => active >= a && active <= b) || null;
   if (r === MKS.lit) return;
-  const glow = !RM.matches && !!r && r.join() !== was;
+  const glow = !RM.matches && !!r && r.join() !== (was ?? MKS.lit?.join());
   const set = (g, on) => { if (g) for (let k = g[0]; k <= g[1]; k++) {
-    const el = items[k]?.el; if (!el) continue;
+    const el = items[k]?.el; if (!el || items[k].dots) continue;
     el.classList.toggle('lit', on);
-    if (on && glow && !items[k].dots) { el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow'); clearTimeout(el._gl); el._gl = setTimeout(() => el.classList.remove('glow'), 2700); }
+    clearTimeout(el._ul); el.classList.toggle('unlit', !on);
+    if (!on) el._ul = setTimeout(() => el.classList.remove('unlit'), 1500);
+    if (on && glow) { el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow'); clearTimeout(el._gl); el._gl = setTimeout(() => el.classList.remove('glow'), 2700); }
   } };
   set(MKS.lit, false); set(r, true); MKS.lit = r;
+  if (!quiet && mode === 'synced' && items.length) place();
 }
+
+/* ================= Répéter un passage en boucle =================
+   Pour apprendre une chanson, ou un passage à traduire : arrivée à la fin du passage, la chanson revient à son début,
+   jusqu'à ce qu'on l'arrête (la pastille au-dessus de la barre, ou un saut ailleurs dans le morceau).
+   La fin du passage, c'est juste avant que la ligne suivante commence. La boucle vit tant que Lyre est à l'écran. */
+function loopRange(a, b) {
+  if (mode !== 'synced' || !items[a] || !items[b] || items[a].t == null) return null;
+  let nx = null; for (let k = b + 1; k < items.length; k++) if (!items[k].dots) { nx = items[k]; break; }
+  const endB = items[b].end ?? items[b].t + 3, last = st.duration ? st.duration / 1000 + offset - 0.4 : Infinity;
+  const s = Math.max(0, items[a].t - LEAD);
+  // le retour est demandé un peu avant la ligne suivante : le temps que l'appareil l'exécute, pas une syllabe de trop
+  const e = Math.max(items[b].t + 1.2, nx ? Math.min(nx.t - 0.45, endB + 2.5) : Math.min(endB + 2, last));
+  return e - s > 1 ? { s, e } : null;
+}
+function loopSet(a, b, q) {
+  while (a <= b && items[a]?.dots) a++;
+  while (b >= a && items[b]?.dots) b--;
+  const r = a <= b ? loopRange(a, b) : null;
+  if (!r) return false;
+  Object.assign(LOOP, { on: true, id: curId, q: q || null, a, b, r: [a, b], s: r.s, e: r.e, seen: true });
+  loopUI();
+  return true;
+}
+function loopFrom(a, b, q) {                        // le passage choisi dans les paroles, ou un passage du Carnet du morceau en cours
+  if (!loopSet(a, b, q)) { toast('Pour répéter un passage, il faut des paroles synchronisées', 3600); return false; }
+  Object.assign(LOOP, { n: 1, t0: performance.now(), go: false, hold: null, wait: 0 });
+  litUpdate(); tick(); loopGo();
+  return true;
+}
+function loopFor(q) {                               // un passage du Carnet : son morceau démarre au passage, qui se répète ensuite
+  if (q.id === curId) {
+    const r = mode === 'synced' ? findPassage(q) : null;
+    if (!r) { toast(mode === 'synced' ? 'Ce passage n’apparaît pas dans les paroles de ce morceau' : 'Pour répéter un passage, il faut des paroles synchronisées', 3600); return false; }
+    return loopFrom(r[0], r[1], q);
+  }
+  if (DEMO) { toast('Dans la démo, seul le morceau en cours peut être répété'); return false; }
+  loopStop();
+  Object.assign(LOOP, { on: true, id: q.id, q, a: -1, b: -1, r: null, s: null, e: null, n: 1, seen: false, go: false, t0: performance.now(), hold: null, wait: 0 });
+  loopUI();
+  playTrack(q.id, q.at).then(ok => { if (ok !== true && LOOP.on && LOOP.id === q.id) loopStop(); });     // le morceau n'a pas pu démarrer
+  return true;
+}
+function loopRefresh() {                            // les paroles du morceau viennent d'arriver (ou de changer) : on y retrouve le passage
+  if (mode !== 'synced') { loopStop('Pour répéter un passage, il faut des paroles synchronisées'); return; }
+  const pend = LOOP.s == null, r = LOOP.q ? findPassage(LOOP.q) : LOOP.a >= 0 ? [LOOP.a, LOOP.b] : null;
+  if (!r || !loopSet(r[0], r[1], LOOP.q)) { loopStop(pend ? 'Ce passage n’apparaît pas dans les paroles de ce morceau' : ''); return; }
+  if (pend) LOOP.go = true;
+}
+function loopJump() {                               // retour au début du passage
+  const now = performance.now();
+  LOOP.wait = now + 900;
+  LOOP.hold = { ms: Math.max(0, (LOOP.s - offset) * 1000), t: now, until: now + 2500 };
+  return seek(LOOP.s, true);
+}
+function loopGo() {                                 // on part du début du passage, en lecture
+  const t = pos(), p = t < LOOP.s - 0.25 || t > LOOP.s + 1.2 ? loopJump() : Promise.resolve();
+  if (!st.playing && !DEMO) p.then(() => api('/me/player/play', { method: 'PUT' })).then(() => setTimeout(poll, 300), () => null);
+}
+function loopFrame(t, now) {
+  loopUI();
+  if (curId !== LOOP.id) { if (LOOP.seen || now - LOOP.t0 > 20000) loopStop(LOOP.seen ? 'Répétition arrêtée' : ''); return; }
+  LOOP.seen = true;
+  if (LOOP.s == null) { if (now - LOOP.t0 > 25000) loopStop('Ce passage ne peut pas être répété : ses paroles ne sont pas arrivées'); return; }
+  if (LAND || scrub != null) return;
+  if (LOOP.go) { LOOP.go = false; loopGo(); return; }
+  if (st.playing && now >= LOOP.wait && t >= LOOP.e) { LOOP.n++; loopJump(); }
+}
+function loopStop(msg) {
+  if (!LOOP.on) return;
+  Object.assign(LOOP, { on: false, q: null, a: -1, b: -1, r: null, s: null, e: null, go: false, hold: null });
+  loopUI(); litUpdate();
+  if (msg) toast(msg, 3000);
+}
+function loopUI() {
+  const ok = LOOP.on && LOOP.s != null && LOOP.id === curId && st.duration > 0;
+  const key = LOOP.on + '|' + (ok ? LOOP.s + '|' + LOOP.e + '|' + st.duration + '|' + offset : '');
+  if (key === LOOP.ui) return;
+  LOOP.ui = key;
+  $('#loopill').classList.toggle('on', LOOP.on);
+  const band = $('#lband'); band.classList.toggle('on', ok);
+  if (ok) {
+    const D = st.duration / 1000, l = clamp((LOOP.s - offset) / D), r = clamp((LOOP.e - offset) / D);
+    band.style.left = (l * 100).toFixed(2) + '%'; band.style.width = (Math.max(.012, r - l) * 100).toFixed(2) + '%';
+  }
+}
+$('#loopill').onclick = () => { tick(); loopStop(); };
 
 function passage(a, b) {
   const L = [], T = []; let at = null;
@@ -4256,7 +4458,7 @@ const MAXL = 12;
 const selp = document.createElement('div'); selp.id = 'selp'; selp.setAttribute('aria-hidden', 'true'); vp.insertBefore(selp, linesEl);
 const selH = [0, 1].map(i => { const h = document.createElement('div'); h.id = 'selh' + i; h.className = 'selh'; h.setAttribute('aria-hidden', 'true'); vp.append(h); return h; });
 const selbar = document.createElement('div'); selbar.id = 'selbar'; selbar.setAttribute('role', 'toolbar'); selbar.setAttribute('aria-label', 'Passage choisi');
-selbar.innerHTML = '<i class="sbhl"></i><button type="button" data-a="copy">Copier</button><span class="sep"></span><button type="button" data-a="keep">Garder</button><span class="sep"></span><button type="button" data-a="share">Partager…</button>';
+selbar.innerHTML = '<i class="sbhl"></i><button type="button" data-a="copy">Copier</button><span class="sep"></span><button type="button" data-a="keep">Garder</button><span class="sep sl"></span><button type="button" data-a="loop">Répéter</button><span class="sep"></span><button type="button" data-a="share">Partager…</button>';
 document.body.append(selbar);
 const sbhl = selbar.querySelector('.sbhl');
 const SPK = ['pl', 'pr', 'pt', 'pb', 'sx', 'sy', 'sh', 'ex', 'ey', 'eh'];
@@ -4389,6 +4591,10 @@ function showBar() {
   const r = vp.getBoundingClientRect(), sc = LAY.scroll;
   const top = r.top + LAY.ys[SEL.a] + 2 - sc, bot = r.top + LAY.ys[SEL.b] + heights[SEL.b] - 2 - sc;
   if (bot < r.top + 28 || top > r.bottom - 28) { hideBar(); return; }        // le passage est sorti de la vue
+  if (!SEL.bar) {                                                            // « Répéter » demande des paroles synchronisées ; sur un écran étroit, la barre se resserre
+    selbar.classList.toggle('noloop', mode !== 'synced'); selbar.classList.remove('tight');
+    if (selbar.offsetWidth > innerWidth - 16) selbar.classList.add('tight');
+  }
   const W = selbar.offsetWidth, H = selbar.offsetHeight, gap = 12, sa = safeArea(), minT = sa.t + 8, maxB = innerHeight - sa.b - 8;
   let y, up = true;
   if (top - gap - H >= minT) y = top - gap - H;
@@ -4439,6 +4645,7 @@ function selAct(a) {
   for (let k = SEL.a; k <= SEL.b; k++) if (lineText(items[k])) els.push(items[k].el);
   if (a === 'copy') { copyText(p.text).then(ok => toast(ok ? (p.n > 1 ? 'Passage copié' : 'Ligne copiée') : 'Impossible de copier')); tick(); selEnd(); }
   else if (a === 'keep') { keepQuote(p, els); selEnd(); }
+  else if (a === 'loop') { const A = SEL.a, B = SEL.b; selEnd(); loopFrom(A, B, null); }
   else if (a === 'share') {
     const q = quoteOf(p); selEnd();
     if (q) openShare(() => renderQuote(q), (q.tr || 'Lyre') + ' – Passage'); else toast('Lance un morceau pour partager ses paroles');
@@ -4531,6 +4738,13 @@ longPress($('#vlyr'), () => { const it = currentLine(); keepLine(it, null); });
 longPress($('#sblyr'), () => { const it = currentLine(); keepLine(it, null); });
 const BOOK = '<svg class="qmark" viewBox="0 0 24 24" fill="#fff"><path d="M7 3h10a1.5 1.5 0 0 1 1.5 1.5V21L12 17.2 5.5 21V4.5A1.5 1.5 0 0 1 7 3z"/></svg>';
 function currentLine() { return mode === 'synced' && items.length ? items[findIndex(pos())] : null; }
+const QI = {
+  share: SHARE_ICON,
+  play: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.3v13.4c0 .8.9 1.3 1.6.8l10.3-6.7a1 1 0 0 0 0-1.6L9.6 4.5C8.9 4 8 4.5 8 5.3z"/></svg>',
+  loop: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2.8 3.2 3.2L17 9.2"/><path d="M3.8 11.2v-.8A4.4 4.4 0 0 1 8.2 6h12"/><path d="M7 21.2 3.8 18 7 14.8"/><path d="M20.2 12.8v.8a4.4 4.4 0 0 1-4.4 4.4h-12"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.6h15"/><path d="M9.3 6.6V4.9c0-.7.6-1.3 1.3-1.3h2.8c.7 0 1.3.6 1.3 1.3v1.7"/><path d="m6.6 6.6.9 12.2c.1 1 .9 1.8 1.9 1.8h5.2c1 0 1.8-.8 1.9-1.8l.9-12.2"/><path d="M10.2 10.8v5.6M13.8 10.8v5.6"/></svg>',
+};
+const JK_IC = '<svg viewBox="0 0 9 12" fill="#fff" aria-hidden="true"><path d="M1.3 0h6.4C8.4 0 9 .6 9 1.3V12L4.5 9.1 0 12V1.3C0 .6.6 0 1.3 0z"/></svg>';
 const SEARCH_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.3 15.3 4.7 4.7"/></svg>';
 const SOUV_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 12a8.2 8.2 0 1 0 2.4-5.8"/><path d="M3.6 4.4v4.1h4.1"/><path d="M12 7.6V12l2.9 1.9"/></svg>';
 const CQ = { q: '', vis: [] };                                    // la recherche en cours, et les cartes affichées
@@ -4554,8 +4768,9 @@ function souvenir(l) {
 function carnetList() {
   const box = $('#clist'); if (!box || pageKind !== 'carnet') return;
   const op = box.querySelector('.qcard.open'), opKey = op ? qKey(CQ.vis[+op.dataset.i]) : null;
-  const l = carnet(), k = +($('#csort')?.dataset.k || 0) || 0, words = fold(CQ.q).trim().split(/\s+/).filter(Boolean);
-  $('#csub').textContent = l.length ? l.length + (l.length > 1 ? ' paroles gardées' : ' parole gardée') : 'Les lignes qui te touchent, gardées pour toi.';
+  const song = CQ.song, l = song ? carnet().filter(q => q.id === song.id) : carnet(), k = song ? 1 : +($('#csort')?.dataset.k || 0) || 0, words = fold(CQ.q).trim().split(/\s+/).filter(Boolean);
+  $('#csub').textContent = song ? [song.ar, l.length > 1 ? l.length + ' passages gardés' : l.length ? 'un passage gardé' : ''].filter(Boolean).join(' · ')
+    : l.length ? l.length + (l.length > 1 ? ' paroles gardées' : ' parole gardée') : 'Les lignes qui te touchent, gardées pour toi.';
   const hit = q => words.every(w => fold(`${q.text} ${q.tl || ''} ${q.tr || ''} ${q.ar || ''}`).includes(w));
   const S = !words.length && !k ? souvenir(l) : null;
   const shown = l.filter(q => q !== S?.q && hit(q)), vis = CQ.vis = [];
@@ -4563,10 +4778,11 @@ function carnetList() {
   const when = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
   const card = (q, souv) => `<div class="qcard${souv ? ' souv' : ''}" data-i="${vis.push(q) - 1}" style="${bg(q)}" role="button" tabindex="0">${souv ? `<span class="qsouv">${SOUV_IC}Souvenir · ${souv}</span>` : BOOK}<q>${esc(q.text)}</q>${q.tl ? `<span class="qtl">${esc(q.tl)}</span>` : ''}
       <div class="qmeta">${k === 1 ? `<div><small>${when(q.d)}</small></div>` : `${q.c ? `<img src="${esc(q.c)}" alt="" loading="lazy">` : ''}<div><b>${esc(q.tr)}</b><small>${k === 2 ? '' : esc(q.ar) + ' · '}${when(q.d)}</small></div>`}</div>
-      <div class="qact"><span data-a="share">Partager</span><span data-a="play">Écouter</span><span data-a="del">Supprimer</span></div></div>`;
+      <div class="qact"><span data-a="share">${QI.share}<b>Partager</b></span><span data-a="play">${QI.play}<b>Écouter</b></span><span data-a="loop">${QI.loop}<b>Répéter</b></span><span data-a="del">${QI.del}<b>Supprimer</b></span></div></div>`;
   const many = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
   let html = S ? card(S.q, S.label) : '';
-  if (!k) html += shown.map(q => card(q)).join('');
+  if (song) html += shown.sort((x, y) => (x.at ?? 1e9) - (y.at ?? 1e9)).map(q => card(q)).join('');      // un seul morceau : dans l'ordre de la chanson
+  else if (!k) html += shown.map(q => card(q)).join('');
   else {                                                          // rangés par chanson (dans l'ordre du morceau), ou par artiste
     const G = new Map();
     for (const q of shown) { const g = k === 1 ? String(q.id) : (q.ar || '').trim() || '—'; if (!G.has(g)) G.set(g, []); G.get(g).push(q); }
@@ -4579,15 +4795,20 @@ function carnetList() {
         + g.map(x => card(x)).join('');
     }).join('');
   }
+  if (!html && song) html = '<div class="cnone"><b>Plus aucun passage</b>Les passages que tu gardes de ce morceau apparaîtront ici.</div>';
   if (!html) html = l.length ? `<div class="cnone"><b>Aucun résultat</b>Rien pour « ${esc(CQ.q.trim())} » dans ton Carnet.</div>`
     : `<div class="empty">${ICONS.carnet.replace('stroke-width="1.8"', 'stroke-width="1.1"')}Appuie longuement sur une ligne de paroles,<br>glisse pour choisir tout le passage,<br>puis touche Garder.</div>`;
   box.innerHTML = html;
   if (opKey) { const i = vis.findIndex(q => qKey(q) === opKey); if (i >= 0) box.querySelector(`.qcard[data-i="${i}"]`)?.classList.add('open'); }
 }
-PAGES.carnet = () => {
+PAGES.carnet = arg => {
+  const song = arg && typeof arg === 'object' && arg.id ? arg : null;     // depuis le Journal : les passages d'un seul morceau
   const l = carnet(), cl = currentLine(), big = l.length >= 3, k = +(LS.getItem('csort') || 0) || 0;
-  CQ.q = ''; CQ.vis = [];
-  pgBody.innerHTML = `<div class="pgin">
+  CQ.q = ''; CQ.vis = []; CQ.song = song;
+  if (song) pgBody.innerHTML = `<div class="pgin"><div class="kick">Passages gardés</div>
+    <div class="csong">${song.c ? `<img src="${esc(song.c)}" alt="">` : ''}<div><div class="lt">${esc(song.tr || '—')}</div><div class="sub" id="csub"></div></div></div>
+    <div id="clist"></div></div>`;
+  else pgBody.innerHTML = `<div class="pgin">
     <div class="lt">Carnet</div><div class="sub" id="csub"></div>
     ${cl && !cl.dots ? `<button class="pbtn" id="keepnow" style="margin:18px 0 ${big ? 0 : 22}px">${ICONS.carnet}Garder la ligne en cours</button>` : big ? '' : '<div style="height:22px"></div>'}
     ${big ? `<div class="csearch" id="csearch">${SEARCH_IC}<input type="search" id="cq" placeholder="Mot, chanson ou artiste" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Rechercher dans le Carnet"><button type="button" id="cqx" aria-label="Effacer"><i><svg viewBox="0 0 10 10" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"><path d="M2.2 2.2l5.6 5.6M7.8 2.2 2.2 7.8"/></svg></i></button></div>
@@ -4595,6 +4816,7 @@ PAGES.carnet = () => {
     <div id="clist"></div>
   </div>`;
   carnetList();
+  if (song && CQ.vis.length === 1) $('#clist .qcard')?.classList.add('open');     // un seul passage : ses actions sont déjà là
   syncSoon(300);                                                  // les derniers passages de tes autres appareils
   $('#keepnow') && ($('#keepnow').onclick = () => { const it = currentLine(); keepLine(it, it?.el); });
   const inp = $('#cq');
@@ -4626,9 +4848,13 @@ PAGES.carnet = () => {
       playTrack(q.id, q.at).then(ok => {
         if (ok && !other) closePage();
       });
+    } else if (a === 'loop') {                     // le passage, en boucle : pour l'apprendre
+      tick();
+      const other = q.id !== curId;
+      if (loopFor(q)) { closePage(); if (other) setTimeout(() => toast(`« ${q.tr} » arrive : son passage va se répéter`, 3200), 60); }
     } else if (a === 'del') {
       const b = e.target.closest('[data-a]');
-      if (!b.classList.contains('warn')) { tick(); b.classList.add('warn'); b.textContent = 'Confirmer'; setTimeout(() => { b.classList.remove('warn'); b.textContent = 'Supprimer'; }, 3000); return; }
+      if (!b.classList.contains('warn')) { tick(); b.classList.add('warn'); b.lastChild.textContent = 'Confirmer'; setTimeout(() => { b.classList.remove('warn'); b.lastChild.textContent = 'Supprimer'; }, 3000); return; }
       const l2 = carnet(), j = l2.findIndex(x => qKey(x) === qKey(q));
       if (j >= 0) { l2.splice(j, 1); saveCarnet(l2); forget(q); }
       tick();
@@ -4829,7 +5055,7 @@ PAGES.queue = async () => {
     return `<button class="rw" data-an="${esc(q.artists?.[0]?.name || '')}" data-ai="${esc(q.artists?.[0]?.id || '')}" data-c="${esc(c)}">${c ? `<img class="ph" src="${esc(c)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span class="tx"><b>${esc(q.name)}${ly ? '<span class="lyb">PAROLES</span>' : ''}</b><small>${esc(artistsOf(q))}</small></span><span class="tr">${q.duration_ms ? fmt(q.duration_ms / 1000) : ''}</span></button>`;
   }).join('');
   box.classList.add('fade-in');
-  box.querySelectorAll('.rw').forEach(b => b.onclick = () => { if (b.dataset.an) { tick(); openPage('artist', { name: b.dataset.an, id: b.dataset.ai || null, c: b.dataset.c }); } });
+  box.querySelectorAll('.rw').forEach(b => b.onclick = () => { if (b.dataset.an) { tick(); openPage('artist', { name: b.dataset.an, id: b.dataset.ai || null, c: b.dataset.c }, true); } });
 };
 
 /* ================= Traduction des paroles (Google Traduction, gratuit, sans compte) ================= */
