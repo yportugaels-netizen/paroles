@@ -33,15 +33,26 @@ body{background:transparent}
 .bglayer{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
 .bglayer.show{opacity:1}
 .bglayer canvas{display:block;width:100%;height:100%}
-.bgbase{position:absolute;inset:-15%;filter:blur(40px) saturate(1.5)}
-.blob{position:absolute;width:115vmax;height:115vmax;will-change:transform}
-.blob canvas{filter:blur(30px) saturate(1.7)}
-.b0{left:12%;top:14%;animation:spin 46s linear infinite}
-.b1{right:10%;top:30%;animation:spin 60s linear infinite reverse}
-.b2{left:12%;bottom:8%;animation:spin 72s linear infinite}
-.b3{right:12%;bottom:14%;animation:spin 54s linear infinite reverse}
+.bgbase{position:absolute;inset:-15%;filter:blur(40px) saturate(1.6)}
+/* Chaque tache de couleur dérive et respire (.bw) tout en tournant sur elle-même (.blob) : des durées différentes, un mouvement qui ne se répète jamais tout à fait */
+.bw{position:absolute;width:115vmax;height:115vmax;will-change:transform}
+.blob{position:absolute;inset:0;will-change:transform}
+.blob canvas{filter:blur(30px) saturate(1.8)}
+.w0{left:12%;top:14%;animation:dr0 17s ease-in-out infinite alternate}
+.w1{right:10%;top:30%;animation:dr1 21s ease-in-out infinite alternate}
+.w2{left:12%;bottom:8%;animation:dr2 19s ease-in-out infinite alternate}
+.w3{right:12%;bottom:14%;animation:dr3 23s ease-in-out infinite alternate}
+.b0{animation:spin 26s linear infinite}
+.b1{animation:spin 34s linear infinite reverse}
+.b2{animation:spin 40s linear infinite}
+.b3{animation:spin 30s linear infinite reverse}
+@keyframes dr0{from{transform:translate(-10%,-8%) scale(.92)}to{transform:translate(12%,10%) scale(1.14)}}
+@keyframes dr1{from{transform:translate(10%,-9%) scale(1.12)}to{transform:translate(-12%,10%) scale(.9)}}
+@keyframes dr2{from{transform:translate(-8%,10%) scale(1.08)}to{transform:translate(12%,-10%) scale(.9)}}
+@keyframes dr3{from{transform:translate(9%,8%) scale(.92)}to{transform:translate(-12%,-9%) scale(1.12)}}
 #bg::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.3)}
-body.still .blob{animation-play-state:paused}
+body.still .blob,body.still .bw{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.blob,.bw{animation:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- Mise en page ---------- */
@@ -127,11 +138,15 @@ body.alt #loopill.on,#stage:has(#viewport.selecting) #loopill.on{visibility:hidd
 #cbg{position:fixed;top:50%;left:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;z-index:0;display:none;background:#333;overflow:hidden}
 .cbl{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
 .cbl.show{opacity:1}
-.cbl i{position:absolute;width:70%;height:70%;border-radius:50%;will-change:transform}
-.cbl .a1{left:4%;top:6%;background:radial-gradient(closest-side,var(--lt),transparent);opacity:.5;animation:drift1 53s ease-in-out infinite alternate}
-.cbl .a2{right:3%;bottom:5%;background:radial-gradient(closest-side,var(--dk),transparent);opacity:.6;animation:drift2 67s ease-in-out infinite alternate}
-@keyframes drift1{to{transform:translate(20%,24%) scale(1.15)}}
-@keyframes drift2{to{transform:translate(-22%,-18%) scale(.88)}}
+/* Chaque tache garde un cœur de couleur pure et s'efface en douceur : les couleurs restent franches là où elles se croisent */
+.cbl i{position:absolute;width:64%;height:64%;border-radius:50%;will-change:transform;
+  background:radial-gradient(closest-side,hsl(var(--g)) 0%,hsl(var(--g) / .9) 30%,hsl(var(--g) / .55) 55%,hsl(var(--g) / .2) 78%,hsl(var(--g) / 0) 100%)}
+.cbl .a1{--g:var(--lt);left:6%;top:8%;opacity:.85;animation:drift1 17s ease-in-out infinite alternate}
+.cbl .a2{--g:var(--dk);right:5%;bottom:6%;opacity:.85;animation:drift2 23s ease-in-out infinite alternate}
+.cbl .a3{--g:var(--ac);right:12%;top:20%;width:46%;height:46%;opacity:.85;animation:drift3 20s ease-in-out infinite alternate}
+@keyframes drift1{from{transform:translate(-6%,-4%) scale(.95)}to{transform:translate(26%,30%) scale(1.2)}}
+@keyframes drift2{from{transform:translate(8%,6%) scale(1.08)}to{transform:translate(-26%,-22%) scale(.86)}}
+@keyframes drift3{from{transform:translate(4%,-6%) scale(.9)}to{transform:translate(-30%,34%) scale(1.15)}}
 body.still .cbl i{animation-play-state:paused}
 #cardview{position:fixed;inset:0;z-index:1;display:none;align-items:center;justify-content:center;
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -1062,7 +1077,7 @@ body.playing .eq i{animation:eq 1s ease-in-out infinite}
 const $ = s => document.querySelector(s);
 const LS = localStorage;
 const DEFAULT_CID = '5890c3578cb54ccab62dade66f037814'; // Client ID public de l'app Spotify « Paroles »
-const APP_VERSION = '18.1'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
+const APP_VERSION = '19'; // à augmenter à chaque mise en ligne : l'app se met à jour toute seule
 if (!/^[0-9a-f]{32}$/i.test(LS.getItem('cid') || '')) LS.setItem('cid', DEFAULT_CID);
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -1215,9 +1230,26 @@ function setHeader(title, artist, cover) {
 
 /* ================= Fond ================= */
 // Réduit une zone de la pochette à quelques pixels puis l'agrandit : couleurs fondues sans aucun bord net
+// Couleurs plus franches pour les fonds : la saturation monte vers 0,9, sans toucher aux gris (une pochette en noir et blanc le reste)
+function vivid(cv) {
+  try {
+    const g = cv.getContext('2d'), im = g.getImageData(0, 0, cv.width, cv.height), p = im.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const [h, s, l] = rgb2hsl(p[i], p[i + 1], p[i + 2]);
+      const k = clamp((s - 0.05) / 0.15), s2 = s + (0.9 - s) * 0.5 * k * k * (3 - 2 * k);
+      if (s2 <= s + 0.005) continue;
+      const a = s2 * Math.min(l, 1 - l), f = n => { const q = (n + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(q - 3, 9 - q, 1))); };
+      const r = f(0), gg = f(8), b = f(4), y0 = 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2], y1 = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
+      const k2 = y1 > y0 && y1 > 0 ? y0 / y1 : 1;      // plus riche, jamais plus clair : les paroles en blanc restent aussi lisibles
+      p[i] = Math.round(r * k2); p[i + 1] = Math.round(gg * k2); p[i + 2] = Math.round(b * k2);
+    }
+    g.putImageData(im, 0, 0);
+  } catch (e) {}                                   // image d'un autre site sans autorisation : ses couleurs restent telles quelles
+}
 function blobCanvas(img, sx, sy, sw, sh, round) {
   const t = document.createElement('canvas'); t.width = t.height = 6;
   t.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, 6, 6);
+  vivid(t);
   const N = 96, c = document.createElement('canvas'); c.width = c.height = N;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(t, 0, 0, N, N);
@@ -1255,7 +1287,8 @@ function paintLyricBg(img, key) {
   base.append(blobCanvas(img, 0, 0, w, h, false)); layer.append(base);
   [[0, 0], [w - hw, 0], [0, h - hh], [w - hw, h - hh]].forEach(([x, y], i) => {
     const b = document.createElement('div'); b.className = 'blob b' + i;
-    b.append(blobCanvas(img, x, y, hw, hh, true)); layer.append(b);
+    const d = document.createElement('div'); d.className = 'bw w' + i;     // la tache dérive (d) en tournant (b)
+    b.append(blobCanvas(img, x, y, hw, hh, true)); d.append(b); layer.append(d);
   });
   while (bg.children.length > 1) bg.firstChild.remove();   // jamais plus de 2 fonds en mémoire
   bg.append(layer);
@@ -1470,28 +1503,36 @@ function albumPalette(img) {
 
 // Fond et carte du mode pochette à partir d'une couleur (automatique ou choisie)
 let lastCardHex = '';
-function cardStyle(hex) {
-  const [h, s, l] = hexHsl(hex);
-  const hsl = (sat, li) => `hsl(${h.toFixed(0)} ${(clamp(sat) * 100).toFixed(0)}% ${(clamp(li) * 100).toFixed(0)}%)`;
+function cardStyle(hex, acc) {
+  const [h, s0, l] = hexHsl(hex);
+  const s = s0 < 0.06 ? s0 : clamp(s0 * 1.22 + 0.05, 0, 0.88);          // couleurs plus franches ; un gris reste gris
+  const w = h >= 15 && h <= 75;                    // tons chauds (orangés, dorés) : les teintes voisines vont vers le rouge, jamais vers le vert-jaune
+  const hc = (sat, li, dh = 0, hh = h) => `${((hh + dh + 360) % 360).toFixed(0)} ${(clamp(sat) * 100).toFixed(0)}% ${(clamp(li) * 100).toFixed(0)}%`;
+  const hsl = (sat, li, dh = 0) => `hsl(${hc(sat, li, dh)})`;
   const root = hsl(s, l * 0.48);
+  let ac = hc(Math.min(0.9, s * 1.1), clamp(l * 1.05, 0.3, 0.6), w ? -30 : 30);   // sans autre couleur : une teinte voisine
+  if (acc) { const [ah, as, al] = hexHsl(acc); ac = hc(as < 0.06 ? as : clamp(as * 1.3 + 0.08, 0, 0.9), clamp(al * 0.95, 0.3, 0.6), 0, ah); }
   return {
     root,
     bg: `radial-gradient(circle at 50% 50%, ${hsl(s, l)} 0%, ${hsl(s, l * 0.88)} 22%, ${hsl(s, l * 0.64)} 44%, ${root} 62%)`,
-    lt: hsl(Math.min(0.7, s * 1.1), Math.min(0.95, l * 1.24)),
-    dk: hsl(s, l * 0.4),
-    card: hsl(Math.min(0.5, s * 0.81), clamp(l * 0.6, 0.1, 0.32)),
+    lt: hc(Math.min(0.9, s * 1.15), clamp(l * 1.1, 0.3, 0.6), w ? 8 : -16),   // teintes des taches, voisines et franches (sans « hsl() » : la feuille de style y ajoute la transparence)
+    dk: hc(Math.min(0.9, s * 1.1), clamp(l * 0.62, 0.16, 0.36), w ? -20 : 22),
+    ac,
+    card: hsl(Math.min(0.5, s0 * 0.81), clamp(l * 0.6, 0.1, 0.32)),   // la carte garde sa teinte calme
   };
 }
-function cardColorsFrom(hex) {
-  if (hex === lastCardHex) return;
-  lastCardHex = hex;
-  const st = cardStyle(hex);
+function cardColorsFrom(hex, acc) {
+  const key = hex + (acc ? '+' + acc : '');
+  if (key === lastCardHex) return;
+  lastCardHex = key;
+  const st = cardStyle(hex, acc);
   rootCard = st.root;
   const layer = document.createElement('div'); layer.className = 'cbl';
   layer.style.background = st.bg;
   layer.style.setProperty('--lt', st.lt);
   layer.style.setProperty('--dk', st.dk);
-  layer.innerHTML = '<i class="a1"></i><i class="a2"></i>';
+  layer.style.setProperty('--ac', st.ac);
+  layer.innerHTML = '<i class="a1"></i><i class="a2"></i><i class="a3"></i>';
   const cbg = $('#cbg');
   while (cbg.children.length > 1) cbg.firstChild.remove();   // jamais plus de 2 fonds en mémoire
   cbg.append(layer);
@@ -1500,6 +1541,8 @@ function cardColorsFrom(hex) {
   pcard.style.setProperty('--card', st.card);
   applyRoot();
 }
+// Une autre couleur de la pochette, pour que le fond du mode pochette en reprenne plusieurs
+const cardAccent = () => BG.palette.slice(1).find(x => x !== '#808080') || null;
 
 // Dégradé fabriqué à partir d'une couleur, pour le fond animé du mode paroles (assez sombre pour lire en blanc)
 // Recolore un fond déjà affiché (pendant qu'on glisse le doigt sur le spectre)
@@ -1517,7 +1560,7 @@ function previewBg(hex) {
   const top = $('#cbg').lastElementChild;
   if (top && lastCardHex) {
     const st = cardStyle(hex);
-    top.style.background = st.bg; top.style.setProperty('--lt', st.lt); top.style.setProperty('--dk', st.dk);
+    top.style.background = st.bg; top.style.setProperty('--lt', st.lt); top.style.setProperty('--dk', st.dk); top.style.setProperty('--ac', st.ac);
     pcard.style.setProperty('--card', st.card); rootCard = st.root; lastCardHex = hex;
   } else cardColorsFrom(hex);
   const bg = $('#bg'), cur = bg.lastElementChild, src = colorCanvas(hex);
@@ -1556,7 +1599,7 @@ function chosenColor() {
 }
 function applyBg(newCover) {
   const c = chosenColor();
-  cardColorsFrom(c || BG.auto);
+  cardColorsFrom(c || BG.auto, c ? null : cardAccent());
   if (c) { paintLyricBg(colorCanvas(c), 'c:' + c); rootLyr = shade(c, 0.55); applyRoot(); }
   else if (BG.img) { paintLyricBg(BG.img, 'u:' + BG.url); paintRoot(BG.img); }
   if (newCover && $('#tray').classList.contains('open')) buildTray(); else markTray();
